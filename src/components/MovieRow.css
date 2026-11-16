@@ -1,0 +1,182 @@
+.movie-row-section {
+  margin-bottom: 40px;
+}
+
+.movie-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.movie-row-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.movie-row-icon {
+  display: flex;
+  align-items: center;
+  color: var(--primary, #e50914);
+}
+
+.movie-row-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+/* Nút Xem Thêm */
+.btn-see-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary, #e50914);
+  background: rgba(229, 9, 20, 0.1);
+  border: 1px solid rgba(229, 9, 20, 0.25);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-see-more:hover {
+  background: var(--primary, #e50914);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+/* Khung chứa dải phim và 2 nút bấm ở 2 mép */
+.movie-row-track-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Nút lướt Trái / Phải ở 2 mép dải phim */
+.row-edge-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(14, 16, 25, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 15;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  opacity: 0.85;
+}
+
+.movie-row-track-container:hover .row-edge-btn {
+  opacity: 1;
+}
+
+.row-edge-btn:hover {
+  background: var(--primary, #e50914);
+  border-color: var(--primary, #e50914);
+  transform: translateY(-50%) scale(1.12);
+  box-shadow: 0 6px 20px rgba(229, 9, 20, 0.5);
+}
+
+.row-edge-btn.prev {
+  left: -16px;
+}
+
+.row-edge-btn.next {
+  right: -16px;
+}
+
+/* Slider cuộn ngang & hỗ trợ kéo chuột */
+.movie-row-slider {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 6px 4px 14px;
+  cursor: grab;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.movie-row-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.movie-row-slider.dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.movie-row-item {
+  flex: 0 0 185px;
+  max-width: 185px;
+}
+
+/* Loading Skeletons */
+.row-skeleton-wrap {
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.row-skeleton-card {
+  flex: 0 0 185px;
+  height: 260px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.5s infinite;
+}
+
+@keyframes skeletonLoading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .movie-row-item {
+    flex: 0 0 150px;
+    max-width: 150px;
+  }
+  .row-skeleton-card {
+    flex: 0 0 150px;
+    height: 215px;
+  }
+  .movie-row-title {
+    font-size: 17px;
+  }
+  .row-edge-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .row-edge-btn.prev {
+    left: -8px;
+  }
+  .row-edge-btn.next {
+    right: -8px;
+  }
+}

@@ -1,0 +1,316 @@
+.ranking-section {
+  margin-bottom: 40px;
+  position: relative;
+}
+
+.ranking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ranking-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ranking-icon {
+  color: #fbbf24;
+  font-size: 19px;
+}
+
+.ranking-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+/* Khung dải Bảng Xếp Hạng kèm 2 nút bấm ở 2 mép */
+.ranking-track-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Nút lướt Trái / Phải ở 2 mép dải phim */
+.ranking-edge-btn {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(14, 16, 25, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 15;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  opacity: 0.85;
+}
+
+.ranking-track-container:hover .ranking-edge-btn {
+  opacity: 1;
+}
+
+.ranking-edge-btn:hover {
+  background: var(--primary, #e50914);
+  border-color: var(--primary, #e50914);
+  transform: translateY(-50%) scale(1.12);
+  box-shadow: 0 6px 20px rgba(229, 9, 20, 0.5);
+}
+
+.ranking-edge-btn.prev {
+  left: -16px;
+}
+
+.ranking-edge-btn.next {
+  right: -16px;
+}
+
+/* Slider cuộn ngang */
+.ranking-slider {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 6px 2px 14px;
+  cursor: grab;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ranking-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.ranking-slider.dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+/* Card Bảng Xếp Hạng - Kích thước gọn gàng, vừa mắt */
+.ranking-card {
+  flex: 0 0 185px;
+  max-width: 185px;
+  background: #181922;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+
+.ranking-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Hiệu ứng viền riêng biệt cho Top 1, 2, 3 khi hover */
+.ranking-card.rank-1 {
+  border-color: rgba(251, 191, 36, 0.3);
+}
+.ranking-card.rank-1:hover {
+  border-color: #fbbf24;
+  box-shadow: 0 14px 30px rgba(251, 191, 36, 0.25);
+}
+
+.ranking-card.rank-2 {
+  border-color: rgba(226, 232, 240, 0.25);
+}
+.ranking-card.rank-2:hover {
+  border-color: #e2e8f0;
+  box-shadow: 0 14px 30px rgba(226, 232, 240, 0.22);
+}
+
+.ranking-card.rank-3 {
+  border-color: rgba(249, 115, 22, 0.25);
+}
+.ranking-card.rank-3:hover {
+  border-color: #f97316;
+  box-shadow: 0 14px 30px rgba(249, 115, 22, 0.22);
+}
+
+/* Phần Poster - Tỷ lệ 108% gọn gàng, không bị dài thô */
+.ranking-poster-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 108%;
+  background: #181922;
+  overflow: hidden;
+}
+
+.ranking-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: filter 0.3s ease;
+}
+
+.ranking-card:hover .ranking-poster {
+  filter: brightness(1.06);
+}
+
+/* Gradient hòa chân ảnh vào nền card mượt mà */
+.ranking-poster-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 25, 34, 0) 50%,
+    rgba(24, 25, 34, 0.8) 85%,
+    #181922 100%
+  );
+  pointer-events: none;
+}
+
+/* === CON SỐ TO HƠN NẰM GIỮA PHẦN ẢNH VÀ THÔNG TIN === */
+.ranking-number {
+  position: relative;
+  z-index: 5;
+  margin-top: -38px; /* Đẩy số nằm đè giữa phần chân ảnh và phần chữ */
+  padding-left: 12px;
+  font-size: 68px;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -3px;
+  font-family: 'Impact', 'Arial Black', system-ui, -apple-system, sans-serif;
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+
+.ranking-card:hover .ranking-number {
+  transform: translateY(-2px);
+}
+
+/* TOP 1: HOÀNG KIM (GOLD) TO NỔI BẬT NHẤT */
+.ranking-number.rank-1 {
+  font-size: 78px;
+  background: linear-gradient(180deg, #fff59d 0%, #ffd700 45%, #ff8f00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(255, 170, 0, 0.55));
+}
+
+/* TOP 2: BẠCH KIM (SILVER / PLATINUM) */
+.ranking-number.rank-2 {
+  font-size: 74px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(226, 232, 240, 0.45));
+}
+
+/* TOP 3: ĐỒNG ĐỎ ÁNH KIM (BRONZE / COPPER) */
+.ranking-number.rank-3 {
+  font-size: 72px;
+  background: linear-gradient(180deg, #ffedd5 0%, #fb923c 45%, #ea580c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(234, 88, 12, 0.45));
+}
+
+/* Phần thông tin dưới card */
+.ranking-body {
+  padding: 6px 12px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tên phim */
+.ranking-film-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 4px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Số tập (All 40 EPs...) */
+.ranking-episode {
+  font-size: 12px;
+  color: #9ca3af;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Skeleton Loading */
+.ranking-skeleton-wrap {
+  display: flex;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.ranking-skeleton-card {
+  flex: 0 0 185px;
+  height: 260px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.5s infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ranking-card {
+    flex: 0 0 150px;
+    max-width: 150px;
+  }
+  .ranking-number {
+    font-size: 54px;
+    margin-top: -30px;
+  }
+  .ranking-number.rank-1 {
+    font-size: 60px;
+  }
+  .ranking-number.rank-2 {
+    font-size: 58px;
+  }
+  .ranking-number.rank-3 {
+    font-size: 56px;
+  }
+  .ranking-film-title {
+    font-size: 12.5px;
+  }
+  .ranking-episode {
+    font-size: 11px;
+  }
+  .ranking-edge-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .ranking-edge-btn.prev {
+    left: -8px;
+  }
+  .ranking-edge-btn.next {
+    right: -8px;
+  }
+}
