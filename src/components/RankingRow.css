@@ -279,23 +279,54 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .ranking-card {
-    flex: 0 0 150px;
-    max-width: 150px;
+    flex: 0 0 162px;
+    max-width: 162px;
   }
   .ranking-number {
-    font-size: 54px;
-    margin-top: -30px;
+    font-size: 58px;
+    margin-top: -32px;
   }
   .ranking-number.rank-1 {
-    font-size: 60px;
+    font-size: 68px;
   }
   .ranking-number.rank-2 {
-    font-size: 58px;
+    font-size: 64px;
   }
   .ranking-number.rank-3 {
-    font-size: 56px;
+    font-size: 62px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ranking-section {
+    margin-bottom: 32px;
+  }
+  .ranking-card {
+    flex: 0 0 142px;
+    max-width: 142px;
+    scroll-snap-align: start;
+  }
+  .ranking-slider {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+  .ranking-number {
+    font-size: 50px;
+    margin-top: -28px;
+    padding-left: 10px;
+  }
+  .ranking-number.rank-1 {
+    font-size: 58px;
+  }
+  .ranking-number.rank-2 {
+    font-size: 55px;
+  }
+  .ranking-number.rank-3 {
+    font-size: 53px;
   }
   .ranking-film-title {
     font-size: 12.5px;
@@ -304,13 +335,48 @@
     font-size: 11px;
   }
   .ranking-edge-btn {
-    width: 36px;
-    height: 36px;
+    display: none; /* Vuốt mượt mà trên màn hình cảm ứng */
   }
-  .ranking-edge-btn.prev {
-    left: -8px;
+}
+
+@media (max-width: 480px) {
+  .ranking-section {
+    margin-bottom: 26px;
   }
-  .ranking-edge-btn.next {
-    right: -8px;
+  .ranking-title {
+    font-size: 17px;
+  }
+  .ranking-icon {
+    font-size: 17px;
+  }
+  .ranking-card {
+    flex: 0 0 124px;
+    max-width: 124px;
+  }
+  .ranking-slider {
+    gap: 10px;
+  }
+  .ranking-number {
+    font-size: 42px;
+    margin-top: -24px;
+    padding-left: 8px;
+  }
+  .ranking-number.rank-1 {
+    font-size: 48px;
+  }
+  .ranking-number.rank-2 {
+    font-size: 46px;
+  }
+  .ranking-number.rank-3 {
+    font-size: 44px;
+  }
+  .ranking-body {
+    padding: 4px 8px 10px;
+  }
+  .ranking-film-title {
+    font-size: 11.5px;
+  }
+  .ranking-episode {
+    font-size: 10.5px;
   }
 }

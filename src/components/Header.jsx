@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import logoName from '../assets/LogoName.png';
 import { filmService } from '../services';
 import {
@@ -10,7 +11,9 @@ import {
   Bookmark,
   Settings,
   UserCheck,
+  Menu,
 } from 'lucide-react';
+import SideMenu from './SideMenu';
 import './Header.css';
 
 // Danh sách thể loại dự phòng khi chưa tải xong từ API
@@ -31,21 +34,55 @@ const DEFAULT_GENRES = [
 
 
 function Header({
-  activeTab = 'trang-chu',
-  selectedGenre = null,
+  activeTab: activeTabProp,
+  selectedGenre: selectedGenreProp,
   onTabChange,
   onCategorySelect,
-  searchQuery = '',
+  searchQuery: searchQueryProp,
   onSearchChange,
   onSearch,
   onUserAction,
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [genres, setGenres] = useState(DEFAULT_GENRES);
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
+  const [userInput, setUserInput] = useState(null);
 
   const genreRef = useRef(null);
   const userRef = useRef(null);
+
+  // Lấy từ khóa từ URL nếu đang ở trang /tim-kiem
+  const urlSearchQuery =
+    location.pathname === '/tim-kiem'
+      ? new URLSearchParams(location.search).get('q') || ''
+      : '';
+  const currentSearchText = userInput !== null ? userInput : urlSearchQuery;
+
+  // Xác định activeTab tự động từ route hiện tại
+  const getComputedActiveTab = () => {
+    if (activeTabProp) return activeTabProp;
+    const path = location.pathname;
+    if (path === '/') return 'trang-chu';
+    if (path.startsWith('/phim-bo')) return 'phim-bo';
+    if (path.startsWith('/phim-le')) return 'phim-le';
+    if (path.startsWith('/the-loai')) return 'the-loai';
+    if (path.startsWith('/tim-kiem')) return 'tim-kiem';
+    return '';
+  };
+  const activeTab = getComputedActiveTab();
+
+  // Xác định thể loại đang xem từ URL nếu là /the-loai/:slug
+  const currentGenreSlug = location.pathname.startsWith('/the-loai/')
+    ? location.pathname.replace('/the-loai/', '').split('/')[0]
+    : null;
+  const currentGenreFromUrl = currentGenreSlug
+    ? genres.find((g) => g.slug === currentGenreSlug) || { name: currentGenreSlug, slug: currentGenreSlug }
+    : null;
+  const selectedGenre = selectedGenreProp || currentGenreFromUrl;
 
   // Tải danh mục thể loại từ API phimapi.com
   useEffect(() => {
@@ -91,12 +128,27 @@ function Header({
     if (onTabChange) {
       onTabChange('trang-chu');
     }
+    navigate('/');
+  };
+
+  const handleNavigate = (path, tabId) => {
+    setIsGenreOpen(false);
+    setIsUserMenuOpen(false);
+    if (onTabChange && tabId) {
+      onTabChange(tabId);
+    }
+    navigate(path);
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    const query = (searchQueryProp !== undefined ? searchQueryProp : currentSearchText).trim();
     if (onSearch) {
-      onSearch(searchQuery);
+      onSearch(query);
+    }
+    if (query) {
+      setUserInput(null);
+      navigate(`/tim-kiem?q=${encodeURIComponent(query)}`);
     }
   };
 
@@ -107,6 +159,7 @@ function Header({
     } else if (onTabChange) {
       onTabChange('the-loai', genre);
     }
+    navigate(`/the-loai/${genre.slug}`);
   };
 
   const handleUserOptionClick = (action) => {
@@ -121,15 +174,27 @@ function Header({
   return (
     <header className="header">
       <div className="header-container">
-        {/* 1. LogoName.png - Nhấn vào dẫn đến trang chủ */}
-        <a
-          href="/"
-          className="header-logo-link"
-          onClick={handleGoHome}
-          aria-label="KFilm Trang chủ"
-        >
-          <img src={logoName} alt="KFilm Logo" className="header-logo-img" />
-        </a>
+        {/* Khối bên trái: Nút Hamburger trên mobile + Logo */}
+        <div className="header-left">
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setIsSideMenuOpen(true)}
+            aria-label="Mở menu điều hướng"
+          >
+            <Menu size={22} />
+          </button>
+
+          {/* 1. LogoName.png - Nhấn vào dẫn đến trang chủ */}
+          <a
+            href="/"
+            className="header-logo-link"
+            onClick={handleGoHome}
+            aria-label="KFilm Trang chủ"
+          >
+            <img src={logoName} alt="KFilm Logo" className="header-logo-img" />
+          </a>
+        </div>
 
         {/* Navigation Tabs (2. Trang chủ, 3. Phim bộ, 4. Phim Lẻ, 5. Dropdown Thể loại) */}
         <nav aria-label="Menu chính">
@@ -138,7 +203,7 @@ function Header({
             <li>
               <button
                 type="button"
-                className={`nav-link-btn ${activeTab === 'trang-chu' && !searchQuery ? 'active' : ''}`}
+                className={`nav-link-btn ${activeTab === 'trang-chu' ? 'active' : ''}`}
                 onClick={handleGoHome}
               >
                 Trang chủ
@@ -149,8 +214,8 @@ function Header({
             <li>
               <button
                 type="button"
-                className={`nav-link-btn ${activeTab === 'phim-bo' && !searchQuery ? 'active' : ''}`}
-                onClick={() => onTabChange && onTabChange('phim-bo')}
+                className={`nav-link-btn ${activeTab === 'phim-bo' ? 'active' : ''}`}
+                onClick={() => handleNavigate('/phim-bo', 'phim-bo')}
               >
                 Phim bộ
               </button>
@@ -160,8 +225,8 @@ function Header({
             <li>
               <button
                 type="button"
-                className={`nav-link-btn ${activeTab === 'phim-le' && !searchQuery ? 'active' : ''}`}
-                onClick={() => onTabChange && onTabChange('phim-le')}
+                className={`nav-link-btn ${activeTab === 'phim-le' ? 'active' : ''}`}
+                onClick={() => handleNavigate('/phim-le', 'phim-le')}
               >
                 Phim Lẻ
               </button>
@@ -171,7 +236,7 @@ function Header({
             <li className="dropdown-wrapper" ref={genreRef}>
               <button
                 type="button"
-                className={`dropdown-toggle ${activeTab === 'the-loai' && !searchQuery ? 'active' : ''}`}
+                className={`dropdown-toggle ${activeTab === 'the-loai' ? 'active' : ''}`}
                 onClick={() => setIsGenreOpen((prev) => !prev)}
                 aria-expanded={isGenreOpen}
               >
@@ -210,8 +275,11 @@ function Header({
               type="text"
               className="search-input"
               placeholder="Tìm kiếm phim..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+              value={searchQueryProp !== undefined ? searchQueryProp : currentSearchText}
+              onChange={(e) => {
+                setUserInput(e.target.value);
+                if (onSearchChange) onSearchChange(e.target.value);
+              }}
             />
             <button type="submit" className="search-btn" aria-label="Tìm kiếm">
               <Search size={16} />
@@ -288,6 +356,18 @@ function Header({
           </div>
         </div>
       </div>
+
+      {/* SideMenu Drawer cho mobile và tablet */}
+      <SideMenu
+        isOpen={isSideMenuOpen}
+        onClose={() => setIsSideMenuOpen(false)}
+        activeTab={activeTab}
+        selectedGenre={selectedGenre}
+        genres={genres}
+        onTabChange={onTabChange}
+        onCategorySelect={onCategorySelect}
+        onUserAction={onUserAction}
+      />
     </header>
   );
 }

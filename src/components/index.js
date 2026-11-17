@@ -5,3 +5,5 @@ export { default as MovieCard } from './MovieCard';
 export { default as HeroSlider } from './HeroSlider';
 export { default as MovieRow } from './MovieRow';
 export { default as RankingRow } from './RankingRow';
+export { default as SideMenu } from './SideMenu';
+export { default as ScrollToTop } from './ScrollToTop';

@@ -252,39 +252,111 @@
 }
 
 /* Responsive */
-@media (max-width: 900px) {
+@media (max-width: 992px) {
   .hero-slider-container {
-    height: 380px;
+    height: 400px;
+    margin-bottom: 32px;
+    border-radius: 14px;
   }
   .hero-slide-content {
     left: 24px;
-    bottom: 36px;
+    bottom: 32px;
     right: 24px;
   }
   .hero-film-title {
-    font-size: 28px;
+    font-size: 30px;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .hero-slider-container {
-    height: 320px;
+    height: 330px;
+    margin-bottom: 24px;
+    border-radius: 12px;
   }
   .hero-slide-content {
     left: 16px;
-    bottom: 24px;
+    bottom: 20px;
+    right: 16px;
   }
   .hero-film-title {
     font-size: 22px;
   }
   .hero-film-sub {
     font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .hero-film-meta {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .hero-slider-actions {
+    gap: 10px;
+  }
+  .btn-hero-play {
+    padding: 9px 18px;
+    font-size: 13.5px;
+    border-radius: 8px;
+  }
+  .btn-hero-info {
+    padding: 9px 16px;
+    font-size: 13.5px;
+    border-radius: 8px;
   }
   .slider-arrow {
     display: none;
   }
   .slider-indicators {
-    right: 16px;
+    right: 14px;
     bottom: 12px;
+    gap: 5px;
+  }
+  .indicator-dot {
+    width: 7px;
+    height: 5px;
+  }
+  .indicator-dot.active {
+    width: 18px;
+  }
+}
+
+@media (max-width: 440px) {
+  .hero-slider-container {
+    height: 285px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+  }
+  .hero-slide-content {
+    left: 12px;
+    bottom: 14px;
+    right: 12px;
+  }
+  .hero-film-title {
+    font-size: 18px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .hero-film-sub {
+    font-size: 11.5px;
+    margin-bottom: 8px;
+  }
+  .hero-film-meta {
+    margin-bottom: 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero-slider-actions {
+    gap: 8px;
+  }
+  .btn-hero-play {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+  .btn-hero-info {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .slider-indicators {
+    display: none; /* Ẩn chấm để không vướng nút bấm trên màn hình nhỏ */
   }
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, RankingRow, MovieRow } from '../components';
@@ -12,6 +13,7 @@ import './Home.css';
  * 3. Các dãy phim (Phim mới, Phim lẻ, Phim bộ, Phim ngắn) ~10 phim mỗi dãy, cuộn/kéo chuột, nút Xem thêm
  */
 function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
+  const navigate = useNavigate();
   const [sliderFilms, setSliderFilms] = useState([]);
   const [rankingFilms, setRankingFilms] = useState([]);
   const [newFilms, setNewFilms] = useState([]);
@@ -134,7 +136,10 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         icon={<i className="fa-solid fa-fire"></i>}
         films={newFilms}
         cdnDomain={DEFAULT_CDN_IMAGE}
-        onSeeMore={() => onNavigateTab && onNavigateTab('trang-chu')}
+        onSeeMore={() => {
+          if (onNavigateTab) onNavigateTab('trang-chu');
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -145,7 +150,10 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         icon={<i className="fa-solid fa-film"></i>}
         films={singleFilms}
         cdnDomain={singleCdn}
-        onSeeMore={() => onNavigateTab && onNavigateTab('phim-le')}
+        onSeeMore={() => {
+          if (onNavigateTab) onNavigateTab('phim-le');
+          else navigate('/phim-le');
+        }}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -156,7 +164,10 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         icon={<i className="fa-solid fa-tv"></i>}
         films={seriesFilms}
         cdnDomain={seriesCdn}
-        onSeeMore={() => onNavigateTab && onNavigateTab('phim-bo')}
+        onSeeMore={() => {
+          if (onNavigateTab) onNavigateTab('phim-bo');
+          else navigate('/phim-bo');
+        }}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -167,11 +178,13 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         icon={<i className="fa-solid fa-clapperboard"></i>}
         films={shortFilms}
         cdnDomain={shortCdn}
-        onSeeMore={() =>
-          onSelectCategory
-            ? onSelectCategory({ name: 'Phim Ngắn', slug: 'phim-ngan' })
-            : onNavigateTab && onNavigateTab('the-loai')
-        }
+        onSeeMore={() => {
+          if (onSelectCategory) {
+            onSelectCategory({ name: 'Phim Ngắn', slug: 'phim-ngan' });
+          } else {
+            navigate('/the-loai/phim-ngan');
+          }
+        }}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />

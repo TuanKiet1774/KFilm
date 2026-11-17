@@ -123,3 +123,52 @@
   color: #d1d5db;
   font-weight: 500;
 }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .card-body {
+    padding: 7px 8px 10px;
+  }
+  .card-title {
+    font-size: 12.5px;
+  }
+  .card-origin-title {
+    font-size: 10.5px;
+    margin-bottom: 5px;
+  }
+  .card-footer {
+    font-size: 10.5px;
+  }
+  .card-play-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-body {
+    padding: 5px 6px 7px;
+  }
+  .card-title {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .card-origin-title {
+    font-size: 9.5px;
+    margin-bottom: 4px;
+  }
+  .card-footer {
+    font-size: 9.5px;
+  }
+  .card-year {
+    padding: 1px 4px;
+    font-size: 9.5px;
+  }
+  .card-episode {
+    font-size: 9.5px;
+  }
+  .card-play-icon {
+    width: 26px;
+    height: 26px;
+  }
+}

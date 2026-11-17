@@ -1,0 +1,430 @@
+/* Film Category Page Container */
+.film-category-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* 1. Hero Slider Skeleton */
+.cat-hero-skeleton {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 44px;
+  background: #11131c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cat-hero-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: skShimmer 1.8s infinite;
+}
+
+.cat-hero-skeleton-content {
+  position: absolute;
+  bottom: 50px;
+  left: 48px;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 2;
+}
+
+.cat-sk-tag {
+  width: 110px;
+  height: 26px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cat-sk-title {
+  width: 380px;
+  max-width: 85%;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cat-sk-subtitle {
+  width: 240px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cat-sk-meta {
+  width: 180px;
+  height: 18px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cat-sk-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cat-sk-btn {
+  width: 130px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(229, 9, 20, 0.25);
+}
+
+.cat-sk-btn.secondary {
+  width: 120px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 2. Tiêu đề danh mục */
+.cat-section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.cat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cat-title-icon {
+  font-size: 26px;
+  color: var(--primary, #e50914);
+}
+
+.cat-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+/* 3. Lưới Card Phim */
+.cat-movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+/* 4. Skeleton Card */
+.cat-card-skeleton {
+  background: #181922;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.cat-sk-poster {
+  position: relative;
+  width: 100%;
+  padding-top: 108%;
+  background: #202330;
+  overflow: hidden;
+}
+
+.cat-sk-poster::after,
+.cat-card-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: skShimmer 1.6s infinite;
+}
+
+.cat-sk-card-body {
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cat-sk-line {
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.cat-sk-line.title {
+  width: 85%;
+  height: 14px;
+}
+
+.cat-sk-line.origin {
+  width: 60%;
+  height: 11px;
+}
+
+.cat-sk-card-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.cat-sk-pill {
+  width: 42px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cat-sk-pill.ep {
+  width: 55px;
+}
+
+/* Shimmer Animation */
+@keyframes skShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* 5. Vùng nút "Xem Thêm" ở chân danh sách */
+.cat-actions-container {
+  width: 100%;
+  padding: 36px 0 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cat-btn-see-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 32px;
+  border-radius: 28px;
+  background: rgba(229, 9, 20, 0.12);
+  border: 1.5px solid rgba(229, 9, 20, 0.45);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cat-btn-see-more:hover:not(:disabled) {
+  background: var(--primary, #e50914);
+  border-color: var(--primary, #e50914);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(229, 9, 20, 0.5);
+}
+
+.cat-btn-see-more:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.cat-btn-see-more:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cat-btn-icon {
+  transition: transform 0.25s ease;
+}
+
+.cat-btn-see-more:hover .cat-btn-icon {
+  transform: translateY(2px);
+}
+
+.cat-spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: catSpin 0.75s linear infinite;
+}
+
+@keyframes catSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Trạng thái lỗi */
+.cat-error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.cat-error-text {
+  color: #ef4444;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.cat-btn-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--primary, #e50914);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* Responsive Cho Mọi Loại Màn Hình Thiết Bị */
+@media (max-width: 1200px) {
+  .cat-movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 992px) {
+  .cat-hero-skeleton {
+    height: 400px;
+    margin-bottom: 30px;
+  }
+  .cat-hero-skeleton-content {
+    left: 24px;
+    bottom: 30px;
+  }
+  .cat-movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .cat-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 680px) {
+  .cat-section-header {
+    margin-bottom: 16px;
+  }
+  .cat-hero-skeleton {
+    height: 320px;
+    margin-bottom: 22px;
+    border-radius: 12px;
+  }
+  .cat-hero-skeleton-content {
+    left: 16px;
+    bottom: 20px;
+  }
+  .cat-sk-title {
+    width: 260px;
+    height: 28px;
+  }
+  .cat-movie-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cat-card-skeleton .cat-sk-card-body {
+    padding: 7px 8px 10px;
+    gap: 6px;
+  }
+  .cat-sk-line.title {
+    height: 12px;
+  }
+  .cat-sk-line.origin {
+    height: 9px;
+  }
+  .cat-sk-pill {
+    width: 32px;
+    height: 12px;
+  }
+  .cat-sk-pill.ep {
+    width: 40px;
+  }
+  .cat-title {
+    font-size: 18px;
+  }
+  .cat-title-icon {
+    font-size: 22px;
+  }
+  .cat-btn-see-more {
+    max-width: 260px;
+    width: 100%;
+    padding: 11px 20px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cat-hero-skeleton {
+    height: 280px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+  }
+  .cat-hero-skeleton-content {
+    left: 12px;
+    bottom: 14px;
+  }
+  .cat-sk-title {
+    width: 200px;
+    height: 22px;
+  }
+  .cat-movie-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cat-card-skeleton .cat-sk-card-body {
+    padding: 6px 6px 8px;
+    gap: 4px;
+  }
+  .cat-sk-line.title {
+    height: 10px;
+  }
+  .cat-sk-line.origin {
+    height: 8px;
+  }
+  .cat-sk-pill {
+    width: 26px;
+    height: 10px;
+  }
+  .cat-sk-pill.ep {
+    width: 32px;
+  }
+  .cat-title {
+    font-size: 16px;
+  }
+  .cat-title-icon {
+    font-size: 19px;
+  }
+  .cat-btn-see-more {
+    max-width: 240px;
+    width: 100%;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+}
