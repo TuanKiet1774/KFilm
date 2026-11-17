@@ -196,7 +196,6 @@
   width: 55px;
 }
 
-/* Shimmer Animation */
 @keyframes skShimmer {
   0% {
     background-position: -200% 0;
@@ -206,7 +205,6 @@
   }
 }
 
-/* 5. Vùng nút "Xem Thêm" ở chân danh sách */
 .cat-actions-container {
   width: 100%;
   padding: 36px 0 20px;

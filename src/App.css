@@ -395,3 +395,13 @@
     max-width: 100%;
   }
 }
+
+/* Global Shimmer Animation cho Skeleton Loading */
+@keyframes skShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}

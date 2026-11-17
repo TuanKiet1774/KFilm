@@ -4,11 +4,22 @@ import { formatEpisode } from '../utils/format';
 import { Play } from 'lucide-react';
 import './MovieCard.css';
 
-/**
- * Reusable Movie Card Component
- */
-function MovieCard({ film, cdnDomain = DEFAULT_CDN_IMAGE, onSelect }) {
-  if (!film) return null;
+function MovieCard({ film, cdnDomain = DEFAULT_CDN_IMAGE, onSelect, skeleton = false }) {
+  if (skeleton || !film) {
+    return (
+      <div className="movie-card skeleton-card">
+        <div className="card-poster-wrap skeleton-poster"></div>
+        <div className="card-body">
+          <div className="skeleton-line title"></div>
+          <div className="skeleton-line origin"></div>
+          <div className="card-footer">
+            <div className="skeleton-pill"></div>
+            <div className="skeleton-pill ep"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const imageSrc = getImageUrl(film.poster_url || film.thumb_url, cdnDomain);
 

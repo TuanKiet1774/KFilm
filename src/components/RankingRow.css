@@ -262,29 +262,86 @@
   display: flex;
   gap: 14px;
   overflow: hidden;
+  padding: 6px 2px 14px;
 }
 
 .ranking-skeleton-card {
   flex: 0 0 185px;
-  height: 260px;
-  border-radius: 10px;
+  max-width: 185px;
+  border-radius: 12px;
+  background: #181922;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-sk-poster {
+  position: relative;
+  width: 100%;
+  padding-top: 108%;
+  background: #202330;
+  overflow: hidden;
+}
+
+.ranking-sk-poster::after,
+.ranking-skeleton-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
   );
   background-size: 200% 100%;
-  animation: skeletonLoading 1.5s infinite;
+  animation: skShimmer 1.6s infinite;
+}
+
+.ranking-sk-number {
+  font-size: 58px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.12);
+  margin-top: -32px;
+  padding-left: 12px;
+  z-index: 2;
+  font-family: inherit;
+}
+
+.ranking-sk-body {
+  padding: 6px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ranking-sk-line {
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ranking-sk-line.title {
+  width: 82%;
+  height: 13px;
+}
+
+.ranking-sk-line.sub {
+  width: 52%;
+  height: 10px;
 }
 
 /* Responsive */
 @media (max-width: 992px) {
-  .ranking-card {
+  .ranking-card,
+  .ranking-skeleton-card {
     flex: 0 0 162px;
     max-width: 162px;
   }
-  .ranking-number {
+  .ranking-number,
+  .ranking-sk-number {
     font-size: 58px;
     margin-top: -32px;
   }
@@ -303,18 +360,23 @@
   .ranking-section {
     margin-bottom: 32px;
   }
-  .ranking-card {
+  .ranking-card,
+  .ranking-skeleton-card {
     flex: 0 0 142px;
     max-width: 142px;
     scroll-snap-align: start;
   }
-  .ranking-slider {
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
+  .ranking-slider,
+  .ranking-skeleton-wrap {
     gap: 12px;
     padding-bottom: 10px;
   }
-  .ranking-number {
+  .ranking-slider {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .ranking-number,
+  .ranking-sk-number {
     font-size: 50px;
     margin-top: -28px;
     padding-left: 10px;
@@ -349,14 +411,17 @@
   .ranking-icon {
     font-size: 17px;
   }
-  .ranking-card {
+  .ranking-card,
+  .ranking-skeleton-card {
     flex: 0 0 124px;
     max-width: 124px;
   }
-  .ranking-slider {
+  .ranking-slider,
+  .ranking-skeleton-wrap {
     gap: 10px;
   }
-  .ranking-number {
+  .ranking-number,
+  .ranking-sk-number {
     font-size: 42px;
     margin-top: -24px;
     padding-left: 8px;

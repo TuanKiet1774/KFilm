@@ -2,20 +2,13 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, MovieCard } from '../components';
-import { RefreshCw, ChevronDown } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import './FilmCategoryPage.css';
 
-const INITIAL_CARD_COUNT = 30; // Ban đầu hiển thị 30 Card phim
-const BATCH_LOAD_COUNT = 24;   // Mỗi lần bấm "Xem thêm" tải tiếp 24 phim
+const INITIAL_CARD_COUNT = 30; 
+const BATCH_LOAD_COUNT = 24;   
 const API_PAGE_LIMIT = 24;
 
-/**
- * Trang hiển thị phim theo thể loại Phim Bộ hoặc Phim Lẻ (Tái sử dụng cho cả 2 tab)
- * - Slide ảnh hiển thị 10 thumb của phim mới nhất tương ứng
- * - Ban đầu hiển thị 30 card phim
- * - Nút "Xem thêm" khi nhấn sẽ tải tiếp 24 phim liên tục
- * - Hiệu ứng Skeleton Loading cho cả 30 card đầu và 24 card kế tiếp
- */
 function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSelectFilm }) {
   const [sliderFilms, setSliderFilms] = useState([]);
   const [films, setFilms] = useState([]);
@@ -28,25 +21,55 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
   const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(true);
 
-  // Bộ đệm lưu trữ số phim còn dư giữa các trang API để luôn trả về đúng 24 phim mỗi lần nhấn
   const filmPoolRef = useRef([]);
   const apiPageRef = useRef(3);
   const isFetchingRef = useRef(false);
 
   const isSeries = categoryType === 'phim-bo';
   const isSingle = categoryType === 'phim-le';
+  const isCartoon = categoryType === 'hoat-hinh';
+  const isNew = categoryType === 'phim-moi';
+  const isShort = categoryType === 'phim-ngan';
   const isGenre = categoryType === 'the-loai';
 
   const pageTitle =
-    customTitle ||
-    (isSeries ? 'Phim Bộ Tuyển Chọn' : isSingle ? 'Phim Lẻ Đặc Sắc' : 'Phim Theo Thể Loại');
-  const titleIconClass = isGenre
-    ? 'fa-solid fa-layer-group'
-    : isSeries
-      ? 'fa-solid fa-tv'
-      : 'fa-solid fa-film';
+    customTitle
+      ? ((isCartoon || isNew || isShort) && !customTitle.toLowerCase().includes('phim')
+          ? `Phim ${customTitle}`
+          : customTitle)
+      : isNew
+        ? 'Phim Mới Cập Nhật'
+        : isShort
+          ? 'Phim Ngắn Chọn Lọc'
+          : isCartoon
+            ? 'Phim Hoạt Hình Đặc Sắc'
+            : isSeries
+              ? 'Phim Bộ Tuyển Chọn'
+              : isSingle
+                ? 'Phim Lẻ Đặc Sắc'
+                : 'Phim Theo Thể Loại';
+  const titleIconClass = isNew
+    ? 'fa-solid fa-fire'
+    : isShort
+      ? 'fa-solid fa-clapperboard'
+      : isCartoon
+        ? 'fa-solid fa-wand-magic-sparkles'
+        : isGenre
+          ? 'fa-solid fa-layer-group'
+          : isSeries
+            ? 'fa-solid fa-tv'
+            : 'fa-solid fa-film';
 
   const getFetcher = useCallback(() => {
+    if (isNew) {
+      return (p, l) => filmService.getNewFilms(p, l);
+    }
+    if (isShort) {
+      return (p, l) => filmService.getShortFilms(p, l);
+    }
+    if (isCartoon) {
+      return (p, l) => filmService.getCartoons(p, l);
+    }
     if (isSeries) {
       return (p, l) => filmService.getSeriesFilms(p, l);
     }
@@ -57,9 +80,8 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
       return (p, l) => filmService.getFilmsByCategory(categorySlug, p, l);
     }
     return (p, l) => filmService.getSeriesFilms(p, l);
-  }, [isSeries, isSingle, isGenre, categorySlug]);
+  }, [isNew, isShort, isCartoon, isSeries, isSingle, isGenre, categorySlug]);
 
-  // 1. Tải ban đầu: Slide 10 thumb và đúng 30 Card phim
   useEffect(() => {
     let isCancelled = false;
 
@@ -75,7 +97,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
 
         const fetcher = getFetcher();
 
-        // Gọi đồng thời Page 1 và Page 2 (24 + 24 = 48 phim) để lấy đủ 30 phim đầu và đệm 18 phim
         const [res1, res2] = await Promise.all([
           fetcher(1, API_PAGE_LIMIT),
           fetcher(2, API_PAGE_LIMIT),
@@ -101,13 +122,10 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
           setHasMore(pages > 2 || combined.length > INITIAL_CARD_COUNT);
         }
 
-        // 10 phim đầu tiên cho Slide ảnh
         setSliderFilms(combined.slice(0, 10));
 
-        // 30 phim đầu tiên cho danh sách Card phim
         setFilms(combined.slice(0, INITIAL_CARD_COUNT));
 
-        // 18 phim còn lại được lưu vào bộ đệm để dành cho lần bấm "Xem thêm" kế tiếp
         filmPoolRef.current = combined.slice(INITIAL_CARD_COUNT);
       } catch (err) {
         if (!isCancelled) {
@@ -128,7 +146,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
     };
   }, [categoryType, categorySlug, getFetcher]);
 
-  // 2. Hàm khi nhấn nút "Xem thêm": Tải tiếp đúng 24 phim
   const handleLoadMore = useCallback(async () => {
     if (isFetchingRef.current || loadingMore || !hasMore) return;
     isFetchingRef.current = true;
@@ -140,7 +157,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
 
       let newPool = [...filmPoolRef.current];
 
-      // Nếu trong bộ đệm chưa đủ 24 phim và vẫn còn trang trên API -> gọi API trang tiếp theo
       if (newPool.length < BATCH_LOAD_COUNT && currentPage <= totalPages) {
         const res = await fetcher(currentPage, API_PAGE_LIMIT);
         const incoming = res?.data?.items || [];
@@ -148,7 +164,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
         apiPageRef.current = currentPage + 1;
       }
 
-      // Cắt đúng 24 phim tiếp theo để đưa vào danh sách hiển thị
       const batchToAdd = newPool.slice(0, BATCH_LOAD_COUNT);
       const remainingPool = newPool.slice(BATCH_LOAD_COUNT);
       filmPoolRef.current = remainingPool;
@@ -161,7 +176,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
         });
       }
 
-      // Kiểm tra còn phim để tải tiếp nữa không
       if (apiPageRef.current > totalPages && remainingPool.length === 0) {
         setHasMore(false);
       }
@@ -179,25 +193,13 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
 
   return (
     <div className="film-category-page">
-      {/* 1. SLIDE ẢNH HIỂN THỊ 10 THUMB CỦA BỘ PHIM TƯƠNG ỨNG MỚI NHẤT */}
-      {loading ? (
-        <div className="cat-hero-skeleton">
-          <div className="cat-hero-skeleton-content">
-            <div className="cat-sk-tag"></div>
-            <div className="cat-sk-title"></div>
-            <div className="cat-sk-subtitle"></div>
-            <div className="cat-sk-meta"></div>
-            <div className="cat-sk-actions">
-              <div className="cat-sk-btn"></div>
-              <div className="cat-sk-btn secondary"></div>
-            </div>
-          </div>
-        </div>
-      ) : sliderFilms.length > 0 ? (
-        <HeroSlider films={sliderFilms} cdnDomain={cdnDomain} onSelectFilm={onSelectFilm} />
-      ) : null}
+      <HeroSlider
+        films={sliderFilms}
+        cdnDomain={cdnDomain}
+        onSelectFilm={onSelectFilm}
+        loading={loading}
+      />
 
-      {/* 2. TIÊU ĐỀ KHỐI */}
       <div className="cat-section-header">
         <div className="cat-title-wrap">
           <i className={`${titleIconClass} cat-title-icon`}></i>
@@ -205,7 +207,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
         </div>
       </div>
 
-      {/* Thông báo lỗi nếu xảy ra sự cố */}
       {error && (
         <div className="cat-error-container">
           <p className="cat-error-text">{error}</p>
@@ -216,25 +217,12 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
         </div>
       )}
 
-      {/* 3. LƯỚI CARD PHIM (BAN ĐẦU 30 CARD) */}
       <div className="cat-movie-grid">
-        {/* Khi đang tải ban đầu -> Hiển thị đúng 30 Skeleton Cards */}
         {loading &&
           Array.from({ length: INITIAL_CARD_COUNT }).map((_, i) => (
-            <div key={`sk-card-${i}`} className="cat-card-skeleton">
-              <div className="cat-sk-poster"></div>
-              <div className="cat-sk-card-body">
-                <div className="cat-sk-line title"></div>
-                <div className="cat-sk-line origin"></div>
-                <div className="cat-sk-card-footer">
-                  <div className="cat-sk-pill"></div>
-                  <div className="cat-sk-pill ep"></div>
-                </div>
-              </div>
-            </div>
+            <MovieCard key={`sk-card-${i}`} skeleton={true} />
           ))}
 
-        {/* Danh sách các card phim đã nạp */}
         {!loading &&
           films.map((film) => (
             <MovieCard
@@ -245,24 +233,12 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
             />
           ))}
 
-        {/* Khi nhấn "Xem thêm" -> Hiển thị đúng 24 Skeleton Cards tiếp theo */}
         {loadingMore &&
           Array.from({ length: BATCH_LOAD_COUNT }).map((_, i) => (
-            <div key={`sk-more-card-${i}`} className="cat-card-skeleton">
-              <div className="cat-sk-poster"></div>
-              <div className="cat-sk-card-body">
-                <div className="cat-sk-line title"></div>
-                <div className="cat-sk-line origin"></div>
-                <div className="cat-sk-card-footer">
-                  <div className="cat-sk-pill"></div>
-                  <div className="cat-sk-pill ep"></div>
-                </div>
-              </div>
-            </div>
+            <MovieCard key={`sk-more-card-${i}`} skeleton={true} />
           ))}
       </div>
 
-      {/* 4. NÚT "XEM THÊM" - TẢI TIẾP 24 PHIM TIẾP THEO */}
       {!loading && hasMore && (
         <div className="cat-actions-container">
           <button
@@ -279,7 +255,6 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
             ) : (
               <>
                 <span>Xem thêm</span>
-                <ChevronDown size={18} className="cat-btn-icon" />
               </>
             )}
           </button>

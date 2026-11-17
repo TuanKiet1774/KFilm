@@ -5,8 +5,11 @@ import logoName from '../assets/LogoName.png';
 import {
   X,
   Home,
+  Flame,
   Tv,
   Film,
+  Sparkles,
+  Clapperboard,
   Grid,
   ChevronDown,
   User,
@@ -18,11 +21,6 @@ import {
 } from 'lucide-react';
 import './SideMenu.css';
 
-/**
- * SideMenu (Drawer Navigation) cho máy tính bảng và điện thoại di động
- * Sử dụng React Portal để mount trực tiếp vào document.body,
- * tránh bị giới hạn bới backdrop-filter hay overflow của Header.
- */
 function SideMenu({
   isOpen = false,
   onClose,
@@ -71,7 +69,7 @@ function SideMenu({
     if (onCategorySelect) {
       onCategorySelect(genre);
     }
-    navigate(`/the-loai/${genre.slug}`);
+    navigate(`/tim-kiem?genre=${genre.slug}`);
     if (onClose) onClose();
   };
 
@@ -131,6 +129,16 @@ function SideMenu({
                 <span>Trang Chủ</span>
               </button>
 
+              {/* Tab Phim Mới */}
+              <button
+                type="button"
+                className={`sidemenu-nav-item ${activeTab === 'phim-moi' ? 'active' : ''}`}
+                onClick={() => handleNavClick('phim-moi')}
+              >
+                <Flame size={18} className="sidemenu-nav-icon" />
+                <span>Phim Mới</span>
+              </button>
+
               {/* Tab Phim Bộ */}
               <button
                 type="button"
@@ -149,6 +157,26 @@ function SideMenu({
               >
                 <Film size={18} className="sidemenu-nav-icon" />
                 <span>Phim Lẻ</span>
+              </button>
+
+              {/* Tab Hoạt Hình */}
+              <button
+                type="button"
+                className={`sidemenu-nav-item ${activeTab === 'hoat-hinh' ? 'active' : ''}`}
+                onClick={() => handleNavClick('hoat-hinh')}
+              >
+                <Sparkles size={18} className="sidemenu-nav-icon" />
+                <span>Hoạt Hình</span>
+              </button>
+
+              {/* Tab Phim Ngắn */}
+              <button
+                type="button"
+                className={`sidemenu-nav-item ${activeTab === 'phim-ngan' ? 'active' : ''}`}
+                onClick={() => handleNavClick('phim-ngan')}
+              >
+                <Clapperboard size={18} className="sidemenu-nav-icon" />
+                <span>Phim Ngắn</span>
               </button>
 
               {/* Tab Thể Loại (Accordion) */}

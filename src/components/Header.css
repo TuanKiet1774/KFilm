@@ -70,7 +70,7 @@
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -80,7 +80,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
+  padding: 8px 13px;
   border-radius: 8px;
   color: var(--text-secondary);
   font-size: 14px;
@@ -342,6 +342,20 @@
 }
 
 /* Responsive */
+@media (max-width: 1200px) {
+  .header-nav {
+    gap: 2px;
+  }
+  .nav-link-btn {
+    padding: 7px 10px;
+    font-size: 13.5px;
+  }
+  .dropdown-toggle {
+    padding: 7px 10px;
+    font-size: 13.5px;
+  }
+}
+
 @media (max-width: 992px) {
   .mobile-menu-btn {
     display: flex;

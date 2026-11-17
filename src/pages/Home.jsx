@@ -12,7 +12,7 @@ import './Home.css';
  * 2. Bảng xếp hạng phim (Top 10 với số thứ tự to theo mẫu ảnh)
  * 3. Các dãy phim (Phim mới, Phim lẻ, Phim bộ, Phim ngắn) ~10 phim mỗi dãy, cuộn/kéo chuột, nút Xem thêm
  */
-function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
+function Home({ onNavigateTab, onSelectFilm }) {
   const navigate = useNavigate();
   const [sliderFilms, setSliderFilms] = useState([]);
   const [rankingFilms, setRankingFilms] = useState([]);
@@ -20,10 +20,12 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
   const [singleFilms, setSingleFilms] = useState([]);
   const [seriesFilms, setSeriesFilms] = useState([]);
   const [shortFilms, setShortFilms] = useState([]);
+  const [cartoonFilms, setCartoonFilms] = useState([]);
 
   const [singleCdn, setSingleCdn] = useState(DEFAULT_CDN_IMAGE);
   const [seriesCdn, setSeriesCdn] = useState(DEFAULT_CDN_IMAGE);
   const [shortCdn, setShortCdn] = useState(DEFAULT_CDN_IMAGE);
+  const [cartoonCdn, setCartoonCdn] = useState(DEFAULT_CDN_IMAGE);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -36,12 +38,13 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         setLoading(true);
         setError(null);
 
-        // Gọi đồng thời 4 API: Phim mới cập nhật, Phim lẻ, Phim bộ, Phim ngắn
-        const [newRes, singleRes, seriesRes, shortRes] = await Promise.all([
+        // Gọi đồng thời 5 API: Phim mới cập nhật, Phim lẻ, Phim bộ, Phim ngắn, Phim hoạt hình
+        const [newRes, singleRes, seriesRes, shortRes, cartoonRes] = await Promise.all([
           filmService.getNewUpdatedFilms(1),
           filmService.getSingleFilms(1, 10),
           filmService.getSeriesFilms(1, 10),
-          filmService.getFilmsByCategory('phim-ngan', 1, 10),
+          filmService.getShortFilms(1, 10),
+          filmService.getCartoons(1, 10),
         ]);
 
         if (isCancelled) return;
@@ -75,6 +78,14 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
           setShortFilms((shortRes.data.items || []).slice(0, 10));
           if (shortRes.data.APP_DOMAIN_CDN_IMAGE) {
             setShortCdn(shortRes.data.APP_DOMAIN_CDN_IMAGE);
+          }
+        }
+
+        // 5. Phim hoạt hình
+        if (cartoonRes?.data) {
+          setCartoonFilms((cartoonRes.data.items || []).slice(0, 10));
+          if (cartoonRes.data.APP_DOMAIN_CDN_IMAGE) {
+            setCartoonCdn(cartoonRes.data.APP_DOMAIN_CDN_IMAGE);
           }
         }
       } catch (err) {
@@ -119,6 +130,7 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         films={sliderFilms}
         cdnDomain={DEFAULT_CDN_IMAGE}
         onSelectFilm={onSelectFilm}
+        loading={loading}
       />
 
       {/* 2. Component Bảng Xếp Hạng */}
@@ -137,8 +149,8 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
         films={newFilms}
         cdnDomain={DEFAULT_CDN_IMAGE}
         onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('trang-chu');
-          else window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (onNavigateTab) onNavigateTab('phim-moi');
+          else navigate('/phim-moi');
         }}
         onSelectFilm={onSelectFilm}
         loading={loading}
@@ -146,7 +158,7 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
 
       {/* 4. Dãy phim: Phim Lẻ Đặc Sắc */}
       <MovieRow
-        title="Phim Lẻ Đặc Sắc"
+        title="Phim Lẻ"
         icon={<i className="fa-solid fa-film"></i>}
         films={singleFilms}
         cdnDomain={singleCdn}
@@ -160,7 +172,7 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
 
       {/* 5. Dãy phim: Phim Bộ Tuyển Chọn */}
       <MovieRow
-        title="Phim Bộ Tuyển Chọn"
+        title="Phim Bộ"
         icon={<i className="fa-solid fa-tv"></i>}
         films={seriesFilms}
         cdnDomain={seriesCdn}
@@ -174,16 +186,27 @@ function Home({ onNavigateTab, onSelectCategory, onSelectFilm }) {
 
       {/* 6. Dãy phim: Phim Ngắn Đặc Sắc */}
       <MovieRow
-        title="Phim Ngắn Đặc Sắc"
+        title="Phim Ngắn"
         icon={<i className="fa-solid fa-clapperboard"></i>}
         films={shortFilms}
         cdnDomain={shortCdn}
         onSeeMore={() => {
-          if (onSelectCategory) {
-            onSelectCategory({ name: 'Phim Ngắn', slug: 'phim-ngan' });
-          } else {
-            navigate('/the-loai/phim-ngan');
-          }
+          if (onNavigateTab) onNavigateTab('phim-ngan');
+          else navigate('/phim-ngan');
+        }}
+        onSelectFilm={onSelectFilm}
+        loading={loading}
+      />
+
+      {/* 7. Dãy phim: Phim Hoạt Hình Đặc Sắc */}
+      <MovieRow
+        title="Phim Hoạt Hình"
+        icon={<i className="fa-solid fa-wand-magic-sparkles"></i>}
+        films={cartoonFilms}
+        cdnDomain={cartoonCdn}
+        onSeeMore={() => {
+          if (onNavigateTab) onNavigateTab('hoat-hinh');
+          else navigate('/hoat-hinh');
         }}
         onSelectFilm={onSelectFilm}
         loading={loading}

@@ -4,6 +4,188 @@
   padding: 6px 0 36px;
 }
 
+/* Khung bố cục 2 cột: Danh mục bên góc trái + Kết quả tìm kiếm bên phải */
+.search-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+/* BÊN GÓC TRÁI: SIDEBAR DANH MỤC */
+.search-sidebar {
+  flex: 0 0 240px;
+  width: 240px;
+  position: sticky;
+  top: 86px;
+  max-height: calc(100vh - 105px);
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(22, 24, 34, 0.75);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.search-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.search-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.search-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.search-sidebar-inner {
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-main-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.sidebar-main-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  margin-bottom: 4px;
+}
+
+.sidebar-nav-list,
+.sidebar-genre-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sidebar-nav-item,
+.sidebar-genre-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #d1d5db;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.sidebar-nav-item:hover,
+.sidebar-genre-item:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fff;
+  padding-left: 13px;
+}
+
+/* Highlight thể loại đang được chọn */
+.sidebar-genre-item.active {
+  background: rgba(229, 9, 20, 0.18);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #ff4757;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.22);
+  padding-left: 13px;
+}
+
+.sidebar-genre-item.active .genre-bullet {
+  background: #ff4757;
+  box-shadow: 0 0 10px #ff4757;
+  transform: scale(1.4);
+}
+
+.sidebar-genre-item.active .sidebar-item-arrow {
+  color: #ff4757;
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+.sidebar-item-icon {
+  color: #f87171;
+  flex-shrink: 0;
+}
+
+.genre-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.sidebar-genre-item:hover .genre-bullet {
+  background: #ef4444;
+  transform: scale(1.3);
+}
+
+.sidebar-item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-item-arrow {
+  color: rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-nav-item:hover .sidebar-item-arrow,
+.sidebar-genre-item:hover .sidebar-item-arrow {
+  color: #ef4444;
+  transform: translateX(2px);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 2px 0;
+}
+
+/* VÙNG BÊN PHẢI: KẾT QUẢ TÌM KIẾM */
+.search-main-content {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Khung hiển thị các trạng thái thông báo */
 .search-state-container {
   display: flex;
@@ -29,7 +211,7 @@
 /* Lưới hiển thị danh sách Card phim tìm kiếm */
 .search-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 16px;
   width: 100%;
   margin-bottom: 32px;
@@ -73,15 +255,81 @@
 
 /* RESPONSIVE CHO MỌI LOẠI MÀN HÌNH THIẾT BỊ */
 @media (max-width: 1200px) {
+  .search-sidebar {
+    flex: 0 0 215px;
+    width: 215px;
+  }
   .search-grid {
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
     gap: 14px;
   }
 }
 
 @media (max-width: 992px) {
+  .search-layout {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .search-sidebar {
+    flex: none;
+    width: 100%;
+    position: static;
+    max-height: none;
+    border-radius: 12px;
+  }
+  .search-sidebar-inner {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .search-sidebar-header {
+    padding-bottom: 8px;
+  }
+  .sidebar-divider {
+    display: none;
+  }
+  /* Trên tablet/mobile hiển thị danh mục dạng thanh trượt ngang Chips */
+  .sidebar-nav-list,
+  .sidebar-genre-list {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sidebar-nav-list::-webkit-scrollbar,
+  .sidebar-genre-list::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar-nav-item,
+  .sidebar-genre-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    font-size: 12.5px;
+  }
+  .sidebar-nav-item:hover,
+  .sidebar-genre-item:hover {
+    padding-left: 12px;
+  }
+  .sidebar-genre-item.active {
+    background: #e50914;
+    border-color: #e50914;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(229, 9, 20, 0.45);
+    padding: 6px 14px;
+  }
+  .sidebar-item-arrow,
+  .genre-bullet {
+    display: none;
+  }
   .search-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
     gap: 14px;
   }
 }

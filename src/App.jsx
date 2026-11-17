@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { Header, Footer, ScrollToTop } from './components';
-import { Home, FilmCategoryPage, GenrePage, SearchPage } from './pages';
+import { Home, FilmCategoryPage, GenrePage, SearchPage, FilmDetail } from './pages';
 import { X } from 'lucide-react';
 import './App.css';
 
 function App() {
+  const navigate = useNavigate();
   const [userNotification, setUserNotification] = useState(null);
 
   const handleUserAction = (action) => {
@@ -20,7 +21,9 @@ function App() {
   };
 
   const handleSelectFilm = (film) => {
-    setUserNotification(`Bạn đã chọn xem phim: "${film.name}"`);
+    if (film?.slug) {
+      navigate(`/phim/${film.slug}`);
+    }
   };
 
   return (
@@ -51,6 +54,17 @@ function App() {
           {/* Trang chủ: / */}
           <Route path="/" element={<Home onSelectFilm={handleSelectFilm} />} />
 
+          {/* Phim mới: /phim-moi */}
+          <Route
+            path="/phim-moi"
+            element={
+              <FilmCategoryPage
+                categoryType="phim-moi"
+                onSelectFilm={handleSelectFilm}
+              />
+            }
+          />
+
           {/* Phim bộ: /phim-bo */}
           <Route
             path="/phim-bo"
@@ -73,6 +87,28 @@ function App() {
             }
           />
 
+          {/* Phim hoạt hình: /hoat-hinh */}
+          <Route
+            path="/hoat-hinh"
+            element={
+              <FilmCategoryPage
+                categoryType="hoat-hinh"
+                onSelectFilm={handleSelectFilm}
+              />
+            }
+          />
+
+          {/* Phim ngắn: /phim-ngan */}
+          <Route
+            path="/phim-ngan"
+            element={
+              <FilmCategoryPage
+                categoryType="phim-ngan"
+                onSelectFilm={handleSelectFilm}
+              />
+            }
+          />
+
           {/* Danh mục theo thể loại: /the-loai/:slug (vd: /the-loai/hanh-dong, /the-loai/kinh-di, ...) */}
           <Route
             path="/the-loai/:slug"
@@ -84,6 +120,9 @@ function App() {
             path="/tim-kiem"
             element={<SearchPage onSelectFilm={handleSelectFilm} />}
           />
+
+          {/* Chi tiết phim: /phim/:slug */}
+          <Route path="/phim/:slug" element={<FilmDetail />} />
 
           {/* Các đường dẫn không tồn tại điều hướng về Trang chủ */}
           <Route path="*" element={<Navigate to="/" replace />} />

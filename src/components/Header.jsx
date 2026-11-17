@@ -62,27 +62,37 @@ function Header({
       : '';
   const currentSearchText = userInput !== null ? userInput : urlSearchQuery;
 
+  // Xác định thể loại đang xem từ URL nếu là /the-loai/:slug HOẶC /tim-kiem?genre=...
+  const getGenreSlugFromUrl = () => {
+    if (location.pathname.startsWith('/the-loai/')) {
+      return location.pathname.replace('/the-loai/', '').split('/')[0];
+    }
+    if (location.pathname === '/tim-kiem') {
+      return new URLSearchParams(location.search).get('genre') || null;
+    }
+    return null;
+  };
+  const currentGenreSlug = getGenreSlugFromUrl();
+  const currentGenreFromUrl = currentGenreSlug
+    ? genres.find((g) => g.slug === currentGenreSlug) || { name: currentGenreSlug, slug: currentGenreSlug }
+    : null;
+  const selectedGenre = selectedGenreProp || currentGenreFromUrl;
+
   // Xác định activeTab tự động từ route hiện tại
   const getComputedActiveTab = () => {
     if (activeTabProp) return activeTabProp;
     const path = location.pathname;
     if (path === '/') return 'trang-chu';
+    if (path.startsWith('/phim-moi')) return 'phim-moi';
     if (path.startsWith('/phim-bo')) return 'phim-bo';
     if (path.startsWith('/phim-le')) return 'phim-le';
-    if (path.startsWith('/the-loai')) return 'the-loai';
+    if (path.startsWith('/hoat-hinh')) return 'hoat-hinh';
+    if (path.startsWith('/phim-ngan')) return 'phim-ngan';
+    if (path.startsWith('/the-loai') || currentGenreSlug) return 'the-loai';
     if (path.startsWith('/tim-kiem')) return 'tim-kiem';
     return '';
   };
   const activeTab = getComputedActiveTab();
-
-  // Xác định thể loại đang xem từ URL nếu là /the-loai/:slug
-  const currentGenreSlug = location.pathname.startsWith('/the-loai/')
-    ? location.pathname.replace('/the-loai/', '').split('/')[0]
-    : null;
-  const currentGenreFromUrl = currentGenreSlug
-    ? genres.find((g) => g.slug === currentGenreSlug) || { name: currentGenreSlug, slug: currentGenreSlug }
-    : null;
-  const selectedGenre = selectedGenreProp || currentGenreFromUrl;
 
   // Tải danh mục thể loại từ API phimapi.com
   useEffect(() => {
@@ -159,7 +169,7 @@ function Header({
     } else if (onTabChange) {
       onTabChange('the-loai', genre);
     }
-    navigate(`/the-loai/${genre.slug}`);
+    navigate(`/tim-kiem?genre=${genre.slug}`);
   };
 
   const handleUserOptionClick = (action) => {
@@ -210,6 +220,17 @@ function Header({
               </button>
             </li>
 
+            {/* Phim mới */}
+            <li>
+              <button
+                type="button"
+                className={`nav-link-btn ${activeTab === 'phim-moi' ? 'active' : ''}`}
+                onClick={() => handleNavigate('/phim-moi', 'phim-moi')}
+              >
+                Phim mới
+              </button>
+            </li>
+
             {/* 3. Phim bộ */}
             <li>
               <button
@@ -229,6 +250,28 @@ function Header({
                 onClick={() => handleNavigate('/phim-le', 'phim-le')}
               >
                 Phim Lẻ
+              </button>
+            </li>
+
+            {/* Hoạt hình */}
+            <li>
+              <button
+                type="button"
+                className={`nav-link-btn ${activeTab === 'hoat-hinh' ? 'active' : ''}`}
+                onClick={() => handleNavigate('/hoat-hinh', 'hoat-hinh')}
+              >
+                Hoạt hình
+              </button>
+            </li>
+
+            {/* Phim ngắn */}
+            <li>
+              <button
+                type="button"
+                className={`nav-link-btn ${activeTab === 'phim-ngan' ? 'active' : ''}`}
+                onClick={() => handleNavigate('/phim-ngan', 'phim-ngan')}
+              >
+                Phim ngắn
               </button>
             </li>
 

@@ -61,6 +61,30 @@ export const filmService = {
   },
 
   /**
+   * Lấy danh sách phim mới cập nhật (v1 API có phân trang & limit)
+   * @param {number} page - Trang hiện tại
+   * @param {number} limit - Số lượng mỗi trang (mặc định: 24)
+   * @returns {Promise<any>}
+   */
+  getNewFilms(page = 1, limit = 24) {
+    return apiClient.get('/v1/api/danh-sach/phim-moi-cap-nhat', {
+      params: { page, limit },
+    });
+  },
+
+  /**
+   * Lấy danh sách phim ngắn
+   * @param {number} page - Trang hiện tại
+   * @param {number} limit - Số lượng mỗi trang (mặc định: 24)
+   * @returns {Promise<any>}
+   */
+  getShortFilms(page = 1, limit = 24) {
+    return apiClient.get('/v1/api/the-loai/phim-ngan', {
+      params: { page, limit },
+    });
+  },
+
+  /**
    * Lấy danh sách TV Shows
    * @param {number} page - Trang hiện tại
    * @param {number} limit - Số lượng mỗi trang (mặc định: 24)
@@ -121,7 +145,7 @@ export const filmService = {
    * @param {number} limit - Số lượng kết quả mỗi trang
    * @returns {Promise<any>}
    */
-  searchFilms(keyword, page = 1, limit = 24) {
+  searchFilms(keyword, page = 1, limit = 25) {
     return apiClient.get('/v1/api/tim-kiem', {
       params: { keyword, page, limit },
     });

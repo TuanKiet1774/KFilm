@@ -4,13 +4,6 @@ import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './RankingRow.css';
 
-/**
- * Component Bảng Xếp Hạng (Ranking Card Row)
- * - Con số to hơn nằm giữa phần ảnh và phần thông tin bên dưới
- * - Top 1, 2, 3 có màu sắc và hiệu ứng riêng biệt nổi bật
- * - Hiệu ứng hover mượt mà không bị lỗi
- * - Tỷ lệ kích thước card vừa vặn, không bị dài thô
- */
 function RankingRow({
   title = 'Bảng Xếp Hạng',
   films = [],
@@ -99,8 +92,15 @@ function RankingRow({
 
         {loading ? (
           <div className="ranking-skeleton-wrap">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="ranking-skeleton-card"></div>
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="ranking-skeleton-card">
+                <div className="ranking-sk-poster"></div>
+                <div className="ranking-sk-number">{i + 1}</div>
+                <div className="ranking-sk-body">
+                  <div className="ranking-sk-line title"></div>
+                  <div className="ranking-sk-line sub"></div>
+                </div>
+              </div>
             ))}
           </div>
         ) : (

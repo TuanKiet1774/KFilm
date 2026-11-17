@@ -1,0 +1,646 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { filmService } from '../services';
+import { getImageUrl } from '../utils/image';
+import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { MovieRow } from '../components';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Film,
+  Globe,
+  Tv,
+  Bookmark,
+  Share2,
+  Play,
+  Check,
+  AlertCircle,
+  RefreshCw,
+  Info,
+  Server,
+  X,
+} from 'lucide-react';
+import './FilmDetail.css';
+
+const getYouTubeEmbedUrl = (url) => {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? `https://www.youtube.com/embed/${match[2]}` : null;
+};
+
+const stripHtml = (html) => {
+  if (!html) return '';
+  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+};
+
+const EPISODES_PER_BATCH = 50;
+
+function FilmDetail() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+
+  const [movie, setMovie] = useState(null);
+  const [episodes, setEpisodes] = useState([]);
+  const [activeServerIndex, setActiveServerIndex] = useState(0);
+  const [visibleEpisodeCount, setVisibleEpisodeCount] = useState(EPISODES_PER_BATCH);
+  const [relatedCategoryRows, setRelatedCategoryRows] = useState([]);
+  const [loadingRelated, setLoadingRelated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [expandSynopsis, setExpandSynopsis] = useState(false);
+  const [isTrailerOpen, setIsTrailerOpen] = useState(false);
+
+  useEffect(() => {
+    if (isTrailerOpen) {
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') {
+          setIsTrailerOpen(false);
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      document.body.style.overflow = '';
+    }
+  }, [isTrailerOpen]);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const fetchFilm = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await filmService.getFilmDetail(slug);
+        if (isCancelled) return;
+
+        const movieData = res?.movie || res?.data?.movie;
+        if (!movieData) {
+          throw new Error('Không tìm thấy thông tin bộ phim!');
+        }
+
+        setMovie(movieData);
+        const epData = res?.episodes || res?.data?.episodes || [];
+        setEpisodes(epData);
+        setActiveServerIndex(0);
+        setVisibleEpisodeCount(EPISODES_PER_BATCH);
+
+        try {
+          const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+          setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+        } catch {
+          setIsBookmarked(false);
+        }
+
+        const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
+        const validCats = categoriesData.filter((c) => c && c.slug);
+
+        if (validCats.length > 0) {
+          setLoadingRelated(true);
+          try {
+            const rowPromises = validCats.map(async (cat) => {
+              try {
+                const catRes = await filmService.getFilmsByCategory(cat.slug, 1, 14);
+                const items = catRes?.data?.items || [];
+                const filtered = items.filter((f) => f.slug !== movieData.slug);
+                return {
+                  name: cat.name,
+                  slug: cat.slug,
+                  films: filtered.slice(0, 10),
+                  cdn: catRes?.data?.APP_DOMAIN_CDN_IMAGE || DEFAULT_CDN_IMAGE,
+                };
+              } catch (e) {
+                console.warn(`Lỗi khi tải thể loại ${cat.slug}:`, e);
+                return null;
+              }
+            });
+
+            const rows = (await Promise.all(rowPromises)).filter(
+              (r) => r && r.films && r.films.length > 0
+            );
+
+            if (!isCancelled) {
+              setRelatedCategoryRows(rows);
+            }
+          } catch (e) {
+            console.warn('Lỗi khi tải các dãy phim đề xuất:', e);
+          } finally {
+            if (!isCancelled) {
+              setLoadingRelated(false);
+            }
+          }
+        } else {
+          setRelatedCategoryRows([]);
+          setLoadingRelated(false);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error('Lỗi khi tải chi tiết phim:', err);
+          setError(err.message || 'Không thể tải thông tin phim. Vui lòng thử lại sau!');
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchFilm();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [slug]);
+
+  const handleToggleBookmark = () => {
+    if (!movie) return;
+    try {
+      const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+      const exists = savedFavorites.some((item) => item.slug === movie.slug);
+
+      let updated;
+      if (exists) {
+        updated = savedFavorites.filter((item) => item.slug !== movie.slug);
+        setIsBookmarked(false);
+      } else {
+        updated = [
+          {
+            slug: movie.slug,
+            name: movie.name,
+            origin_name: movie.origin_name,
+            thumb_url: movie.thumb_url,
+            poster_url: movie.poster_url,
+            year: movie.year,
+          },
+          ...savedFavorites,
+        ];
+        setIsBookmarked(true);
+      }
+      localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
+    } catch (e) {
+      console.warn('Lỗi khi lưu bookmark:', e);
+    }
+  };
+
+  const handleShare = () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleWatchNow = () => {
+    const el = document.getElementById('detail-episodes');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="film-detail-page">
+        <div className="detail-hero-skeleton">
+          <div className="skeleton-backdrop"></div>
+          <div className="detail-container">
+            <div className="skeleton-breadcrumbs"></div>
+            <div className="detail-main-grid">
+              <div className="skeleton-poster-box"></div>
+              <div className="skeleton-content-box">
+                <div className="skeleton-title-line"></div>
+                <div className="skeleton-sub-line"></div>
+                <div className="skeleton-badge-row"></div>
+                <div className="skeleton-para-line"></div>
+                <div className="skeleton-para-line short"></div>
+                <div className="skeleton-specs-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !movie) {
+    return (
+      <div className="film-detail-page">
+        <div className="detail-container">
+          <div className="detail-error-state">
+            <AlertCircle size={56} className="detail-error-icon" />
+            <h2>Không tìm thấy phim</h2>
+            <p>{error || 'Thông tin bộ phim bạn yêu cầu không khả dụng hoặc đã bị gỡ bỏ.'}</p>
+            <div className="detail-error-actions">
+              <button
+                type="button"
+                className="btn-detail-retry"
+                onClick={() => window.location.reload()}
+              >
+                <RefreshCw size={16} />
+                <span>Thử lại</span>
+              </button>
+              <button
+                type="button"
+                className="btn-detail-back"
+                onClick={() => navigate('/')}
+              >
+                <ArrowLeft size={16} />
+                <span>Về Trang chủ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const posterSrc = getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE);
+  const backdropSrc = getImageUrl(movie.thumb_url || movie.poster_url, DEFAULT_CDN_IMAGE);
+  const cleanSynopsis = stripHtml(movie.content) || 'Nội dung bộ phim đang được cập nhật...';
+  const shouldTruncate = cleanSynopsis.length > 320;
+  const displayedSynopsis =
+    shouldTruncate && !expandSynopsis
+      ? `${cleanSynopsis.slice(0, 320)}...`
+      : cleanSynopsis;
+
+  const categories = Array.isArray(movie.category) ? movie.category : [];
+  const countries = Array.isArray(movie.country) ? movie.country : [];
+  const actors = Array.isArray(movie.actor)
+    ? movie.actor.filter((a) => a && a.trim() !== '')
+    : [];
+  const directors = Array.isArray(movie.director)
+    ? movie.director.filter((d) => d && d.trim() !== '')
+    : [];
+
+  const currentServer = episodes[activeServerIndex] || episodes[0];
+  const episodeList = currentServer?.server_data || [];
+  const displayedEpisodes = episodeList.slice(0, visibleEpisodeCount);
+  const hasMoreEpisodes = episodeList.length > visibleEpisodeCount;
+  const embedTrailerUrl = getYouTubeEmbedUrl(movie.trailer_url);
+
+  return (
+    <div className="film-detail-page">
+      <div
+        className="detail-backdrop"
+        style={{ backgroundImage: `url(${backdropSrc})` }}
+      >
+        <div className="detail-backdrop-overlay"></div>
+      </div>
+
+      <div className="detail-container">
+        <div className="detail-top-nav">
+          <nav className="detail-breadcrumbs" aria-label="Đường dẫn trang">
+            <Link to="/">Trang chủ</Link>
+            <span className="breadcrumb-separator">/</span>
+            {categories.length > 0 ? (
+              <Link to={`/tim-kiem?genre=${categories[0].slug}`}>
+                {categories[0].name}
+              </Link>
+            ) : (
+              <span>Chi tiết</span>
+            )}
+            <span className="breadcrumb-separator">/</span>
+            <span className="breadcrumb-current">{movie.name}</span>
+          </nav>
+        </div>
+
+        <div className="detail-main-grid">
+          <aside className="detail-poster-col">
+            <div className="detail-poster-sticky-wrap">
+              <div className="detail-poster-card">
+                <img
+                  src={posterSrc}
+                  alt={movie.name}
+                  className="detail-poster-img"
+                />
+              </div>
+
+              <div className="detail-action-buttons">
+                {embedTrailerUrl && (
+                  <button
+                    type="button"
+                    className="btn-action-trailer"
+                    onClick={() => setIsTrailerOpen(true)}
+                  >
+                    <Play size={18} fill="#fff" />
+                    <span>Xem Trailer</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="btn-action-watch"
+                  onClick={handleWatchNow}
+                >
+                  <Play size={18} fill="#fff" />
+                  <span>Xem Ngay</span>
+                </button>
+
+                <div className="detail-action-subrow">
+                  <button
+                    type="button"
+                    className={`btn-action-bookmark ${isBookmarked ? 'bookmarked' : ''}`}
+                    onClick={handleToggleBookmark}
+                    title={isBookmarked ? 'Đã lưu vào danh sách yêu thích' : 'Lưu vào danh sách'}
+                  >
+                    <Bookmark size={16} fill={isBookmarked ? '#ef4444' : 'none'} />
+                    <span>{isBookmarked ? 'Đã Lưu' : 'Lưu Phim'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-action-share"
+                    onClick={handleShare}
+                    title="Sao chép liên kết phim"
+                  >
+                    {copied ? <Check size={16} color="#22c55e" /> : <Share2 size={16} />}
+                    <span>{copied ? 'Đã Chép' : 'Chia Sẻ'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <section className="detail-info-col">
+            <h1 className="detail-film-title">{movie.name}</h1>
+            {movie.origin_name && (
+              <h2 className="detail-film-origin">{movie.origin_name}</h2>
+            )}
+
+            <div className="detail-meta-chips">
+              {movie.year && (
+                <span className="meta-chip">
+                  <Calendar size={14} />
+                  <span>{movie.year}</span>
+                </span>
+              )}
+              {movie.time && (
+                <span className="meta-chip">
+                  <Clock size={14} />
+                  <span>{movie.time}</span>
+                </span>
+              )}
+              {movie.episode_current && (
+                <span className="meta-chip">
+                  <Tv size={14} />
+                  <span>{movie.episode_current}</span>
+                </span>
+              )}
+              {movie.type && (
+                <span className="meta-chip">
+                  <Film size={14} />
+                  <span>
+                    {movie.type === 'series'
+                      ? 'Phim Bộ'
+                      : movie.type === 'single'
+                        ? 'Phim Lẻ'
+                        : movie.type === 'hoat-hinh'
+                          ? 'Hoạt Hình'
+                          : movie.type}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            {categories.length > 0 && (
+              <div className="detail-genre-row">
+                <span className="detail-label">Thể loại:</span>
+                <div className="genre-pill-list">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.id || cat.slug}
+                      to={`/tim-kiem?genre=${cat.slug}`}
+                      className="genre-pill-item"
+                    >
+                      {cat.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {countries.length > 0 && (
+              <div className="detail-genre-row">
+                <span className="detail-label">Quốc gia:</span>
+                <div className="genre-pill-list">
+                  {countries.map((c) => (
+                    <span key={c.id || c.slug} className="country-pill-item">
+                      <Globe size={13} style={{ marginRight: 4 }} />
+                      {c.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {movie.quality && (
+              <div className="detail-genre-row">
+                <span className="detail-label">Chất lượng:</span>
+                <div className="genre-pill-list">
+                  <span className="quality-pill-item">{movie.quality}</span>
+                </div>
+              </div>
+            )}
+
+            {movie.lang && (
+              <div className="detail-genre-row">
+                <span className="detail-label">Bản dịch:</span>
+                <div className="genre-pill-list">
+                  <span className="lang-pill-item">{movie.lang}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="detail-synopsis-section">
+              <h3 className="detail-section-title">
+                <Film size={18} className="section-title-icon" />
+                <span>Nội Dung Phim</span>
+              </h3>
+              <p className="detail-synopsis-text">{displayedSynopsis}</p>
+              {shouldTruncate && (
+                <button
+                  type="button"
+                  className="btn-synopsis-toggle"
+                  onClick={() => setExpandSynopsis(!expandSynopsis)}
+                >
+                  {expandSynopsis ? 'Thu gọn nội dung' : 'Xem toàn bộ tóm tắt'}
+                </button>
+              )}
+            </div>
+
+            <div className="detail-specs-card">
+              <h3 className="detail-section-title">
+                <Info size={18} className="section-title-icon" />
+                <span>Thông Tin Chi Tiết Về Phim</span>
+              </h3>
+              <dl className="specs-list">
+                <div className="spec-row">
+                  <dt>Tên chính thức:</dt>
+                  <dd>{movie.name}</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Tên quốc tế / gốc:</dt>
+                  <dd>{movie.origin_name || 'Đang cập nhật'}</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Đạo diễn:</dt>
+                  <dd>
+                    {directors.length > 0 ? directors.join(', ') : 'Đang cập nhật'}
+                  </dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Dàn diễn viên:</dt>
+                  <dd>
+                    {actors.length > 0 ? actors.join(', ') : 'Đang cập nhật'}
+                  </dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Tổng số tập:</dt>
+                  <dd>{movie.episode_total ? `${movie.episode_total} Tập` : 'Đang cập nhật'}</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Chất lượng phát:</dt>
+                  <dd>{movie.quality || 'Full HD'}</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Bản dịch / Ngôn ngữ:</dt>
+                  <dd>{movie.lang || 'Phụ đề Tiếng Việt'}</dd>
+                </div>
+                {movie.view !== undefined && (
+                  <div className="spec-row">
+                    <dt>Lượt theo dõi / xem:</dt>
+                    <dd>{Number(movie.view || 0).toLocaleString()} lượt</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        {episodes.length > 0 && episodeList.length > 0 && (
+          <section id="detail-episodes" className="detail-episodes-section">
+            <div className="episodes-header">
+              <h3 className="detail-section-title">
+                <Tv size={20} className="section-title-icon" />
+                <span>Danh Sách Tập Phim</span>
+              </h3>
+
+              <div className="server-buttons-list">
+                {episodes.map((srv, idx) => (
+                  <button
+                    key={srv.server_name || idx}
+                    type="button"
+                    className={`server-btn ${activeServerIndex === idx ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveServerIndex(idx);
+                      setVisibleEpisodeCount(EPISODES_PER_BATCH);
+                    }}
+                  >
+                    <Server size={13} className="server-btn-icon" />
+                    <span>{srv.server_name || `Server ${idx + 1}`}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="episodes-pill-grid">
+              {displayedEpisodes.map((ep, i) => (
+                <div
+                  key={ep.slug || `ep-${i}`}
+                  className="episode-item-pill"
+                  title={ep.filename || ep.name}
+                >
+                  <span className="ep-pill-name">{ep.name || `Tập ${i + 1}`}</span>
+                </div>
+              ))}
+            </div>
+
+            {hasMoreEpisodes && (
+              <div className="episodes-more-wrap">
+                <button
+                  type="button"
+                  className="btn-more-episodes"
+                  onClick={() => setVisibleEpisodeCount((prev) => prev + EPISODES_PER_BATCH)}
+                >
+                  <span>
+                    Xem thêm
+                  </span>
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {relatedCategoryRows.length > 0 && (
+          <div className="detail-related-sections">
+            {relatedCategoryRows.map((catRow) => (
+              <MovieRow
+                key={catRow.slug}
+                title={`Phim ${catRow.name}`}
+                icon={<i className="fa-solid fa-layer-group"></i>}
+                films={catRow.films}
+                cdnDomain={catRow.cdn}
+                onSeeMore={() => navigate(`/tim-kiem?genre=${catRow.slug}`)}
+                onSelectFilm={(selectedFilm) => {
+                  if (selectedFilm?.slug) {
+                    navigate(`/phim/${selectedFilm.slug}`);
+                  }
+                }}
+                loading={loadingRelated}
+              />
+            ))}
+          </div>
+        )}
+
+        {isTrailerOpen && embedTrailerUrl && (
+          <div className="trailer-modal-root" role="dialog" aria-modal="true">
+            <div
+              className="trailer-modal-backdrop"
+              onClick={() => setIsTrailerOpen(false)}
+            />
+
+            <div className="trailer-modal-container">
+              <div className="trailer-modal-header">
+                <div className="trailer-modal-title">
+                  <Play size={15} fill="#ef4444" color="#ef4444" />
+                  <span>Trailer: {movie.name}</span>
+                </div>
+                <button
+                  type="button"
+                  className="trailer-modal-close-btn"
+                  onClick={() => setIsTrailerOpen(false)}
+                  aria-label="Đóng trailer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="trailer-modal-video-wrap">
+                <iframe
+                  src={`${embedTrailerUrl}?autoplay=1`}
+                  title={`Trailer ${movie.name}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="trailer-modal-iframe"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default FilmDetail;

@@ -1,9 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * Tự động cuộn trang lên đầu mỗi khi chuyển route / URL
- */
+
 function ScrollToTop() {
   const { pathname, search } = useLocation();
 

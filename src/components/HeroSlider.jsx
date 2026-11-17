@@ -5,10 +5,7 @@ import { formatEpisode } from '../utils/format';
 import { Play, ChevronLeft, ChevronRight, Info, Calendar } from 'lucide-react';
 import './HeroSlider.css';
 
-/**
- * Hero Slider Component với hỗ trợ vuốt / kéo chuột trực tiếp (Touch & Mouse Drag)
- */
-function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm }) {
+function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm, loading = false }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -22,7 +19,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
 
   const total = films.length;
 
-  // Tự động chuyển slide sau mỗi 5s (khi không kéo và không rê chuột)
   useEffect(() => {
     if (total <= 1 || isPaused || isDragging) return;
 
@@ -35,7 +31,25 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     };
   }, [total, isPaused, isDragging]);
 
-  if (!films || films.length === 0) return null;
+  if (loading || (!films || films.length === 0)) {
+    if (loading) {
+      return (
+        <div className="hero-slider-skeleton cat-hero-skeleton">
+          <div className="hero-skeleton-content cat-hero-skeleton-content">
+            <div className="hero-sk-tag cat-sk-tag"></div>
+            <div className="hero-sk-title cat-sk-title"></div>
+            <div className="hero-sk-sub cat-sk-subtitle"></div>
+            <div className="hero-sk-meta cat-sk-meta"></div>
+            <div className="hero-sk-actions cat-sk-actions">
+              <div className="hero-sk-btn cat-sk-btn"></div>
+              <div className="hero-sk-btn secondary cat-sk-btn secondary"></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  }
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + total) % total);
@@ -45,7 +59,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     setCurrentIndex((prev) => (prev + 1) % total);
   };
 
-  // --- Bắt đầu thao tác vuốt / kéo ---
   const handleDragStart = (clientX) => {
     startXRef.current = clientX;
     isDraggingRef.current = true;
@@ -53,17 +66,14 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     setIsDragging(true);
   };
 
-  // --- Đang di chuyển vuốt / kéo ---
   const handleDragMove = (clientX) => {
     if (!isDraggingRef.current) return;
     const diff = clientX - startXRef.current;
 
-    // Nếu di chuyển quá 5px thì đánh dấu là đang kéo (để tránh click nhầm vào nút xem phim)
     if (Math.abs(diff) > 5) {
       hasMovedRef.current = true;
     }
 
-    // Hiệu ứng cản nếu ở đầu hoặc cuối danh sách
     if ((currentIndex === 0 && diff > 0) || (currentIndex === total - 1 && diff < 0)) {
       setDragOffset(diff * 0.3);
     } else {
@@ -71,13 +81,12 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     }
   };
 
-  // --- Kết thúc vuốt / kéo ---
   const handleDragEnd = () => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     setIsDragging(false);
 
-    const threshold = 60; // Khoảng cách kéo tối thiểu để kích hoạt chuyển slide (px)
+    const threshold = 60; 
     if (dragOffset < -threshold) {
       handleNext();
     } else if (dragOffset > threshold) {
@@ -86,9 +95,7 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     setDragOffset(0);
   };
 
-  // Xử lý sự kiện chuột (Desktop)
   const handleMouseDown = (e) => {
-    // Chỉ kích hoạt khi nhấn chuột trái
     if (e.button !== 0) return;
     handleDragStart(e.clientX);
   };
@@ -108,7 +115,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
     }
   };
 
-  // Xử lý sự kiện cảm ứng (Mobile / Touchscreen)
   const handleTouchStart = (e) => {
     if (e.touches && e.touches[0]) {
       handleDragStart(e.touches[0].clientX);
@@ -126,7 +132,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
   };
 
   const handleItemClick = (film) => {
-    // Nếu vừa thực hiện thao tác kéo lướt thì không kích hoạt sự kiện click
     if (hasMovedRef.current) return;
     if (onSelectFilm) onSelectFilm(film);
   };
@@ -144,7 +149,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Track chứa toàn bộ các slide - dịch chuyển ngang mượt mà khi lướt */}
       <div
         className="hero-slider-track"
         style={{
@@ -159,7 +163,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
               key={film._id || film.slug || index}
               className="hero-slide-item"
             >
-              {/* Background ảnh kèm lớp gradient */}
               <div
                 className="hero-slide-bg"
                 style={{ backgroundImage: `url(${bgImage})` }}
@@ -167,7 +170,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
                 <div className="hero-slide-overlay"></div>
               </div>
 
-              {/* Thông tin phim */}
               <div className="hero-slide-content">
                 <h1 className="hero-film-title">{film.name}</h1>
                 <p className="hero-film-sub">{film.origin_name}</p>
@@ -219,7 +221,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
         })}
       </div>
 
-      {/* Nút Previous & Next */}
       <button
         type="button"
         className="slider-arrow prev"
@@ -244,7 +245,6 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm })
         <ChevronRight size={24} />
       </button>
 
-      {/* Thanh chấm tròn (Indicators) */}
       <div className="slider-indicators">
         {films.map((film, index) => (
           <button

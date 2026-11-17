@@ -4,10 +4,6 @@ import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import './MovieRow.css';
 
-/**
- * Reusable MovieRow Component
- * Hỗ trợ kéo chuột để cuộn và 2 nút mũi tên trái / phải nằm ở 2 mép dải phim
- */
 function MovieRow({
   title,
   icon,
@@ -90,8 +86,10 @@ function MovieRow({
 
         {loading ? (
           <div className="row-skeleton-wrap">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="row-skeleton-card"></div>
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="movie-row-item">
+                <MovieCard skeleton={true} />
+              </div>
             ))}
           </div>
         ) : (
