@@ -1,5 +1,5 @@
-export const API_BASE_URL = import.meta.env.VITE_API_FILM || 'https://phimapi.com';
-export const DEFAULT_CDN_IMAGE = import.meta.env.VITE_CDN_IMAGE || 'https://phimimg.com';
+export const API_BASE_URL = import.meta.env.VITE_API_FILM;
+export const DEFAULT_CDN_IMAGE = import.meta.env.VITE_CDN_IMAGE;
 
 export const FILM_TYPES = [
   { id: 'phim-moi-cap-nhat', name: 'Phim Mới Cập Nhật', path: '/danh-sach/phim-moi-cap-nhat' },
