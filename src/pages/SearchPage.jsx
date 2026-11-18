@@ -3,11 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { MovieCard } from '../components';
+import ErrorPage from './ErrorPage';
 import {
-  Search,
-  RefreshCw,
   HelpCircle,
-  Film,
   Grid,
   ChevronRight,
 } from 'lucide-react';
@@ -215,35 +213,48 @@ function SearchPage({ onSelectFilm }) {
 
           {/* 2. Trạng thái lỗi */}
           {(query || genreSlug) && error && (
-            <div className="search-state-container">
-              <p style={{ color: '#ef4444' }}>{error}</p>
-              <button type="button" className="btn-retry" onClick={handleRetry}>
-                <RefreshCw size={14} style={{ marginRight: 6, display: 'inline' }} />
-                Thử lại
-              </button>
-            </div>
+            <ErrorPage
+              type="500"
+              compact
+              title="Không thể tải kết quả tìm kiếm"
+              description={error}
+              onRetry={handleRetry}
+              showHomeButton={true}
+            />
           )}
 
           {/* 3. Trạng thái không tìm thấy kết quả từ khóa */}
           {query && !loading && !error && films.length === 0 && (
-            <div className="search-state-container">
-              <Search size={48} className="search-empty-icon" />
-              <p>
-                Không tìm thấy bộ phim nào phù hợp với từ khóa <strong style={{ color: '#fff' }}>"{query}"</strong>.
-              </p>
-              <span style={{ fontSize: '0.875rem' }}>Hãy thử kiểm tra lại chính tả hoặc chọn một trong các thể loại ở bên trái.</span>
-            </div>
+            <ErrorPage
+              type="empty"
+              compact
+              title="Không tìm thấy kết quả phù hợp"
+              description={
+                <>
+                  Không tìm thấy bộ phim nào khớp với từ khóa{' '}
+                  <strong>&ldquo;{query}&rdquo;</strong>.
+                </>
+              }
+              hint="Hãy thử kiểm tra lại chính tả, tìm bằng tên gốc hoặc chọn một thể loại ở thanh bên trái."
+              showHomeButton={true}
+            />
           )}
 
           {/* 4. Trạng thái thể loại trống */}
           {!query && genreSlug && !loading && !error && films.length === 0 && (
-            <div className="search-state-container">
-              <Film size={48} className="search-empty-icon" />
-              <p>
-                Hiện tại chưa có bộ phim nào thuộc thể loại{' '}
-                <strong style={{ color: '#fff' }}>"{selectedGenreObj?.name || genreSlug}"</strong>.
-              </p>
-            </div>
+            <ErrorPage
+              type="empty"
+              compact
+              title="Thể loại này hiện chưa có phim"
+              description={
+                <>
+                  Hiện tại chưa có bộ phim nào thuộc thể loại{' '}
+                  <strong>&ldquo;{selectedGenreObj?.name || genreSlug}&rdquo;</strong>.
+                </>
+              }
+              hint="Vui lòng chọn thể loại khác ở thanh bên trái hoặc quay lại trang chủ."
+              showHomeButton={true}
+            />
           )}
 
           {/* 5. Lưới hiển thị Card phim */}

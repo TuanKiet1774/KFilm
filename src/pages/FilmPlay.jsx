@@ -4,16 +4,14 @@ import { filmService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { MovieRow } from '../components';
+import ErrorPage from './ErrorPage';
 import {
-  ArrowLeft,
   Tv,
   Server,
   Play,
   Bookmark,
   Share2,
   Check,
-  AlertCircle,
-  RefreshCw,
   Film,
 } from 'lucide-react';
 import './FilmPlay.css';
@@ -266,33 +264,13 @@ function FilmPlay() {
   // 2. GIAO DIỆN LỖI
   if (error || !movie) {
     return (
-      <div className="film-play-page">
-        <div className="play-container">
-          <div className="play-error-state">
-            <AlertCircle size={56} className="play-error-icon" />
-            <h2>Không thể phát bộ phim này</h2>
-            <p>{error || 'Dữ liệu phim hiện không khả dụng hoặc đã bị gỡ bỏ.'}</p>
-            <div className="play-error-actions">
-              <button
-                type="button"
-                className="btn-play-back-home"
-                onClick={() => navigate('/')}
-              >
-                <ArrowLeft size={16} />
-                <span>Về Trang Chủ</span>
-              </button>
-              <button
-                type="button"
-                className="btn-play-retry"
-                onClick={() => window.location.reload()}
-              >
-                <RefreshCw size={16} />
-                <span>Thử lại</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ErrorPage
+        type={!movie ? '404' : '500'}
+        title="Không thể phát bộ phim này"
+        description={error || 'Dữ liệu phim hiện không khả dụng hoặc đã bị gỡ bỏ.'}
+        onRetry={() => window.location.reload()}
+        showBackButton={true}
+      />
     );
   }
 

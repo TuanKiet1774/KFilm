@@ -4,8 +4,8 @@ import { filmService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { MovieRow } from '../components';
+import ErrorPage from './ErrorPage';
 import {
-  ArrowLeft,
   Calendar,
   Clock,
   Film,
@@ -15,8 +15,6 @@ import {
   Share2,
   Play,
   Check,
-  AlertCircle,
-  RefreshCw,
   Info,
   Server,
   X,
@@ -248,33 +246,13 @@ function FilmDetail() {
 
   if (error || !movie) {
     return (
-      <div className="film-detail-page">
-        <div className="detail-container">
-          <div className="detail-error-state">
-            <AlertCircle size={56} className="detail-error-icon" />
-            <h2>Không tìm thấy phim</h2>
-            <p>{error || 'Thông tin bộ phim bạn yêu cầu không khả dụng hoặc đã bị gỡ bỏ.'}</p>
-            <div className="detail-error-actions">
-              <button
-                type="button"
-                className="btn-detail-retry"
-                onClick={() => window.location.reload()}
-              >
-                <RefreshCw size={16} />
-                <span>Thử lại</span>
-              </button>
-              <button
-                type="button"
-                className="btn-detail-back"
-                onClick={() => navigate('/')}
-              >
-                <ArrowLeft size={16} />
-                <span>Về Trang chủ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ErrorPage
+        type={!movie ? '404' : '500'}
+        title="Không tìm thấy thông tin phim"
+        description={error || 'Thông tin bộ phim bạn yêu cầu không khả dụng hoặc đã bị gỡ bỏ.'}
+        onRetry={() => window.location.reload()}
+        showBackButton={true}
+      />
     );
   }
 

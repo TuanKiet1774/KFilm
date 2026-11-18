@@ -7,3 +7,4 @@ export { default as MovieRow } from './MovieRow';
 export { default as RankingRow } from './RankingRow';
 export { default as SideMenu } from './SideMenu';
 export { default as ScrollToTop } from './ScrollToTop';
+export { default as ErrorBoundary } from './ErrorBoundary';

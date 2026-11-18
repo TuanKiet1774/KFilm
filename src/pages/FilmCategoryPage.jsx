@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, MovieCard } from '../components';
-import { RefreshCw } from 'lucide-react';
+import ErrorPage from './ErrorPage';
 import './FilmCategoryPage.css';
 
 const INITIAL_CARD_COUNT = 30; 
@@ -208,13 +208,25 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
       </div>
 
       {error && (
-        <div className="cat-error-container">
-          <p className="cat-error-text">{error}</p>
-          <button type="button" className="cat-btn-retry" onClick={handleRetry}>
-            <RefreshCw size={15} style={{ marginRight: 6 }} />
-            Thử lại
-          </button>
-        </div>
+        <ErrorPage
+          type="500"
+          compact
+          title="Không thể tải danh sách phim"
+          description={error}
+          onRetry={handleRetry}
+          showHomeButton={true}
+        />
+      )}
+
+      {!loading && !error && films.length === 0 && (
+        <ErrorPage
+          type="empty"
+          compact
+          title="Không tìm thấy phim trong danh mục này"
+          description="Danh mục hoặc thể loại bạn chọn hiện chưa có phim hoặc không tồn tại."
+          showHomeButton={true}
+          showBackButton={true}
+        />
       )}
 
       <div className="cat-movie-grid">

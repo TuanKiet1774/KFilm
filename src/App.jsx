@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { Header, Footer, ScrollToTop } from './components';
-import { Home, FilmCategoryPage, GenrePage, SearchPage, FilmDetail, FilmPlay } from './pages';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Header, Footer, ScrollToTop, ErrorBoundary } from './components';
+import {
+  Home,
+  FilmCategoryPage,
+  GenrePage,
+  SearchPage,
+  FilmDetail,
+  FilmPlay,
+  ErrorPage,
+} from './pages';
 import { X } from 'lucide-react';
 import './App.css';
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [userNotification, setUserNotification] = useState(null);
 
   const handleUserAction = (action) => {
@@ -50,7 +59,8 @@ function App() {
 
       {/* Vùng nội dung chính tương ứng với từng URL Route */}
       <main className="main-content">
-        <Routes>
+        <ErrorBoundary key={location.pathname}>
+          <Routes>
           {/* Trang chủ: / */}
           <Route path="/" element={<Home onSelectFilm={handleSelectFilm} />} />
 
@@ -127,9 +137,15 @@ function App() {
           {/* Xem phim: /xem-phim/:slug */}
           <Route path="/xem-phim/:slug" element={<FilmPlay />} />
 
-          {/* Các đường dẫn không tồn tại điều hướng về Trang chủ */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
+          <Route path="/403" element={<ErrorPage type="403" />} />
+          <Route path="/404" element={<ErrorPage type="404" />} />
+          <Route path="/500" element={<ErrorPage type="500" />} />
+
+          {/* Các đường dẫn không tồn tại hiển thị trang lỗi 404 */}
+          <Route path="*" element={<ErrorPage type="404" />} />
         </Routes>
+        </ErrorBoundary>
       </main>
 
       {/* Footer */}

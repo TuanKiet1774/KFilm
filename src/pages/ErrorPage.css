@@ -1,0 +1,335 @@
+/* ========================================================
+   ErrorPage.css - Trang Thông Báo Lỗi & Trạng Thái Trống KFilm
+   ======================================================== */
+
+.error-page {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #f3f4f6;
+}
+
+.error-page-compact {
+  min-height: 360px;
+  padding: 28px 16px;
+}
+
+/* Ánh sáng nền nhẹ theo từng trạng thái */
+.error-page-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.error-page.tone-danger .error-page-glow {
+  background: radial-gradient(circle, #ef4444 0%, transparent 70%);
+}
+
+.error-page.tone-warning .error-page-glow {
+  background: radial-gradient(circle, #f59e0b 0%, transparent 70%);
+}
+
+.error-page.tone-neutral .error-page-glow {
+  background: radial-gradient(circle, #64748b 0%, transparent 70%);
+}
+
+/* Thẻ nội dung trung tâm */
+.error-page-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  padding: 44px 36px 40px;
+  background: rgba(20, 23, 36, 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+  animation: errorCardFadeIn 0.35s ease;
+}
+
+.error-page-compact .error-page-card {
+  max-width: 520px;
+  padding: 34px 28px;
+  background: rgba(20, 23, 36, 0.55);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes errorCardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Khu vực mã lỗi & icon */
+.error-visual-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  min-height: 92px;
+  width: 100%;
+}
+
+.error-page-compact .error-visual-wrap {
+  min-height: 76px;
+  margin-bottom: 14px;
+}
+
+.error-code-watermark {
+  position: absolute;
+  font-size: 7rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+  pointer-events: none;
+}
+
+.error-page-compact .error-code-watermark {
+  font-size: 5.2rem;
+}
+
+.error-icon-ring {
+  position: relative;
+  z-index: 1;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.error-page-compact .error-icon-ring {
+  width: 68px;
+  height: 68px;
+}
+
+.error-page.tone-danger .error-icon-ring {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.25);
+}
+
+.error-page.tone-warning .error-icon-ring {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.22);
+}
+
+.error-page.tone-neutral .error-icon-ring {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+/* Nhãn trạng thái */
+.error-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d1d5db;
+}
+
+.error-page.tone-danger .error-status-badge {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.error-page.tone-warning .error-status-badge {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* Tiêu đề & Mô tả */
+.error-page-title {
+  margin: 0 0 10px 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  word-break: break-word;
+}
+
+.error-page-compact .error-page-title {
+  font-size: 1.35rem;
+}
+
+.error-page-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #9ca3af;
+  max-width: 440px;
+  word-break: break-word;
+}
+
+.error-page-desc strong {
+  color: #ffffff;
+}
+
+.error-page-hint {
+  margin: 10px 0 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6b7280;
+  max-width: 420px;
+}
+
+/* Cụm nút hành động */
+.error-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.error-page-compact .error-page-actions {
+  margin-top: 20px;
+}
+
+.error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.error-btn-primary {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+}
+
+.error-btn-primary:hover {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.48);
+}
+
+.error-btn-secondary {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e5e7eb;
+}
+
+.error-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ========================================================
+   RESPONSIVE DESIGN
+   ======================================================== */
+
+@media (max-width: 768px) {
+  .error-page {
+    min-height: calc(100vh - 150px);
+    padding: 32px 16px;
+  }
+  .error-page-card {
+    padding: 36px 24px 32px;
+    border-radius: 14px;
+  }
+  .error-code-watermark {
+    font-size: 5.5rem;
+  }
+  .error-icon-ring {
+    width: 72px;
+    height: 72px;
+  }
+  .error-page-title {
+    font-size: 1.4rem;
+  }
+  .error-page-desc {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .error-page {
+    padding: 24px 12px;
+  }
+  .error-page-card {
+    padding: 28px 18px 24px;
+    border-radius: 12px;
+  }
+  .error-code-watermark {
+    font-size: 4.5rem;
+  }
+  .error-icon-ring {
+    width: 64px;
+    height: 64px;
+  }
+  .error-page-title {
+    font-size: 1.25rem;
+  }
+  .error-page-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .error-btn {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 13.5px;
+  }
+}

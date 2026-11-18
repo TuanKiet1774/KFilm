@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, RankingRow, MovieRow } from '../components';
-import { RefreshCw } from 'lucide-react';
+import ErrorPage from './ErrorPage';
 import './Home.css';
 
 function Home({ onNavigateTab, onSelectFilm }) {
@@ -107,13 +107,13 @@ function Home({ onNavigateTab, onSelectFilm }) {
 
   if (error) {
     return (
-      <div className="home-error-container">
-        <p className="home-error-text">{error}</p>
-        <button type="button" className="btn-retry" onClick={handleRetry}>
-          <RefreshCw size={15} style={{ marginRight: 6, display: 'inline' }} />
-          Thử lại
-        </button>
-      </div>
+      <ErrorPage
+        type="500"
+        title="Không thể tải trang chủ"
+        description={error}
+        onRetry={handleRetry}
+        showHomeButton={false}
+      />
     );
   }
 
