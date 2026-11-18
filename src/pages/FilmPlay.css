@@ -1,0 +1,867 @@
+/* ========================================================
+   FilmPlay.css - Trang Xem Phim KFilm
+   ======================================================== */
+
+.film-play-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  color: #f3f4f6;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* 1. Backdrop mờ phía sau */
+.play-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 520px;
+  background-size: cover;
+  background-position: center 20%;
+  background-repeat: no-repeat;
+  filter: blur(32px);
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.play-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 15, 23, 0.45) 0%,
+    rgba(13, 15, 23, 0.88) 60%,
+    var(--bg-main, #0d0f17) 100%
+  );
+}
+
+/* 2. Container chính */
+.play-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 24px 40px;
+  box-sizing: border-box;
+}
+
+/* 3. Top Nav & Breadcrumbs */
+.play-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.play-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #9ca3af;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.play-breadcrumbs a {
+  color: #d1d5db;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.play-breadcrumbs a:hover {
+  color: #ef4444;
+}
+
+.play-breadcrumb-sep {
+  color: #6b7280;
+}
+
+.play-breadcrumb-film {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-breadcrumb-current {
+  color: #ef4444;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 4. Màn hình xem phim & Thanh điều khiển */
+.play-stage-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #10131e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.play-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 76vh;
+  background: #000000;
+  overflow: hidden;
+}
+
+.play-video-iframe,
+.play-video-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #000;
+}
+
+.play-video-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 10px;
+  background: radial-gradient(circle at center, #1b1f30 0%, #0b0d14 100%);
+}
+
+.play-empty-icon {
+  color: #ef4444;
+  opacity: 0.85;
+}
+
+.play-video-empty h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.play-video-empty p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+/* Thanh thông tin & hành động bên dưới màn hình */
+.play-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  background: rgba(20, 23, 36, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.play-now-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.play-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.play-film-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+
+.play-current-ep-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  background: rgba(229, 9, 20, 0.16);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  border-radius: 6px;
+  color: #fca5a5;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.play-film-origin {
+  margin: 0;
+  font-size: 13.5px;
+  color: #9ca3af;
+  word-break: break-word;
+}
+
+/* Nhóm nút điều khiển icon bên phải */
+.play-action-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.play-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #e5e7eb;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-ctrl-icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.play-ctrl-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.play-ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.play-ctrl-btn.bookmarked {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.play-ctrl-btn.copied {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+/* 5. Danh sách tập phim & Server (đồng bộ với FilmDetail) */
+.play-episodes-section {
+  margin-top: 32px;
+  padding: 22px;
+  background: rgba(22, 25, 38, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.play-episodes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.play-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.play-section-icon {
+  color: #ef4444;
+}
+
+.play-server-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.play-server-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: #d1d5db;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-server-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fff;
+}
+
+.play-server-btn.active {
+  background: #e50914;
+  border-color: #e50914;
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(229, 9, 20, 0.35);
+}
+
+.play-server-icon {
+  flex-shrink: 0;
+}
+
+.play-episodes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+  gap: 10px;
+}
+
+.play-episode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 10px;
+  background: rgba(25, 28, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d1d5db;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-episode-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.play-episode-pill.active {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38);
+}
+
+.ep-playing-icon {
+  flex-shrink: 0;
+}
+
+.play-ep-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nút Xem thêm tập */
+.play-episodes-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.btn-play-more-episodes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  color: #e5e7eb;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-play-more-episodes:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #ff4d4f;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+}
+
+/* 6. Các dãy phim đề xuất theo thể loại */
+.play-related-sections {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 7. Error State */
+.play-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px;
+  gap: 14px;
+}
+
+.play-error-icon {
+  color: #ef4444;
+}
+
+.play-error-state h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.play-error-state p {
+  font-size: 14.5px;
+  color: #9ca3af;
+  max-width: 440px;
+  margin: 0;
+}
+
+.play-error-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-play-back-home,
+.btn-play-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-play-back-home {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.btn-play-back-home:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-play-retry {
+  background: #e50914;
+  color: #ffffff;
+}
+
+.btn-play-retry:hover {
+  background: #dc2626;
+}
+
+/* 8. Skeleton Loading */
+.play-skeleton-breadcrumbs {
+  width: 280px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  margin-bottom: 18px;
+  animation: playPulse 1.5s infinite ease-in-out;
+}
+
+.play-skeleton-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 16px;
+  animation: playPulse 1.5s infinite ease-in-out;
+}
+
+.play-skeleton-bar {
+  width: 100%;
+  height: 76px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 28px;
+  animation: playPulse 1.5s infinite ease-in-out;
+}
+
+.play-skeleton-episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+  gap: 10px;
+}
+
+.play-skeleton-ep-pill {
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  animation: playPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes playPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* ========================================================
+   RESPONSIVE DESIGN (MỌI LOẠI THIẾT BỊ)
+   ======================================================== */
+
+/* 1. Màn hình siêu rộng (>= 1440px) */
+@media (min-width: 1440px) {
+  .play-container {
+    max-width: 1320px;
+  }
+  .play-backdrop {
+    height: 560px;
+  }
+  .play-film-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* 2. Màn hình Laptop & màn hình vừa (<= 1200px) */
+@media (max-width: 1200px) {
+  .play-container {
+    padding: 14px 20px 36px;
+  }
+  .play-backdrop {
+    height: 460px;
+  }
+  .play-control-bar {
+    padding: 16px 20px;
+    gap: 16px;
+  }
+  .play-film-title {
+    font-size: 1.32rem;
+  }
+}
+
+/* 3. Máy tính bảng nằm ngang / Netbook (<= 992px) */
+@media (max-width: 992px) {
+  .play-container {
+    padding: 14px 18px 34px;
+  }
+  .play-backdrop {
+    height: 400px;
+  }
+  .play-control-bar {
+    padding: 15px 18px;
+    gap: 14px;
+  }
+  .play-film-title {
+    font-size: 1.22rem;
+  }
+  .play-episodes-section {
+    margin-top: 28px;
+    padding: 18px;
+  }
+  .play-episodes-grid,
+  .play-skeleton-episodes {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+  }
+}
+
+/* 4. Máy tính bảng dọc & Điện thoại màn hình lớn (<= 768px) */
+@media (max-width: 768px) {
+  .film-play-page {
+    padding-bottom: 44px;
+  }
+  .play-container {
+    padding: 12px 14px 32px;
+  }
+  .play-backdrop {
+    height: 320px;
+  }
+  .play-top-nav {
+    margin-bottom: 14px;
+  }
+  .play-control-bar {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .play-episodes-section {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 12px;
+    gap: 14px;
+  }
+  .play-episodes-grid,
+  .play-skeleton-episodes {
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    gap: 8px;
+  }
+  .play-episode-pill {
+    padding: 9px 8px;
+    font-size: 12.5px;
+  }
+  .play-related-sections {
+    margin-top: 32px;
+  }
+  .play-error-state {
+    padding: 56px 16px;
+  }
+  .play-error-state h2 {
+    font-size: 1.3rem;
+  }
+}
+
+/* Đảm bảo modal "Tiếp tục xem" bên trong trình phát có đủ chiều cao hiển thị trên màn hình nhỏ */
+@media (max-width: 680px) {
+  .play-video-wrapper {
+    min-height: 350px;
+  }
+}
+
+/* 5. Điện thoại thông dụng (<= 540px) */
+@media (max-width: 540px) {
+  .film-play-page {
+    padding-bottom: 36px;
+  }
+  .play-container {
+    padding: 10px 12px 28px;
+  }
+  .play-backdrop {
+    height: 260px;
+  }
+  .play-top-nav {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .play-breadcrumbs {
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .play-breadcrumb-film {
+    max-width: 150px;
+  }
+  .play-breadcrumb-current {
+    max-width: 100px;
+  }
+  /* Tràn viền khung video trên điện thoại để tối đa hóa diện tích xem */
+  .play-stage-section {
+    margin-left: -12px;
+    margin-right: -12px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+  .play-video-wrapper {
+    max-height: none;
+    min-height: 360px;
+  }
+  .play-video-empty {
+    padding: 16px;
+    gap: 8px;
+  }
+  .play-video-empty h3 {
+    font-size: 1rem;
+  }
+  .play-video-empty p {
+    font-size: 12.5px;
+  }
+  .play-control-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  .play-title-row {
+    gap: 8px;
+  }
+  .play-film-title {
+    font-size: 1.12rem;
+  }
+  .play-current-ep-badge {
+    font-size: 11.5px;
+    padding: 3px 9px;
+  }
+  .play-film-origin {
+    font-size: 12.5px;
+  }
+  /* 4 nút icon nằm gọn trên 1 hàng đều nhau */
+  .play-action-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .play-ctrl-icon-btn {
+    flex: 1 1 0;
+    width: auto;
+    height: 40px;
+    font-size: 15px;
+  }
+  .play-episodes-section {
+    margin-top: 20px;
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+  .play-section-title {
+    font-size: 1rem;
+  }
+  .play-episodes-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .play-server-list {
+    width: 100%;
+    gap: 6px;
+  }
+  .play-server-btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .play-episodes-grid,
+  .play-skeleton-episodes {
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 7px;
+  }
+  .play-episode-pill {
+    padding: 8px 4px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .btn-play-more-episodes {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .play-related-sections {
+    margin-top: 26px;
+  }
+  .play-skeleton-breadcrumbs {
+    width: 210px;
+    max-width: 100%;
+  }
+  .play-skeleton-stage {
+    border-radius: 8px;
+  }
+}
+
+/* Màn hình hẹp khiến 2 nút trong modal "Tiếp tục xem" xuống dòng */
+@media (max-width: 420px) {
+  .play-video-wrapper {
+    min-height: 390px;
+  }
+}
+
+/* 6. Điện thoại cỡ nhỏ / Màn hình gập (<= 380px) */
+@media (max-width: 380px) {
+  .play-container {
+    padding: 8px 10px 24px;
+  }
+  .play-stage-section {
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+  .play-breadcrumbs {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .play-breadcrumb-film {
+    max-width: 110px;
+  }
+  .play-breadcrumb-current {
+    max-width: 85px;
+  }
+  .play-control-bar {
+    padding: 12px 10px;
+  }
+  .play-film-title {
+    font-size: 1.02rem;
+  }
+  .play-action-controls {
+    gap: 6px;
+  }
+  .play-ctrl-icon-btn {
+    height: 38px;
+    font-size: 14px;
+  }
+  .play-episodes-section {
+    padding: 12px 10px;
+  }
+  .play-episodes-grid,
+  .play-skeleton-episodes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .play-episode-pill {
+    font-size: 11.5px;
+    padding: 7px 3px;
+  }
+  .play-error-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .btn-play-back-home,
+  .btn-play-retry {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 7. Điện thoại xoay ngang (Landscape) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play-video-wrapper {
+    min-height: 0;
+    max-height: 82vh;
+  }
+}

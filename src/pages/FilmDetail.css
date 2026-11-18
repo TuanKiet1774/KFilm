@@ -573,14 +573,16 @@
   font-weight: 600;
   color: #d1d5db;
   text-align: center;
+  cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
 }
 
 .episode-item-pill:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
   color: #fff;
+  transform: translateY(-1px);
 }
 
 /* Nút Xem thêm 50 tập */

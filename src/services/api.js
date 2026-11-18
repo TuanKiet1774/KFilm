@@ -9,7 +9,6 @@ const apiClient = axios.create({
   },
 });
 
-// Response interceptor để xử lý dữ liệu và lỗi tập trung
 apiClient.interceptors.response.use(
   (response) => response.data,
   (error) => {

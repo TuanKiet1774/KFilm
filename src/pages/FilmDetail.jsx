@@ -35,7 +35,7 @@ const stripHtml = (html) => {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 };
 
-const EPISODES_PER_BATCH = 50;
+const EPISODES_PER_BATCH = 55;
 
 function FilmDetail() {
   const { slug } = useParams();
@@ -103,7 +103,7 @@ function FilmDetail() {
         }
 
         const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
-        const validCats = categoriesData.filter((c) => c && c.slug);
+        const validCats = categoriesData.filter((c) => c && c.slug).slice(0, 3);
 
         if (validCats.length > 0) {
           setLoadingRelated(true);
@@ -203,10 +203,23 @@ function FilmDetail() {
   };
 
   const handleWatchNow = () => {
-    const el = document.getElementById('detail-episodes');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (!movie?.slug) return;
+    const targetServer = episodes[activeServerIndex] || episodes[0];
+    const firstEp = targetServer?.server_data?.[0];
+    const params = new URLSearchParams();
+    if (firstEp?.slug) params.set('tap', firstEp.slug);
+    if (activeServerIndex > 0) params.set('server', String(activeServerIndex));
+    const query = params.toString();
+    navigate(`/xem-phim/${movie.slug}${query ? `?${query}` : ''}`);
+  };
+
+  const handleSelectEpisode = (ep) => {
+    if (!movie?.slug) return;
+    const params = new URLSearchParams();
+    if (ep?.slug) params.set('tap', ep.slug);
+    if (activeServerIndex > 0) params.set('server', String(activeServerIndex));
+    const query = params.toString();
+    navigate(`/xem-phim/${movie.slug}${query ? `?${query}` : ''}`);
   };
 
   if (loading) {
@@ -556,13 +569,15 @@ function FilmDetail() {
 
             <div className="episodes-pill-grid">
               {displayedEpisodes.map((ep, i) => (
-                <div
+                <button
                   key={ep.slug || `ep-${i}`}
+                  type="button"
                   className="episode-item-pill"
                   title={ep.filename || ep.name}
+                  onClick={() => handleSelectEpisode(ep)}
                 >
                   <span className="ep-pill-name">{ep.name || `Tập ${i + 1}`}</span>
-                </div>
+                </button>
               ))}
             </div>
 

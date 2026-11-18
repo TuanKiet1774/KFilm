@@ -29,12 +29,8 @@ const DEFAULT_GENRES = [
   { name: 'Chiến Tranh', slug: 'chien-tranh' },
 ];
 
-const PAGE_LIMIT = 25; // Mỗi lượt hiển thị đúng 25 Card Film (5 hàng x 5 card)
+const PAGE_LIMIT = 25; 
 
-/**
- * Trang hiển thị kết quả tìm kiếm (/tim-kiem?q=... hoặc /tim-kiem?genre=...)
- * Tích hợp khối danh mục ở bên góc trái màn hình và tự động highlight thể loại được chọn
- */
 function SearchPage({ onSelectFilm }) {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get('q') || '').trim();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { Header, Footer, ScrollToTop } from './components';
-import { Home, FilmCategoryPage, GenrePage, SearchPage, FilmDetail } from './pages';
+import { Home, FilmCategoryPage, GenrePage, SearchPage, FilmDetail, FilmPlay } from './pages';
 import { X } from 'lucide-react';
 import './App.css';
 
@@ -123,6 +123,9 @@ function App() {
 
           {/* Chi tiết phim: /phim/:slug */}
           <Route path="/phim/:slug" element={<FilmDetail />} />
+
+          {/* Xem phim: /xem-phim/:slug */}
+          <Route path="/xem-phim/:slug" element={<FilmPlay />} />
 
           {/* Các đường dẫn không tồn tại điều hướng về Trang chủ */}
           <Route path="*" element={<Navigate to="/" replace />} />

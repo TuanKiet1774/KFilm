@@ -6,12 +6,6 @@ import { HeroSlider, RankingRow, MovieRow } from '../components';
 import { RefreshCw } from 'lucide-react';
 import './Home.css';
 
-/**
- * Trang Home:
- * 1. Slide ảnh chạy các thumb của phim mới nhất (Khoảng 10 thumb)
- * 2. Bảng xếp hạng phim (Top 10 với số thứ tự to theo mẫu ảnh)
- * 3. Các dãy phim (Phim mới, Phim lẻ, Phim bộ, Phim ngắn) ~10 phim mỗi dãy, cuộn/kéo chuột, nút Xem thêm
- */
 function Home({ onNavigateTab, onSelectFilm }) {
   const navigate = useNavigate();
   const [sliderFilms, setSliderFilms] = useState([]);

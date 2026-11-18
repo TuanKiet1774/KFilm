@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { formatEpisode } from '../utils/format';
@@ -6,6 +7,7 @@ import { Play, ChevronLeft, ChevronRight, Info, Calendar } from 'lucide-react';
 import './HeroSlider.css';
 
 function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm, loading = false }) {
+  const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -136,6 +138,13 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm, l
     if (onSelectFilm) onSelectFilm(film);
   };
 
+  const handlePlayClick = (film) => {
+    if (hasMovedRef.current) return;
+    if (film?.slug) {
+      navigate(`/xem-phim/${film.slug}`);
+    }
+  };
+
   return (
     <div
       ref={sliderRef}
@@ -197,7 +206,7 @@ function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm, l
                     className="btn-hero-play"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleItemClick(film);
+                      handlePlayClick(film);
                     }}
                   >
                     <Play size={18} fill="#fff" />

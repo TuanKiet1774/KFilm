@@ -1,0 +1,534 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { filmService } from '../services';
+import { getImageUrl } from '../utils/image';
+import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { MovieRow } from '../components';
+import {
+  ArrowLeft,
+  Tv,
+  Server,
+  Play,
+  Bookmark,
+  Share2,
+  Check,
+  AlertCircle,
+  RefreshCw,
+  Film,
+} from 'lucide-react';
+import './FilmPlay.css';
+
+const EPISODES_PER_BATCH = 55;
+
+function FilmPlay() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [movie, setMovie] = useState(null);
+  const [episodes, setEpisodes] = useState([]);
+  const [visibleEpisodeCount, setVisibleEpisodeCount] = useState(EPISODES_PER_BATCH);
+
+  const [relatedCategoryRows, setRelatedCategoryRows] = useState([]);
+  const [loadingRelated, setLoadingRelated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
+  useEffect(() => {
+    let isCancelled = false;
+
+    const fetchFilm = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await filmService.getFilmDetail(slug);
+        if (isCancelled) return;
+
+        const movieData = res?.movie || res?.data?.movie;
+        if (!movieData) {
+          throw new Error('Không tìm thấy thông tin bộ phim!');
+        }
+
+        const epData = res?.episodes || res?.data?.episodes || [];
+        setMovie(movieData);
+        setEpisodes(epData);
+        setVisibleEpisodeCount(EPISODES_PER_BATCH);
+
+        // Kiểm tra trạng thái bookmark trong LocalStorage
+        try {
+          const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+          setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+        } catch {
+          setIsBookmarked(false);
+        }
+
+        // Tải tối đa 3 dãy phim đề xuất theo 3 thể loại đầu tiên của bộ phim
+        const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
+        const validCats = categoriesData.filter((c) => c && c.slug).slice(0, 3);
+
+        if (validCats.length > 0) {
+          setLoadingRelated(true);
+          try {
+            const rowPromises = validCats.map(async (cat) => {
+              try {
+                const catRes = await filmService.getFilmsByCategory(cat.slug, 1, 14);
+                const items = catRes?.data?.items || [];
+                const filtered = items.filter((f) => f.slug !== movieData.slug);
+                return {
+                  name: cat.name,
+                  slug: cat.slug,
+                  films: filtered.slice(0, 10),
+                  cdn: catRes?.data?.APP_DOMAIN_CDN_IMAGE || DEFAULT_CDN_IMAGE,
+                };
+              } catch (e) {
+                console.warn(`Lỗi khi tải thể loại ${cat.slug}:`, e);
+                return null;
+              }
+            });
+
+            const rows = (await Promise.all(rowPromises)).filter(
+              (r) => r && r.films && r.films.length > 0
+            );
+
+            if (!isCancelled) {
+              setRelatedCategoryRows(rows);
+            }
+          } catch (e) {
+            console.warn('Lỗi khi tải các dãy phim đề xuất:', e);
+          } finally {
+            if (!isCancelled) {
+              setLoadingRelated(false);
+            }
+          }
+        } else {
+          setRelatedCategoryRows([]);
+          setLoadingRelated(false);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error('Lỗi khi tải trang xem phim:', err);
+          setError(err.message || 'Không thể tải trình phát phim. Vui lòng thử lại sau!');
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchFilm();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [slug]);
+
+  // Suy ra server & tập phim hiện tại trực tiếp từ URL query (?tap=...&server=...)
+  const activeServerIndex = useMemo(() => {
+    if (!episodes || episodes.length === 0) return 0;
+    const serverParam = parseInt(searchParams.get('server') || '0', 10);
+    return !Number.isNaN(serverParam) && serverParam >= 0 && serverParam < episodes.length
+      ? serverParam
+      : 0;
+  }, [episodes, searchParams]);
+
+  const currentServer = episodes[activeServerIndex] || episodes[0] || null;
+  const episodeList = useMemo(
+    () => currentServer?.server_data || [],
+    [currentServer]
+  );
+
+  const activeEpisodeIndex = useMemo(() => {
+    if (episodeList.length === 0) return 0;
+    const tapParam = searchParams.get('tap');
+    if (!tapParam) return 0;
+    const foundIdx = episodeList.findIndex(
+      (ep) => ep.slug === tapParam || ep.name === tapParam
+    );
+    return foundIdx !== -1 ? foundIdx : 0;
+  }, [episodeList, searchParams]);
+
+  const currentEpisode = episodeList[activeEpisodeIndex] || episodeList[0] || null;
+
+  const effectiveVisibleCount = Math.max(
+    visibleEpisodeCount,
+    Math.ceil((activeEpisodeIndex + 1) / EPISODES_PER_BATCH) * EPISODES_PER_BATCH
+  );
+  const displayedEpisodes = episodeList.slice(0, effectiveVisibleCount);
+  const hasMoreEpisodes = episodeList.length > effectiveVisibleCount;
+
+  const hasPrevEpisode = activeEpisodeIndex > 0;
+  const hasNextEpisode = activeEpisodeIndex < episodeList.length - 1;
+
+  // Chuyển tập phim
+  const handleSelectEpisode = (epIndex, serverIdx = activeServerIndex) => {
+    const targetServer = episodes[serverIdx] || episodes[0];
+    const targetList = targetServer?.server_data || [];
+    const targetEp = targetList[epIndex];
+    if (!targetEp) return;
+
+    const nextParams = new URLSearchParams();
+    if (targetEp.slug) nextParams.set('tap', targetEp.slug);
+    if (serverIdx > 0) nextParams.set('server', String(serverIdx));
+    setSearchParams(nextParams, { replace: false });
+  };
+
+  // Chuyển server (giữ lại tập tương ứng nếu có)
+  const handleSelectServer = (newServerIdx) => {
+    const newServer = episodes[newServerIdx];
+    const newList = newServer?.server_data || [];
+    const currentEpSlug = currentEpisode?.slug;
+
+    let nextEpIdx = 0;
+    if (currentEpSlug) {
+      const matchedIdx = newList.findIndex((ep) => ep.slug === currentEpSlug);
+      if (matchedIdx !== -1) {
+        nextEpIdx = matchedIdx;
+      } else if (activeEpisodeIndex < newList.length) {
+        nextEpIdx = activeEpisodeIndex;
+      }
+    }
+
+    setVisibleEpisodeCount(
+      Math.max(
+        EPISODES_PER_BATCH,
+        Math.ceil((nextEpIdx + 1) / EPISODES_PER_BATCH) * EPISODES_PER_BATCH
+      )
+    );
+    handleSelectEpisode(nextEpIdx, newServerIdx);
+  };
+
+  // Lưu / Hủy lưu phim
+  const handleToggleBookmark = () => {
+    if (!movie) return;
+    try {
+      const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+      const exists = savedFavorites.some((item) => item.slug === movie.slug);
+
+      let updated;
+      if (exists) {
+        updated = savedFavorites.filter((item) => item.slug !== movie.slug);
+        setIsBookmarked(false);
+      } else {
+        updated = [
+          {
+            slug: movie.slug,
+            name: movie.name,
+            origin_name: movie.origin_name,
+            thumb_url: movie.thumb_url,
+            poster_url: movie.poster_url,
+            year: movie.year,
+          },
+          ...savedFavorites,
+        ];
+        setIsBookmarked(true);
+      }
+      localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
+    } catch (e) {
+      console.warn('Lỗi khi lưu bookmark:', e);
+    }
+  };
+
+  // Chia sẻ liên kết
+  const handleShare = () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  // 1. GIAO DIỆN LOADING SKELETON
+  if (loading) {
+    return (
+      <div className="film-play-page">
+        <div className="play-container">
+          <div className="play-skeleton-breadcrumbs" />
+          <div className="play-skeleton-stage" />
+          <div className="play-skeleton-bar" />
+          <div className="play-skeleton-episodes">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <div key={idx} className="play-skeleton-ep-pill" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. GIAO DIỆN LỖI
+  if (error || !movie) {
+    return (
+      <div className="film-play-page">
+        <div className="play-container">
+          <div className="play-error-state">
+            <AlertCircle size={56} className="play-error-icon" />
+            <h2>Không thể phát bộ phim này</h2>
+            <p>{error || 'Dữ liệu phim hiện không khả dụng hoặc đã bị gỡ bỏ.'}</p>
+            <div className="play-error-actions">
+              <button
+                type="button"
+                className="btn-play-back-home"
+                onClick={() => navigate('/')}
+              >
+                <ArrowLeft size={16} />
+                <span>Về Trang Chủ</span>
+              </button>
+              <button
+                type="button"
+                className="btn-play-retry"
+                onClick={() => window.location.reload()}
+              >
+                <RefreshCw size={16} />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const backdropSrc = getImageUrl(movie.thumb_url || movie.poster_url, DEFAULT_CDN_IMAGE);
+  const categories = Array.isArray(movie.category) ? movie.category : [];
+  const episodeDisplayName = currentEpisode?.name || `Tập ${activeEpisodeIndex + 1}`;
+  const embedSrc = currentEpisode?.link_embed || '';
+  const m3u8Src = currentEpisode?.link_m3u8 || '';
+
+  return (
+    <div className="film-play-page">
+      {/* ẢNH NỀN BACKDROP MỜ */}
+      <div
+        className="play-backdrop"
+        style={{ backgroundImage: `url(${backdropSrc})` }}
+      >
+        <div className="play-backdrop-overlay" />
+      </div>
+
+      <div className="play-container">
+        {/* THANH BREADCRUMBS */}
+        <div className="play-top-nav">
+          <nav className="play-breadcrumbs" aria-label="Đường dẫn xem phim">
+            <Link to="/">Trang chủ</Link>
+            <span className="play-breadcrumb-sep">/</span>
+            {categories.length > 0 && (
+              <>
+                <Link to={`/tim-kiem?genre=${categories[0].slug}`}>
+                  {categories[0].name}
+                </Link>
+                <span className="play-breadcrumb-sep">/</span>
+              </>
+            )}
+            <Link to={`/phim/${movie.slug}`} className="play-breadcrumb-film">
+              {movie.name}
+            </Link>
+            {currentEpisode && (
+              <>
+                <span className="play-breadcrumb-sep">/</span>
+                <span className="play-breadcrumb-current">{episodeDisplayName}</span>
+              </>
+            )}
+          </nav>
+        </div>
+
+        {/* 1. MÀN HÌNH XEM PHIM */}
+        <section className="play-stage-section">
+          <div className="play-video-wrapper">
+            {embedSrc ? (
+              <iframe
+                key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}`}
+                src={embedSrc}
+                title={`${movie.name} - ${episodeDisplayName}`}
+                className="play-video-iframe"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="no-referrer"
+              />
+            ) : m3u8Src ? (
+              <video
+                key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}`}
+                src={m3u8Src}
+                className="play-video-native"
+                controls
+                autoPlay
+                playsInline
+                poster={backdropSrc}
+              />
+            ) : (
+              <div className="play-video-empty">
+                <Film size={48} className="play-empty-icon" />
+                <h3>Chưa có nguồn phát khả dụng</h3>
+                <p>
+                  Tập phim này đang được cập nhật hoặc tạm thời gián đoạn. Vui lòng chọn
+                  server khác bên dưới hoặc quay lại sau.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* THANH ĐIỀU KHIỂN & THÔNG TIN PHIM ĐANG PHÁT */}
+          <div className="play-control-bar">
+            <div className="play-now-info">
+              <div className="play-title-row">
+                <h1 className="play-film-title">{movie.name}</h1>
+                {currentEpisode && (
+                  <span className="play-current-ep-badge">
+                    <Play size={11} fill="currentColor" />
+                    <span>{episodeDisplayName}</span>
+                  </span>
+                )}
+              </div>
+              {movie.origin_name && (
+                <p className="play-film-origin">
+                  {movie.origin_name}
+                  {movie.year ? ` (${movie.year})` : ''}
+                  {currentServer?.server_name ? ` • ${currentServer.server_name}` : ''}
+                </p>
+              )}
+            </div>
+
+            <div className="play-action-controls">
+              {/* Chuyển tập trước / tập tiếp */}
+              {episodeList.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="play-ctrl-btn play-ctrl-icon-btn"
+                    disabled={!hasPrevEpisode}
+                    onClick={() => handleSelectEpisode(activeEpisodeIndex - 1)}
+                    title="Tập trước"
+                    aria-label="Tập trước"
+                  >
+                    <i className="fa-solid fa-backward-fast" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    className="play-ctrl-btn play-ctrl-icon-btn"
+                    disabled={!hasNextEpisode}
+                    onClick={() => handleSelectEpisode(activeEpisodeIndex + 1)}
+                    title="Tập tiếp theo"
+                    aria-label="Tập tiếp theo"
+                  >
+                    <i className="fa-solid fa-forward-fast" aria-hidden="true"></i>
+                  </button>
+                </>
+              )}
+
+              {/* Lưu Phim */}
+              <button
+                type="button"
+                className={`play-ctrl-btn play-ctrl-icon-btn ${isBookmarked ? 'bookmarked' : ''}`}
+                onClick={handleToggleBookmark}
+                title={isBookmarked ? 'Đã lưu vào danh sách yêu thích' : 'Lưu phim'}
+                aria-label={isBookmarked ? 'Đã lưu phim' : 'Lưu phim'}
+              >
+                <Bookmark size={16} fill={isBookmarked ? '#ef4444' : 'none'} />
+              </button>
+
+              {/* Chia Sẻ */}
+              <button
+                type="button"
+                className={`play-ctrl-btn play-ctrl-icon-btn ${copied ? 'copied' : ''}`}
+                onClick={handleShare}
+                title={copied ? 'Đã sao chép liên kết' : 'Chia sẻ liên kết xem phim'}
+                aria-label={copied ? 'Đã sao chép liên kết' : 'Chia sẻ liên kết xem phim'}
+              >
+                {copied ? <Check size={16} color="#22c55e" /> : <Share2 size={16} />}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. DANH SÁCH TẬP PHIM & CHỌN SERVER (TƯƠNG TỰ FILMDETAIL) */}
+        {episodes.length > 0 && episodeList.length > 0 && (
+          <section className="play-episodes-section">
+            <div className="play-episodes-header">
+              <h2 className="play-section-title">
+                <Tv size={20} className="play-section-icon" />
+                <span>Danh Sách Tập Phim</span>
+              </h2>
+
+              {/* CÁC NÚT SERVER */}
+              <div className="play-server-list">
+                {episodes.map((srv, idx) => (
+                  <button
+                    key={srv.server_name || idx}
+                    type="button"
+                    className={`play-server-btn ${activeServerIndex === idx ? 'active' : ''}`}
+                    onClick={() => handleSelectServer(idx)}
+                  >
+                    <Server size={13} className="play-server-icon" />
+                    <span>{srv.server_name || `Server ${idx + 1}`}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* LƯỚI TẬP PHIM */}
+            <div className="play-episodes-grid">
+              {displayedEpisodes.map((ep, i) => {
+                const isActive = i === activeEpisodeIndex;
+                return (
+                  <button
+                    key={ep.slug || `ep-${i}`}
+                    type="button"
+                    className={`play-episode-pill ${isActive ? 'active' : ''}`}
+                    title={ep.filename || ep.name}
+                    onClick={() => handleSelectEpisode(i)}
+                  >
+                    {isActive && <Play size={11} fill="currentColor" className="ep-playing-icon" />}
+                    <span className="play-ep-name">{ep.name || `Tập ${i + 1}`}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* NÚT XEM THÊM TẬP */}
+            {hasMoreEpisodes && (
+              <div className="play-episodes-more-wrap">
+                <button
+                  type="button"
+                  className="btn-play-more-episodes"
+                  onClick={() => setVisibleEpisodeCount(effectiveVisibleCount + EPISODES_PER_BATCH)}
+                >
+                  <span>Xem thêm</span>
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 3. CÁC DÃY PHIM ĐỀ XUẤT TƯƠNG ỨNG VỚI TỪNG THỂ LOẠI (TƯƠNG TỰ FILMDETAIL) */}
+        {relatedCategoryRows.length > 0 && (
+          <div className="play-related-sections">
+            {relatedCategoryRows.map((catRow) => (
+              <MovieRow
+                key={catRow.slug}
+                title={`Phim ${catRow.name}`}
+                icon={<i className="fa-solid fa-layer-group"></i>}
+                films={catRow.films}
+                cdnDomain={catRow.cdn}
+                onSeeMore={() => navigate(`/tim-kiem?genre=${catRow.slug}`)}
+                onSelectFilm={(selectedFilm) => {
+                  if (selectedFilm?.slug) {
+                    navigate(`/phim/${selectedFilm.slug}`);
+                  }
+                }}
+                loading={loadingRelated}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default FilmPlay;
