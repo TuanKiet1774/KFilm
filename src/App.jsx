@@ -9,6 +9,7 @@ import {
   FilmDetail,
   FilmPlay,
   ErrorPage,
+  LoginPage,
 } from './pages';
 import { X } from 'lucide-react';
 import './App.css';
@@ -18,9 +19,16 @@ function App() {
   const location = useLocation();
   const [userNotification, setUserNotification] = useState(null);
 
+  const isAuthPage = location.pathname === '/dang-nhap' || location.pathname === '/login';
+
   const handleUserAction = (action) => {
+    if (action === 'login') {
+      setUserNotification(null);
+      navigate('/dang-nhap');
+      return;
+    }
+
     const actionNames = {
-      login: 'Đăng nhập',
       register: 'Đăng ký tài khoản',
       profile: 'Trang cá nhân',
       favorites: 'Phim yêu thích',
@@ -55,10 +63,10 @@ function App() {
       )}
 
       {/* Header chính tích hợp điều hướng React Router */}
-      <Header onUserAction={handleUserAction} />
+      {!isAuthPage && <Header onUserAction={handleUserAction} />}
 
       {/* Vùng nội dung chính tương ứng với từng URL Route */}
-      <main className="main-content">
+      <main className={`main-content ${isAuthPage ? 'auth-layout' : ''}`}>
         <ErrorBoundary key={location.pathname}>
           <Routes>
           {/* Trang chủ: / */}
@@ -137,6 +145,10 @@ function App() {
           {/* Xem phim: /xem-phim/:slug */}
           <Route path="/xem-phim/:slug" element={<FilmPlay />} />
 
+          {/* Đăng nhập: /dang-nhap và /login */}
+          <Route path="/dang-nhap" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
+
           {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
           <Route path="/403" element={<ErrorPage type="403" />} />
           <Route path="/404" element={<ErrorPage type="404" />} />
@@ -149,7 +161,7 @@ function App() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      {!isAuthPage && <Footer />}
     </div>
   );
 }

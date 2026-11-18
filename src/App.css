@@ -48,6 +48,12 @@
   padding: 24px 24px 60px;
 }
 
+.main-content.auth-layout {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* Hero Section */
 .hero-banner {
   position: relative;
