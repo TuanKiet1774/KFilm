@@ -13,8 +13,10 @@ import {
   Tv,
   Sparkles,
   BookmarkCheck,
+  AlertCircle,
 } from 'lucide-react';
 import { LoginErrorModal } from '../components';
+import { validateEmail, validateLoginPassword } from '../utils/validators';
 import loginHeroImg from '../assets/Login.png';
 import logoNameImg from '../assets/LogoName.png';
 import './LoginPage.css';
@@ -23,15 +25,31 @@ function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/';
+  const prefilledEmail = location.state?.prefilledEmail || '';
+  const initialNotice = location.state?.notice || '';
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefilledEmail);
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState({ email: false, password: false });
 
   const [formError, setFormError] = useState('');
-  const [infoNotice, setInfoNotice] = useState('');
+  const [infoNotice, setInfoNotice] = useState(initialNotice);
   const [submitting, setSubmitting] = useState(false);
+
+  // Kiểm tra tính hợp lệ của dữ liệu đầu vào
+  const rawEmailError = validateEmail(email);
+  const rawPasswordError = validateLoginPassword(password);
+  const emailError = touched.email ? rawEmailError : '';
+  const passwordError = touched.password ? rawPasswordError : '';
+
+  // Nút đăng nhập chỉ cho phép nhấn khi đã nhập đầy đủ và không có lỗi
+  const isFormValid =
+    email.trim().length > 0 &&
+    password.length > 0 &&
+    !rawEmailError &&
+    !rawPasswordError;
 
   // Nếu người dùng đã đăng nhập rồi thì tự động chuyển về trang trước đó / trang chủ
   useEffect(() => {
@@ -42,28 +60,15 @@ function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setTouched({ email: true, password: true });
     setFormError('');
     setInfoNotice('');
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setFormError('Email không được để trống.');
-      return;
-    }
+    const emailErr = validateEmail(trimmedEmail);
+    const passErr = validateLoginPassword(password);
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
-      setFormError('Email không đúng định dạng.');
-      return;
-    }
-
-    if (!password) {
-      setFormError('Mật khẩu không được để trống.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setFormError('Mật khẩu phải có ít nhất 6 ký tự.');
+    if (emailErr || passErr) {
       return;
     }
 
@@ -90,15 +95,11 @@ function LoginPage() {
   };
 
   const handleForgotPassword = (e) => {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') {
+      e.preventDefault();
+    }
     setFormError('');
     setInfoNotice('Tính năng khôi phục mật khẩu đang được phát triển. Vui lòng thử lại sau!');
-  };
-
-  const handleRegisterNotice = (e) => {
-    e.preventDefault();
-    setFormError('');
-    setInfoNotice('Trang đăng ký tài khoản mới đang được hoàn thiện!');
   };
 
   return (
@@ -179,21 +180,28 @@ function LoginPage() {
                   <label htmlFor="login-email" className="login-label">
                     Email
                   </label>
-                  <div className="login-input-wrap">
+                  <div className={`login-input-wrap ${emailError ? 'is-invalid' : ''}`}>
                     <Mail size={17} className="login-input-icon" />
                     <input
                       id="login-email"
                       type="email"
-                      className="login-input"
+                      className={`login-input ${emailError ? 'is-invalid' : ''}`}
                       placeholder="Nhập email đăng ký của bạn"
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (formError) setFormError('');
                       }}
+                      onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
                       autoComplete="email"
                     />
                   </div>
+                  {emailError && (
+                    <div className="login-field-error" role="alert">
+                      <AlertCircle size={13} />
+                      <span>{emailError}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Mật khẩu */}
@@ -201,18 +209,19 @@ function LoginPage() {
                   <label htmlFor="login-password" className="login-label">
                     Mật khẩu
                   </label>
-                  <div className="login-input-wrap">
+                  <div className={`login-input-wrap ${passwordError ? 'is-invalid' : ''}`}>
                     <Lock size={17} className="login-input-icon" />
                     <input
                       id="login-password"
                       type={showPassword ? 'text' : 'password'}
-                      className="login-input has-toggle"
+                      className={`login-input has-toggle ${passwordError ? 'is-invalid' : ''}`}
                       placeholder="Nhập mật khẩu của bạn"
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
                         if (formError) setFormError('');
                       }}
+                      onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
                       autoComplete="current-password"
                     />
                     <button
@@ -225,6 +234,12 @@ function LoginPage() {
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
+                  {passwordError && (
+                    <div className="login-field-error" role="alert">
+                      <AlertCircle size={13} />
+                      <span>{passwordError}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Ghi nhớ & Quên mật khẩu */}
@@ -251,7 +266,7 @@ function LoginPage() {
                 <button
                   type="submit"
                   className="login-submit-btn"
-                  disabled={submitting}
+                  disabled={!isFormValid || submitting}
                 >
                   {submitting ? (
                     <>
@@ -295,13 +310,9 @@ function LoginPage() {
               {/* Liên kết đăng ký */}
               <p className="login-footer-text">
                 Chưa có tài khoản K-FILM?{' '}
-                <a
-                  href="#register"
-                  className="login-register-link"
-                  onClick={handleRegisterNotice}
-                >
+                <Link to="/dang-ky" className="login-register-link">
                   Đăng ký ngay
-                </a>
+                </Link>
               </p>
             </div>
           </section>

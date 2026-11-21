@@ -1,0 +1,133 @@
+/* ========================================================
+   RegisterPage.css - Bổ sung tùy biến cho Trang Đăng Ký K-FILM
+   (Đảm bảo nằm gọn 100% trong một màn hình)
+   ======================================================== */
+
+.register-page .login-card {
+  min-height: min(540px, 88vh);
+  max-height: min(640px, 95vh);
+}
+
+.register-page .login-form-panel {
+  padding: clamp(14px, 1.8vh, 20px) clamp(18px, 2.4vw, 30px);
+}
+
+.register-page .login-brand-header {
+  margin-bottom: clamp(6px, 1vh, 10px);
+}
+
+.register-page .login-form {
+  gap: clamp(6px, 1vh, 9px);
+}
+
+.register-page .login-field {
+  gap: 2px;
+}
+
+.register-page .login-field-error {
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.register-page .login-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.register-page .login-input {
+  height: clamp(35px, 4vh, 39px);
+  font-size: 13px;
+  padding: 0 10px 0 36px;
+  border-radius: 8px;
+}
+
+.register-page .login-input.has-toggle {
+  padding-right: 38px;
+}
+
+.register-page .login-input-icon {
+  left: 11px;
+}
+
+.register-page .login-password-toggle {
+  right: 5px;
+  width: 28px;
+  height: 28px;
+}
+
+.register-page .login-submit-btn {
+  height: clamp(38px, 4.4vh, 42px);
+  font-size: 13.5px;
+  margin-top: 2px;
+  border-radius: 9px;
+}
+
+.register-page .login-divider {
+  margin: clamp(7px, 1vh, 10px) 0 clamp(5px, 0.8vh, 8px);
+}
+
+.register-page .login-divider span {
+  font-size: 11.5px;
+}
+
+.register-page .login-social-grid {
+  gap: 7px;
+}
+
+.register-page .login-social-btn {
+  height: clamp(33px, 3.8vh, 36px);
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.register-page .login-footer-text {
+  margin-top: clamp(6px, 0.9vh, 9px);
+  font-size: 12px;
+}
+
+/* Tinh chỉnh cho điện thoại di động */
+@media (max-width: 540px) {
+  .register-page .login-card {
+    min-height: auto;
+    max-height: none;
+  }
+
+  .register-page .login-form-panel {
+    padding: 12px 14px 16px;
+  }
+
+  .register-page .login-form {
+    gap: 7px;
+  }
+
+  .register-page .login-input {
+    height: 38px;
+    font-size: 16px; /* Ngăn iOS Safari tự zoom */
+  }
+
+  .register-page .login-submit-btn {
+    height: 40px;
+    font-size: 13.5px;
+  }
+
+  .register-page .login-social-btn {
+    height: 34px;
+  }
+}
+
+/* Màn hình siêu nhỏ */
+@media (max-width: 360px) {
+  .register-page .login-form-panel {
+    padding: 10px 10px 14px;
+  }
+
+  .register-page .login-input {
+    height: 36px;
+    padding-left: 34px;
+  }
+
+  .register-page .login-submit-btn {
+    height: 38px;
+  }
+}

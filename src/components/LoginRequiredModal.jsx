@@ -6,7 +6,7 @@ import './LoginRequiredModal.css';
 function LoginRequiredModal({
   isOpen,
   onClose,
-  title = 'Yêu cầu đăng nhập',
+  title = 'Yêu Cầu Đăng Nhập',
   message,
   movieName,
 }) {
@@ -81,8 +81,9 @@ function LoginRequiredModal({
             type="button"
             className="login-prompt-btn-primary"
             onClick={handleGoToLogin}
+            autoFocus
           >
-            <LogIn size={17} />
+            <LogIn size={16} />
             <span>Đăng nhập</span>
           </button>
 

@@ -32,10 +32,10 @@ function parseLoginError(error, customTitle, customMessage) {
   ) {
     return {
       type: 'credentials',
-      title: customTitle || 'Đăng nhập không thành công',
+      title: customTitle || 'Đăng Nhập Thất Bại',
       message:
         customMessage ||
-        'Email hoặc mật khẩu bạn nhập chưa chính xác. Vui lòng kiểm tra lại phím Caps Lock hoặc thử lại.',
+        'Email hoặc mật khẩu bạn nhập chưa chính xác. Vui lòng kiểm tra lại thông tin.',
       icon: KeyRound,
       canForgotPassword: true,
       buttonText: 'Thử lại',
@@ -51,10 +51,10 @@ function parseLoginError(error, customTitle, customMessage) {
   ) {
     return {
       type: 'disabled',
-      title: customTitle || 'Tài khoản bị vô hiệu hóa',
+      title: customTitle || 'Tài Khoản Bị Khóa',
       message:
         customMessage ||
-        'Tài khoản này đã bị khóa hoặc tạm ngưng hoạt động. Vui lòng liên hệ ban quản trị K-FILM để được trợ giúp mở lại.',
+        'Tài khoản này đã bị vô hiệu hóa. Vui lòng liên hệ ban quản trị để được hỗ trợ.',
       icon: ShieldAlert,
       canForgotPassword: false,
       buttonText: 'Đã hiểu',
@@ -71,10 +71,10 @@ function parseLoginError(error, customTitle, customMessage) {
   ) {
     return {
       type: 'network',
-      title: customTitle || 'Không thể kết nối máy chủ',
+      title: customTitle || 'Lỗi Kết Nối Máy Chủ',
       message:
         customMessage ||
-        'Không thể kết nối tới máy chủ K-FILM. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại sau ít phút.',
+        'Không thể kết nối tới máy chủ K-FILM. Vui lòng kiểm tra lại kết nối mạng.',
       icon: WifiOff,
       canForgotPassword: false,
       buttonText: 'Thử lại',
@@ -90,18 +90,18 @@ function parseLoginError(error, customTitle, customMessage) {
   ) {
     return {
       type: 'validation',
-      title: customTitle || 'Thông tin chưa hợp lệ',
+      title: customTitle || 'Thông Tin Chưa Hợp Lệ',
       message: customMessage || rawMsg,
       icon: AlertTriangle,
       canForgotPassword: false,
-      buttonText: 'Kiểm tra lại',
+      buttonText: 'Thử lại',
     };
   }
 
   // 5. Lỗi đăng nhập chung khác
   return {
     type: 'general',
-    title: customTitle || 'Đăng nhập thất bại',
+    title: customTitle || 'Đăng Nhập Thất Bại',
     message: customMessage || rawMsg,
     icon: AlertTriangle,
     canForgotPassword: true,
@@ -110,15 +110,7 @@ function parseLoginError(error, customTitle, customMessage) {
 }
 
 /**
- * Modal popup hiển thị khi đăng nhập thất bại hoặc sai email / mật khẩu
- *
- * @param {object} props
- * @param {boolean} [props.isOpen] - Trạng thái hiển thị modal (nếu không truyền sẽ dựa vào props.error)
- * @param {string | object} props.error - Chuỗi lỗi hoặc Error object
- * @param {() => void} props.onClose - Hàm đóng modal
- * @param {() => void} [props.onForgotPassword] - Hàm xử lý khi bấm "Quên mật khẩu?"
- * @param {string} [props.title] - Tiêu đề tùy biến
- * @param {string} [props.message] - Nội dung tùy biến
+ * Modal popup hiển thị khi đăng nhập / đăng ký thất bại
  */
 export default function LoginErrorModal({
   isOpen,
@@ -135,7 +127,6 @@ export default function LoginErrorModal({
     [error, title, message]
   );
 
-  // Khóa cuộn trang và lắng nghe phím ESC để đóng modal
   useEffect(() => {
     if (!show) return;
 
@@ -159,10 +150,10 @@ export default function LoginErrorModal({
 
   const IconComponent = errorData.icon;
 
-  const handleForgotPasswordClick = () => {
+  const handleForgotPasswordClick = (e) => {
     if (onClose) onClose();
     if (onForgotPassword) {
-      onForgotPassword();
+      onForgotPassword(e);
     }
   };
 
@@ -193,7 +184,7 @@ export default function LoginErrorModal({
           {errorData.message}
         </p>
 
-        {/* Các nút hành động phía dưới */}
+        {/* 2 nút hành động cân đối */}
         <div className="login-error-modal-actions">
           <button
             type="button"
@@ -205,14 +196,22 @@ export default function LoginErrorModal({
             <span>{errorData.buttonText}</span>
           </button>
 
-          {errorData.canForgotPassword && onForgotPassword && (
+          {errorData.canForgotPassword && onForgotPassword ? (
             <button
               type="button"
               className="login-error-modal-btn-secondary"
               onClick={handleForgotPasswordClick}
             >
-              <HelpCircle size={16} />
+              <HelpCircle size={15} />
               <span>Quên mật khẩu?</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="login-error-modal-btn-secondary"
+              onClick={onClose}
+            >
+              <span>Huỷ</span>
             </button>
           )}
         </div>

@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { Header, Footer, ScrollToTop, ErrorBoundary, LogoutConfirmModal } from './components';
+import {
+  Header,
+  Footer,
+  ScrollToTop,
+  ErrorBoundary,
+  LogoutConfirmModal,
+  UserToast,
+} from './components';
 import {
   Home,
   FilmCategoryPage,
@@ -10,6 +17,7 @@ import {
   FilmPlay,
   ErrorPage,
   LoginPage,
+  RegisterPage,
 } from './pages';
 import { authService } from './services';
 import {
@@ -20,7 +28,6 @@ import {
   updateStoredUser,
   clearAuthSession,
 } from './utils/auth';
-import { X } from 'lucide-react';
 import './App.css';
 
 function App() {
@@ -31,7 +38,11 @@ function App() {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const isAuthPage = location.pathname === '/dang-nhap' || location.pathname === '/login';
+  const isAuthPage =
+    location.pathname === '/dang-nhap' ||
+    location.pathname === '/login' ||
+    location.pathname === '/dang-ky' ||
+    location.pathname === '/register';
 
   // Đồng bộ trạng thái đăng nhập khi đăng nhập/đăng xuất hoặc đổi tab
   useEffect(() => {
@@ -78,7 +89,7 @@ function App() {
       clearAuthSession();
       setIsLoggingOut(false);
       setShowLogoutModal(false);
-      setUserNotification('Đăng xuất thành công!');
+      setUserNotification('Đăng xuất thành công, hẹn gặp lại!');
     }
   };
 
@@ -86,6 +97,12 @@ function App() {
     if (action === 'login') {
       setUserNotification(null);
       navigate('/dang-nhap');
+      return;
+    }
+
+    if (action === 'register') {
+      setUserNotification(null);
+      navigate('/dang-ky');
       return;
     }
 
@@ -114,19 +131,12 @@ function App() {
       {/* Tự động cuộn trang lên đầu khi chuyển đổi route / URL */}
       <ScrollToTop />
 
-      {/* Toast thông báo tương tác người dùng */}
-      {userNotification && (
-        <div className="user-toast">
-          <span>{userNotification}</span>
-          <button
-            type="button"
-            className="toast-close-btn"
-            onClick={() => setUserNotification(null)}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      {/* Toast thông báo tương tác người dùng (Bottom Right, tự ẩn sau 2s kèm thanh tiến trình) */}
+      <UserToast
+        message={userNotification}
+        duration={2000}
+        onClose={() => setUserNotification(null)}
+      />
 
       {/* Header chính tích hợp điều hướng React Router */}
       {!isAuthPage && <Header currentUser={currentUser} onUserAction={handleUserAction} />}
@@ -214,6 +224,10 @@ function App() {
           {/* Đăng nhập: /dang-nhap và /login */}
           <Route path="/dang-nhap" element={<LoginPage />} />
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Đăng ký: /dang-ky và /register */}
+          <Route path="/dang-ky" element={<RegisterPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
           <Route path="/403" element={<ErrorPage type="403" />} />

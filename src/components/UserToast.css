@@ -1,0 +1,256 @@
+/* ========================================================
+   UserToast.css - Toast thông báo hiện đại K-FILM
+   - Vị trí: Bottom-Right trên các màn hình lớn
+   - Hiệu ứng xuất hiện / ẩn đi 2s kèm thanh tiến trình mượt mà
+   ======================================================== */
+
+.user-toast-wrapper {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  right: max(28px, env(safe-area-inset-right));
+  z-index: 10001;
+  pointer-events: auto;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.user-toast-wrapper.enter {
+  animation: toastSlideUpIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.user-toast-wrapper.exit {
+  animation: toastSlideDownOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes toastSlideUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideDownOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+/* Khung Toast chính (Glassmorphism cao cấp) */
+.user-toast-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 15px 14px;
+  background: linear-gradient(135deg, rgba(23, 28, 45, 0.96) 0%, rgba(14, 17, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 2px 10px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-toast-container:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.72),
+    0 2px 12px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+/* Các viền màu tinh tế theo từng loại thông báo */
+.user-toast-container.type-success {
+  border-color: rgba(52, 211, 153, 0.4);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(16, 185, 129, 0.16);
+}
+
+.user-toast-container.type-error {
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(239, 68, 68, 0.18);
+}
+
+.user-toast-container.type-warning {
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(245, 158, 11, 0.16);
+}
+
+.user-toast-container.type-info {
+  border-color: rgba(249, 115, 22, 0.36);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(239, 68, 68, 0.14);
+}
+
+/* Vòng icon bên trái */
+.user-toast-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.user-toast-container.type-success .user-toast-icon-wrap {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.user-toast-container.type-error .user-toast-icon-wrap {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+}
+
+.user-toast-container.type-warning .user-toast-icon-wrap {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+.user-toast-container.type-info .user-toast-icon-wrap {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fb923c;
+}
+
+/* Phần nội dung text */
+.user-toast-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-toast-message {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* Nút đóng thông báo */
+.user-toast-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.user-toast-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ========================================================
+   THANH TIẾN TRÌNH THỜI GIAN CÒN LẠI (PROGRESS BAR)
+   ======================================================== */
+.user-toast-progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.user-toast-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  animation: toastProgress linear forwards;
+}
+
+.user-toast-progress-bar.paused {
+  animation-play-state: paused;
+}
+
+.user-toast-progress-bar.type-success {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+}
+
+.user-toast-progress-bar.type-error {
+  background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+}
+
+.user-toast-progress-bar.type-warning {
+  background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+}
+
+.user-toast-progress-bar.type-info {
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.6);
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ========================================================
+   RESPONSIVE: DI ĐỘNG & MÀN HÌNH NHỎ (<= 540px)
+   ======================================================== */
+@media (max-width: 540px) {
+  .user-toast-wrapper {
+    bottom: 16px;
+    left: 14px;
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    max-width: none;
+  }
+
+  .user-toast-container {
+    padding: 11px 12px 14px 12px;
+    border-radius: 12px;
+  }
+
+  .user-toast-message {
+    font-size: 13px;
+  }
+
+  .user-toast-icon-wrap {
+    width: 28px;
+    height: 28px;
+  }
+}

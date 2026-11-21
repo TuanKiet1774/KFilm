@@ -1,5 +1,6 @@
 /* ========================================================
-   LoginErrorModal.css - Modal báo lỗi đăng nhập K-FILM
+   LoginErrorModal.css - Modal báo lỗi K-FILM
+   (Tối ưu hiển thị responsive hoàn hảo trên mọi loại màn hình)
    ======================================================== */
 
 .login-error-modal-overlay {
@@ -9,128 +10,116 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: clamp(12px, 3vh, 20px);
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
   box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .login-error-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 15, 0.78);
+  background: rgba(5, 8, 15, 0.82);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  animation: loginErrorModalFade 0.2s ease;
-}
-
-@keyframes loginErrorModalFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: modalFadeIn 0.2s ease;
 }
 
 .login-error-modal-box {
   position: relative;
   z-index: 10000;
   width: 100%;
-  max-width: 420px;
-  padding: 34px 28px 28px;
-  background: linear-gradient(180deg, #181d2f 0%, #111524 100%);
-  border: 1px solid rgba(239, 68, 68, 0.38);
-  border-radius: 18px;
+  max-width: 440px;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(24px, 4.2vh, 38px) clamp(16px, 4vw, 32px) clamp(20px, 3.6vh, 30px);
+  background: linear-gradient(180deg, #171c2d 0%, #101422 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: clamp(16px, 3vw, 20px);
   box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.75),
-    0 0 35px rgba(239, 68, 68, 0.22),
+    0 24px 70px rgba(0, 0, 0, 0.8),
+    0 0 35px rgba(239, 68, 68, 0.16),
     0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   box-sizing: border-box;
-  animation: loginErrorModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
-@keyframes loginErrorModalPop {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.login-error-modal-box::-webkit-scrollbar {
+  width: 4px;
+}
+
+.login-error-modal-box::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
 }
 
 /* Icon vòng tròn nổi bật ở trên cùng */
 .login-error-modal-icon-wrap {
-  width: 64px;
-  height: 64px;
+  width: clamp(52px, 7.5vh, 64px);
+  height: clamp(52px, 7.5vh, 64px);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: clamp(12px, 2.2vh, 20px);
+  flex-shrink: 0;
   color: #f87171;
-  background: linear-gradient(
-    135deg,
-    rgba(239, 68, 68, 0.22) 0%,
-    rgba(220, 38, 38, 0.12) 100%
-  );
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  box-shadow: 0 0 28px rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.09);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  box-shadow: 0 0 26px rgba(239, 68, 68, 0.24);
+  transition: all 0.2s ease;
 }
 
 .login-error-modal-icon-wrap.disabled {
   color: #fca5a5;
-  background: linear-gradient(
-    135deg,
-    rgba(185, 28, 28, 0.3) 0%,
-    rgba(127, 29, 29, 0.15) 100%
-  );
-  border-color: rgba(239, 68, 68, 0.6);
-  box-shadow: 0 0 28px rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(239, 68, 68, 0.55);
 }
 
 .login-error-modal-icon-wrap.network {
   color: #fbbf24;
-  background: linear-gradient(
-    135deg,
-    rgba(245, 158, 11, 0.22) 0%,
-    rgba(217, 119, 6, 0.12) 100%
-  );
-  border-color: rgba(245, 158, 11, 0.45);
-  box-shadow: 0 0 28px rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.42);
+  box-shadow: 0 0 26px rgba(245, 158, 11, 0.2);
 }
 
 .login-error-modal-icon-wrap.validation {
   color: #fb923c;
-  background: linear-gradient(
-    135deg,
-    rgba(249, 115, 22, 0.22) 0%,
-    rgba(194, 65, 12, 0.12) 100%
-  );
-  border-color: rgba(249, 115, 22, 0.45);
-  box-shadow: 0 0 28px rgba(249, 115, 22, 0.25);
+  background: rgba(249, 115, 22, 0.09);
+  border-color: rgba(249, 115, 22, 0.42);
+  box-shadow: 0 0 26px rgba(249, 115, 22, 0.2);
 }
 
 /* Tiêu đề Modal */
 .login-error-modal-title {
-  margin: 0 0 10px 0;
-  font-size: 1.3rem;
+  margin: 0 0 clamp(6px, 1.2vh, 10px) 0;
+  font-size: clamp(1.18rem, 2.4vw, 1.35rem);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 /* Nội dung giải thích lỗi */
 .login-error-modal-desc {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #cbd5e1;
-  max-width: 340px;
+  font-size: clamp(13px, 1.8vw, 14px);
+  line-height: 1.55;
+  color: #94a3b8;
+  max-width: min(340px, 94%);
   word-break: break-word;
 }
 
@@ -138,19 +127,19 @@
 .login-error-modal-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: clamp(8px, 1.8vw, 12px);
   width: 100%;
-  margin-top: 24px;
+  margin-top: clamp(18px, 3vh, 26px);
 }
 
 .login-error-modal-btn-primary,
 .login-error-modal-btn-secondary {
   flex: 1;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
+  min-width: 0;
+  height: clamp(40px, 5.2vh, 46px);
+  padding: 0 clamp(10px, 2vw, 16px);
+  border-radius: clamp(9px, 1.8vw, 12px);
+  font-size: clamp(13px, 1.8vw, 14.5px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -158,19 +147,21 @@
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .login-error-modal-btn-primary {
   border: none;
+  font-weight: 700;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #ffffff;
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.34);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.38);
 }
 
 .login-error-modal-btn-primary:hover {
   background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 10px 28px rgba(239, 68, 68, 0.48);
 }
 
 .login-error-modal-btn-primary:active {
@@ -178,9 +169,10 @@
 }
 
 .login-error-modal-btn-secondary {
+  font-weight: 600;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
 }
 
 .login-error-modal-btn-secondary:hover {
@@ -188,35 +180,84 @@
   color: #ffffff;
 }
 
-/* Responsive cho màn hình nhỏ */
+/* ========================================================
+   RESPONSIVE: DI ĐỘNG & MÀN HÌNH NHỎ (<= 480px)
+   ======================================================== */
 @media (max-width: 480px) {
   .login-error-modal-box {
-    padding: 28px 20px 22px;
-  }
-
-  .login-error-modal-icon-wrap {
-    width: 56px;
-    height: 56px;
-    margin-bottom: 14px;
-  }
-
-  .login-error-modal-title {
-    font-size: 1.18rem;
-  }
-
-  .login-error-modal-desc {
-    font-size: 13.5px;
+    padding: 26px 18px 22px;
+    border-radius: 18px;
   }
 
   .login-error-modal-actions {
-    flex-direction: column-reverse;
     gap: 8px;
     margin-top: 20px;
+  }
+}
+
+/* ========================================================
+   RESPONSIVE: MÀN HÌNH RẤT HẸP (<= 360px - vd: Galaxy Fold, iPhone SE)
+   ======================================================== */
+@media (max-width: 360px) {
+  .login-error-modal-box {
+    padding: 22px 14px 18px;
+  }
+
+  .login-error-modal-actions {
+    flex-direction: column;
+    gap: 8px;
   }
 
   .login-error-modal-btn-primary,
   .login-error-modal-btn-secondary {
     width: 100%;
     height: 42px;
+  }
+}
+
+/* ========================================================
+   RESPONSIVE: MÀN HÌNH CHIỀU CAO THẤP (Landscape mobile <= 520px)
+   ======================================================== */
+@media (max-height: 520px) {
+  .login-error-modal-overlay {
+    padding: 8px;
+  }
+
+  .login-error-modal-box {
+    padding: 16px 20px 14px;
+    border-radius: 14px;
+  }
+
+  .login-error-modal-icon-wrap {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 8px;
+  }
+
+  .login-error-modal-icon-wrap svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .login-error-modal-title {
+    font-size: 1.08rem;
+    margin-bottom: 4px;
+  }
+
+  .login-error-modal-desc {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .login-error-modal-actions {
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .login-error-modal-btn-primary,
+  .login-error-modal-btn-secondary {
+    height: 36px;
+    font-size: 12.5px;
+    border-radius: 8px;
   }
 }
