@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { authService } from '../services';
+import { saveAuthSession, isUserLoggedIn } from '../utils/auth';
 import {
   Mail,
   Lock,
@@ -7,20 +9,22 @@ import {
   EyeOff,
   ArrowLeft,
   LogIn,
-  AlertCircle,
   CheckCircle2,
   Tv,
   Sparkles,
   BookmarkCheck,
 } from 'lucide-react';
+import { LoginErrorModal } from '../components';
 import loginHeroImg from '../assets/Login.png';
 import logoNameImg from '../assets/LogoName.png';
 import './LoginPage.css';
 
 function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || '/';
 
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
@@ -29,27 +33,32 @@ function LoginPage() {
   const [infoNotice, setInfoNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  // Nếu người dùng đã đăng nhập rồi thì tự động chuyển về trang trước đó / trang chủ
+  useEffect(() => {
+    if (isUserLoggedIn()) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [navigate, redirectTo]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
     setInfoNotice('');
 
-    const trimmedId = identifier.trim();
-    if (!trimmedId) {
-      setFormError('Vui lòng nhập email hoặc tên đăng nhập.');
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setFormError('Email không được để trống.');
       return;
     }
 
-    if (trimmedId.includes('@')) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmedId)) {
-        setFormError('Địa chỉ email không đúng định dạng.');
-        return;
-      }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setFormError('Email không đúng định dạng.');
+      return;
     }
 
     if (!password) {
-      setFormError('Vui lòng nhập mật khẩu.');
+      setFormError('Mật khẩu không được để trống.');
       return;
     }
 
@@ -60,24 +69,19 @@ function LoginPage() {
 
     setSubmitting(true);
 
-    setTimeout(() => {
-      try {
-        const userSession = {
-          username: trimmedId.includes('@') ? trimmedId.split('@')[0] : trimmedId,
-          email: trimmedId.includes('@') ? trimmedId : '',
-          loggedInAt: new Date().toISOString(),
-        };
-        if (rememberMe) {
-          localStorage.setItem('kfilm_user', JSON.stringify(userSession));
-        } else {
-          sessionStorage.setItem('kfilm_user', JSON.stringify(userSession));
-        }
-      } catch {
-      }
+    try {
+      const authData = await authService.login({
+        email: trimmedEmail,
+        password,
+      });
 
+      saveAuthSession(authData, rememberMe);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setFormError(err.message || 'Email hoặc mật khẩu không chính xác.');
+    } finally {
       setSubmitting(false);
-      navigate('/', { replace: true });
-    }, 650);
+    }
   };
 
   const handleSocialLogin = (provider) => {
@@ -162,14 +166,6 @@ function LoginPage() {
                 <h1 className="login-heading">ĐĂNG NHẬP TÀI KHOẢN</h1>
               </div>
 
-              {/* Thông báo lỗi hoặc thông tin */}
-              {formError && (
-                <div className="login-alert login-alert-error" role="alert">
-                  <AlertCircle size={16} className="login-alert-icon" />
-                  <span>{formError}</span>
-                </div>
-              )}
-
               {infoNotice && (
                 <div className="login-alert login-alert-info" role="status">
                   <CheckCircle2 size={16} className="login-alert-icon" />
@@ -178,24 +174,24 @@ function LoginPage() {
               )}
 
               <form className="login-form" onSubmit={handleSubmit} noValidate>
-                {/* Email / Tên đăng nhập */}
+                {/* Email */}
                 <div className="login-field">
-                  <label htmlFor="login-identifier" className="login-label">
-                    Email hoặc tên đăng nhập
+                  <label htmlFor="login-email" className="login-label">
+                    Email
                   </label>
                   <div className="login-input-wrap">
                     <Mail size={17} className="login-input-icon" />
                     <input
-                      id="login-identifier"
-                      type="text"
+                      id="login-email"
+                      type="email"
                       className="login-input"
-                      placeholder="vd: ban@example.com"
-                      value={identifier}
+                      placeholder="Nhập email đăng ký của bạn"
+                      value={email}
                       onChange={(e) => {
-                        setIdentifier(e.target.value);
+                        setEmail(e.target.value);
                         if (formError) setFormError('');
                       }}
-                      autoComplete="username"
+                      autoComplete="email"
                     />
                   </div>
                 </div>
@@ -311,6 +307,14 @@ function LoginPage() {
           </section>
         </div>
       </div>
+
+      {/* Modal popup hiển thị lỗi khi đăng nhập thất bại hoặc sai mật khẩu/email */}
+      <LoginErrorModal
+        isOpen={Boolean(formError)}
+        error={formError}
+        onClose={() => setFormError('')}
+        onForgotPassword={handleForgotPassword}
+      />
     </div>
   );
 }

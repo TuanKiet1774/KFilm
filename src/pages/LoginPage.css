@@ -1,15 +1,16 @@
 /* ========================================================
-   LoginPage.css - Trang Đăng Nhập K-FILM
+   LoginPage.css - Trang Đăng Nhập K-FILM (Tối ưu đa thiết bị)
    ======================================================== */
 
 .login-page {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 20px;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   box-sizing: border-box;
   overflow-x: hidden;
   background: #090c14;
@@ -22,9 +23,9 @@
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(42px) saturate(1.15);
-  opacity: 0.24;
-  transform: scale(1.1);
+  filter: blur(46px) saturate(1.2);
+  opacity: 0.22;
+  transform: scale(1.12);
   pointer-events: none;
   z-index: 0;
 }
@@ -33,43 +34,44 @@
   position: fixed;
   inset: 0;
   background: radial-gradient(
-    circle at 22% 28%,
-    rgba(239, 68, 68, 0.14) 0%,
-    rgba(9, 12, 20, 0.84) 55%,
-    rgba(7, 9, 15, 0.96) 100%
+    circle at 24% 28%,
+    rgba(239, 68, 68, 0.15) 0%,
+    rgba(9, 12, 20, 0.86) 55%,
+    rgba(7, 9, 15, 0.98) 100%
   );
   pointer-events: none;
   z-index: 0;
 }
 
-/* Khung chính */
+/* Khung bọc chính */
 .login-shell {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1060px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
 .login-card {
   display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  min-height: 640px;
-  background: rgba(16, 20, 32, 0.86);
+  grid-template-columns: 1.05fr 1fr;
+  min-height: min(640px, 90vh);
+  background: rgba(16, 20, 32, 0.88);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 22px;
   overflow: hidden;
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.72),
     0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  animation: loginCardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: loginCardEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes loginCardEnter {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -85,7 +87,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 26px;
+  padding: 30px;
   background: #0b111c;
   overflow: hidden;
   min-height: 100%;
@@ -98,11 +100,11 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 0.8s ease;
+  transition: transform 0.6s ease;
 }
 
-.login-visual-panel:hover .login-hero-image {
-  transform: scale(1.03);
+.login-card:hover .login-hero-image {
+  transform: scale(1.02);
 }
 
 .login-visual-overlay {
@@ -111,9 +113,9 @@
   background: linear-gradient(
     180deg,
     rgba(8, 12, 22, 0.08) 0%,
-    rgba(8, 12, 22, 0.12) 45%,
-    rgba(8, 12, 22, 0.52) 72%,
-    rgba(8, 12, 22, 0.94) 100%
+    rgba(8, 12, 22, 0.25) 40%,
+    rgba(8, 12, 22, 0.68) 72%,
+    rgba(8, 12, 22, 0.96) 100%
   );
   z-index: 1;
 }
@@ -130,20 +132,20 @@
 
 .login-visual-heading {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
   font-weight: 800;
   line-height: 1.25;
   color: #ffffff;
   letter-spacing: -0.015em;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
 }
 
 .login-visual-subtext {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: #cbd5e1;
-  max-width: 440px;
+  max-width: 420px;
 }
 
 .login-feature-chips {
@@ -162,6 +164,7 @@
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f3f4f6;
   font-size: 12px;
@@ -169,18 +172,18 @@
 }
 
 /* ========================================================
-   CỘT PHẢI: FORM ĐĂNG NHẬP (LOGONAME.PNG)
+   CỘT PHẢI: FORM ĐĂNG NHẬP
    ======================================================== */
 .login-form-panel {
   display: flex;
   flex-direction: column;
-  padding: 26px 38px 34px;
+  padding: 26px 36px 32px;
   background: linear-gradient(
     180deg,
-    rgba(19, 23, 37, 0.94) 0%,
+    rgba(19, 23, 37, 0.95) 0%,
     rgba(14, 17, 28, 0.98) 100%
   );
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .login-form-topbar {
@@ -222,17 +225,17 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .login-logoname-link {
   display: inline-flex;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   text-decoration: none;
 }
 
 .login-logoname-img {
-  height: 36px;
+  height: clamp(30px, 4vw, 36px);
   width: auto;
   object-fit: contain;
   display: block;
@@ -240,18 +243,11 @@
 
 .login-heading {
   margin: 0 0 6px 0;
-  font-size: 1.65rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
   font-weight: 800;
   line-height: 1.2;
   color: #ffffff;
   letter-spacing: -0.02em;
-}
-
-.login-subheading {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: #9ca3af;
 }
 
 /* Alert thông báo */
@@ -282,12 +278,6 @@
   flex-shrink: 0;
 }
 
-.login-alert-error {
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-}
-
 .login-alert-info {
   background: rgba(249, 115, 22, 0.14);
   border: 1px solid rgba(249, 115, 22, 0.4);
@@ -298,13 +288,13 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 15px;
 }
 
 .login-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .login-label {
@@ -361,7 +351,7 @@
 
 .login-password-toggle {
   position: absolute;
-  right: 10px;
+  right: 8px;
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -385,7 +375,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-top: 2px;
 }
@@ -420,7 +410,7 @@
   text-decoration: underline;
 }
 
-/* Nút Đăng Nhập chính (đồng điệu gradient đỏ-cam của LogoName.png) */
+/* Nút Đăng Nhập chính */
 .login-submit-btn {
   display: inline-flex;
   align-items: center;
@@ -444,6 +434,10 @@
   background: linear-gradient(135deg, #f87171 0%, #fb923c 100%);
   transform: translateY(-2px);
   box-shadow: 0 12px 28px rgba(239, 68, 68, 0.48);
+}
+
+.login-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .login-submit-btn:disabled {
@@ -472,7 +466,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 22px 0 16px;
+  margin: 18px 0 14px;
 }
 
 .login-divider::before {
@@ -505,7 +499,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 43px;
+  height: 42px;
   padding: 0 14px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
@@ -538,7 +532,7 @@
 
 /* Liên kết đăng ký */
 .login-footer-text {
-  margin: 22px 0 0 0;
+  margin: 18px 0 0 0;
   text-align: center;
   font-size: 13.5px;
   color: #9ca3af;
@@ -557,105 +551,268 @@
 }
 
 /* ========================================================
-   RESPONSIVE DESIGN (MỌI LOẠI THIẾT BỊ)
+   RESPONSIVE DESIGN (TỐI ƯU TOÀN DIỆN CHO MỌI LOẠI MÀN HÌNH)
    ======================================================== */
 
-@media (max-width: 1024px) {
+/* 1. Màn hình Tablet ngang & Laptop nhỏ (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
   .login-card {
     grid-template-columns: 1fr 1fr;
-    min-height: 600px;
+    min-height: min(580px, 88vh);
+    max-width: 900px;
   }
+
+  .login-visual-panel {
+    padding: 22px;
+  }
+
   .login-form-panel {
-    padding: 24px 28px 30px;
+    padding: 22px 26px 26px;
   }
-  .login-visual-heading {
-    font-size: 1.38rem;
+
+  .login-visual-subtext {
+    font-size: 12.5px;
+    line-height: 1.45;
   }
 }
 
-@media (max-width: 860px) {
+/* 2. Màn hình Tablet dọc & Điện thoại lớn (541px - 767px) */
+@media (max-width: 767px) {
   .login-page {
-    padding: 20px 14px;
+    padding: 16px 12px;
   }
+
   .login-card {
     grid-template-columns: 1fr;
-    max-width: 520px;
+    max-width: 480px;
     margin: 0 auto;
     min-height: auto;
     border-radius: 18px;
   }
+
   .login-visual-panel {
-    min-height: 230px;
+    min-height: 140px;
+    max-height: 155px;
     padding: 18px 20px;
+    justify-content: flex-end;
   }
+
   .login-visual-heading {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
   }
+
   .login-visual-subtext {
     display: none;
   }
-  .login-form-panel {
-    padding: 22px 24px 28px;
-    border-left: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .login-form-topbar {
-    margin-bottom: 10px;
-  }
-}
 
-@media (max-width: 540px) {
-  .login-page {
-    padding: 14px 10px;
-    align-items: flex-start;
-  }
-  .login-card {
-    border-radius: 16px;
-  }
-  .login-visual-panel {
-    min-height: 190px;
-    padding: 14px 16px;
-  }
-  .login-visual-heading {
-    font-size: 1.12rem;
-  }
   .login-feature-chips {
     gap: 6px;
   }
+
   .login-feature-chip {
     font-size: 11px;
-    padding: 4px 9px;
+    padding: 3px 8px;
   }
+
   .login-form-panel {
-    padding: 18px 18px 24px;
+    padding: 20px 24px 26px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
+
+  /* Ẩn nút "Trang chủ / Quay lại" trên màn hình nhỏ để tối ưu không gian */
+  .login-form-topbar {
+    display: none;
+  }
+
+  .login-brand-header {
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+}
+
+/* 3. Màn hình điện thoại tiêu chuẩn (361px - 540px) */
+@media (max-width: 540px) {
+  .login-page {
+    padding: 12px 10px;
+    align-items: center;
+  }
+
+  .login-card {
+    max-width: 100%;
+    border-radius: 16px;
+  }
+
+  /* Banner hình ảnh thu gọn, không chiếm dụng chiều cao quá mức */
+  .login-visual-panel {
+    min-height: 115px;
+    max-height: 125px;
+    padding: 14px 16px;
+  }
+
+  .login-visual-heading {
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .login-visual-subtext {
+    display: none;
+  }
+
+  .login-feature-chips {
+    display: none; /* Ẩn chips trên điện thoại để tiết kiệm không gian */
+  }
+
+  .login-form-panel {
+    padding: 18px 18px 22px;
+  }
+
+  .login-brand-header {
+    align-items: center;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
   .login-logoname-img {
-    height: 30px;
+    height: 32px;
   }
+
   .login-heading {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
   }
-  .login-subheading {
-    font-size: 13px;
-  }
+
+  /* Đặt cỡ chữ 16px để tránh iOS Safari tự động phóng to bàn phím */
   .login-input {
     height: 44px;
-    font-size: 13.5px;
+    font-size: 16px;
   }
+
   .login-submit-btn {
     height: 46px;
     font-size: 14.5px;
   }
+
+  .login-social-btn {
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .login-divider {
+    margin: 16px 0 12px;
+  }
+
+  .login-footer-text {
+    margin-top: 16px;
+    font-size: 13px;
+  }
 }
 
-@media (max-width: 380px) {
+/* 4. Màn hình siêu nhỏ (<= 360px: Galaxy Fold màn ngoài, iPhone SE) */
+@media (max-width: 360px) {
+  .login-page {
+    padding: 8px 6px;
+  }
+
+  .login-card {
+    border-radius: 14px;
+  }
+
   .login-visual-panel {
-    min-height: 168px;
+    min-height: 90px;
+    max-height: 100px;
+    padding: 10px 12px;
   }
+
+  .login-visual-heading {
+    font-size: 0.98rem;
+  }
+
   .login-form-panel {
-    padding: 16px 14px 22px;
+    padding: 14px 12px 18px;
   }
+
+  .login-brand-header {
+    margin-bottom: 14px;
+  }
+
+  .login-logoname-img {
+    height: 28px;
+  }
+
+  .login-heading {
+    font-size: 1.18rem;
+  }
+
+  .login-options-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   .login-social-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .login-input {
+    height: 42px;
+    padding-left: 38px;
+  }
+
+  .login-input-icon {
+    left: 11px;
+  }
+
+  .login-submit-btn {
+    height: 44px;
+    font-size: 14px;
+  }
+}
+
+/* 5. Màn hình có chiều cao hạn chế (Landscape điện thoại, màn hình nhỏ <= 660px) */
+@media (max-height: 660px) {
+  .login-page {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .login-card {
+    min-height: auto;
+    margin: auto 0;
+  }
+
+  .login-visual-panel {
+    min-height: 100px;
+    max-height: 110px;
+    padding: 12px 16px;
+  }
+
+  .login-visual-subtext {
+    display: none;
+  }
+
+  .login-feature-chips {
+    display: none;
+  }
+
+  .login-form-panel {
+    padding: 16px 20px 20px;
+  }
+
+  .login-brand-header {
+    margin-bottom: 12px;
+  }
+
+  .login-form {
+    gap: 10px;
+  }
+
+  .login-divider {
+    margin: 12px 0 10px;
+  }
+
+  .login-footer-text {
+    margin-top: 12px;
   }
 }

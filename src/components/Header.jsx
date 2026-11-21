@@ -7,6 +7,7 @@ import {
   User,
   ChevronDown,
   LogIn,
+  LogOut,
   UserPlus,
   Bookmark,
   Settings,
@@ -42,6 +43,7 @@ function Header({
   onSearchChange,
   onSearch,
   onUserAction,
+  currentUser = null,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -333,67 +335,95 @@ function Header({
           <div className="user-wrapper" ref={userRef}>
             <button
               type="button"
-              className={`user-btn ${isUserMenuOpen ? 'active' : ''}`}
+              className={`user-btn ${isUserMenuOpen ? 'active' : ''} ${currentUser ? 'logged-in' : ''}`}
               onClick={() => setIsUserMenuOpen((prev) => !prev)}
               aria-label="Tài khoản người dùng"
               aria-expanded={isUserMenuOpen}
+              title={currentUser ? currentUser.fullName || currentUser.email : 'Tài khoản người dùng'}
             >
-              <User size={18} />
+              {currentUser?.avatarUrl ? (
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.fullName || 'Avatar'}
+                  className="user-btn-avatar"
+                />
+              ) : currentUser ? (
+                <span className="user-btn-initial">
+                  {(currentUser.fullName || currentUser.email || 'U').charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User size={18} />
+              )}
             </button>
 
             {isUserMenuOpen && (
               <div className="user-dropdown-menu">
                 <div className="user-header-info">
-                  <p>Tài khoản</p>
-                  <span>Khách xem phim</span>
+                  <p>{currentUser ? currentUser.fullName || 'Thành viên K-FILM' : 'Tài khoản'}</p>
+                  <span>{currentUser ? currentUser.email : 'Khách xem phim'}</span>
                 </div>
 
-                <button
-                  type="button"
-                  className="user-item-btn primary"
-                  onClick={() => handleUserOptionClick('login')}
-                >
-                  <LogIn size={16} />
-                  <span>Đăng nhập</span>
-                </button>
+                {!currentUser ? (
+                  <>
+                    <button
+                      type="button"
+                      className="user-item-btn primary"
+                      onClick={() => handleUserOptionClick('login')}
+                    >
+                      <LogIn size={16} />
+                      <span>Đăng nhập</span>
+                    </button>
 
-                <button
-                  type="button"
-                  className="user-item-btn"
-                  onClick={() => handleUserOptionClick('register')}
-                >
-                  <UserPlus size={16} />
-                  <span>Đăng ký tài khoản</span>
-                </button>
+                    <button
+                      type="button"
+                      className="user-item-btn"
+                      onClick={() => handleUserOptionClick('register')}
+                    >
+                      <UserPlus size={16} />
+                      <span>Đăng ký</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="user-item-btn"
+                      onClick={() => handleUserOptionClick('profile')}
+                    >
+                      <UserCheck size={16} />
+                      <span>Trang cá nhân</span>
+                    </button>
 
-                <div className="user-divider"></div>
+                    <button
+                      type="button"
+                      className="user-item-btn"
+                      onClick={() => handleUserOptionClick('favorites')}
+                    >
+                      <Bookmark size={16} />
+                      <span>Phim yêu thích</span>
+                    </button>
 
-                <button
-                  type="button"
-                  className="user-item-btn"
-                  onClick={() => handleUserOptionClick('profile')}
-                >
-                  <UserCheck size={16} />
-                  <span>Trang cá nhân</span>
-                </button>
+                    <button
+                      type="button"
+                      className="user-item-btn"
+                      onClick={() => handleUserOptionClick('settings')}
+                    >
+                      <Settings size={16} />
+                      <span>Cài đặt</span>
+                    </button>
 
-                <button
-                  type="button"
-                  className="user-item-btn"
-                  onClick={() => handleUserOptionClick('favorites')}
-                >
-                  <Bookmark size={16} />
-                  <span>Phim yêu thích</span>
-                </button>
+                    <div className="user-divider"></div>
 
-                <button
-                  type="button"
-                  className="user-item-btn"
-                  onClick={() => handleUserOptionClick('settings')}
-                >
-                  <Settings size={16} />
-                  <span>Cài đặt</span>
-                </button>
+                    <button
+                      type="button"
+                      className="user-item-btn primary"
+                      onClick={() => handleUserOptionClick('logout')}
+                    >
+                      <LogOut size={16} />
+                      <span>Đăng xuất</span>
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -410,6 +440,7 @@ function Header({
         onTabChange={onTabChange}
         onCategorySelect={onCategorySelect}
         onUserAction={onUserAction}
+        currentUser={currentUser}
       />
     </header>
   );

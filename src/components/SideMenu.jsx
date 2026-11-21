@@ -14,6 +14,7 @@ import {
   ChevronDown,
   User,
   LogIn,
+  LogOut,
   UserPlus,
   UserCheck,
   Bookmark,
@@ -30,6 +31,7 @@ function SideMenu({
   onTabChange,
   onCategorySelect,
   onUserAction,
+  currentUser = null,
 }) {
   const navigate = useNavigate();
   const [isGenresExpanded, setIsGenresExpanded] = useState(false);
@@ -228,71 +230,96 @@ function SideMenu({
 
             {/* Danh sách toàn bộ các option của icon User */}
             <div className="sidemenu-user-options-list">
-              <button
-                type="button"
-                className="user-opt-btn primary"
-                onClick={() => handleUserClick('login')}
-              >
-                <LogIn size={16} />
-                <span>Đăng Nhập</span>
-              </button>
+              {!currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    className="user-opt-btn primary"
+                    onClick={() => handleUserClick('login')}
+                  >
+                    <LogIn size={16} />
+                    <span>Đăng Nhập</span>
+                  </button>
 
-              <button
-                type="button"
-                className="user-opt-btn"
-                onClick={() => handleUserClick('register')}
-              >
-                <UserPlus size={16} />
-                <span>Đăng Ký Tài Khoản</span>
-              </button>
+                  <button
+                    type="button"
+                    className="user-opt-btn"
+                    onClick={() => handleUserClick('register')}
+                  >
+                    <UserPlus size={16} />
+                    <span>Đăng Ký</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="user-opt-btn"
+                    onClick={() => handleUserClick('profile')}
+                  >
+                    <UserCheck size={16} />
+                    <span>Trang Cá Nhân</span>
+                  </button>
 
-              <div className="user-opt-divider"></div>
+                  <button
+                    type="button"
+                    className="user-opt-btn"
+                    onClick={() => handleUserClick('favorites')}
+                  >
+                    <Bookmark size={16} />
+                    <span>Phim Yêu Thích</span>
+                  </button>
 
-              <button
-                type="button"
-                className="user-opt-btn"
-                onClick={() => handleUserClick('profile')}
-              >
-                <UserCheck size={16} />
-                <span>Trang Cá Nhân</span>
-              </button>
+                  <button
+                    type="button"
+                    className="user-opt-btn"
+                    onClick={() => handleUserClick('settings')}
+                  >
+                    <Settings size={16} />
+                    <span>Cài Đặt</span>
+                  </button>
 
-              <button
-                type="button"
-                className="user-opt-btn"
-                onClick={() => handleUserClick('favorites')}
-              >
-                <Bookmark size={16} />
-                <span>Phim Yêu Thích</span>
-              </button>
+                  <div className="user-opt-divider"></div>
 
-              <button
-                type="button"
-                className="user-opt-btn"
-                onClick={() => handleUserClick('settings')}
-              >
-                <Settings size={16} />
-                <span>Cài Đặt</span>
-              </button>
+                  <button
+                    type="button"
+                    className="user-opt-btn primary"
+                    onClick={() => handleUserClick('logout')}
+                  >
+                    <LogOut size={16} />
+                    <span>Đăng Xuất</span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        {/* 3. Ghim phần thông tin Khách Xem Phim dưới cùng của SideMenu */}
+        {/* 3. Ghim phần thông tin người dùng dưới cùng của SideMenu */}
         <div className="sidemenu-pinned-bottom">
           <div
             className="sidemenu-user-info-card"
-            onClick={() => handleUserClick('login')}
+            onClick={() => handleUserClick(currentUser ? 'profile' : 'login')}
             role="button"
             tabIndex={0}
-            title="Đăng nhập tài khoản"
+            title={currentUser ? currentUser.fullName || currentUser.email : 'Đăng nhập tài khoản'}
           >
             <div className="user-avatar-circle">
-              <User size={18} />
+              {currentUser ? (
+                <span>
+                  {(currentUser.fullName || currentUser.email || 'U').charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <User size={18} />
+              )}
             </div>
             <div className="user-info-text">
-              <strong>Khách Xem Phim</strong>
-              <small>Đăng nhập để đồng bộ phim</small>
+              <strong>
+                {currentUser ? currentUser.fullName || 'Thành Viên K-FILM' : 'Khách Xem Phim'}
+              </strong>
+              <small>
+                {currentUser ? currentUser.email : 'Đăng nhập để đồng bộ phim'}
+              </small>
             </div>
           </div>
         </div>

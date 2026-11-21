@@ -3,7 +3,8 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { filmService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
-import { MovieRow } from '../components';
+import { isUserLoggedIn } from '../utils/auth';
+import { MovieRow, LoginRequiredModal } from '../components';
 import ErrorPage from './ErrorPage';
 import {
   Tv,
@@ -34,6 +35,7 @@ function FilmPlay() {
 
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
   useEffect(() => {
@@ -57,10 +59,14 @@ function FilmPlay() {
         setEpisodes(epData);
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
 
-        // Kiểm tra trạng thái bookmark trong LocalStorage
+        // Kiểm tra trạng thái bookmark trong LocalStorage (chỉ khi đã đăng nhập)
         try {
-          const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-          setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+          if (isUserLoggedIn()) {
+            const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+            setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+          } else {
+            setIsBookmarked(false);
+          }
         } catch {
           setIsBookmarked(false);
         }
@@ -204,6 +210,10 @@ function FilmPlay() {
   // Lưu / Hủy lưu phim
   const handleToggleBookmark = () => {
     if (!movie) return;
+    if (!isUserLoggedIn()) {
+      setShowLoginPrompt(true);
+      return;
+    }
     try {
       const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
       const exists = savedFavorites.some((item) => item.slug === movie.slug);
@@ -504,6 +514,12 @@ function FilmPlay() {
             ))}
           </div>
         )}
+
+        <LoginRequiredModal
+          isOpen={showLoginPrompt}
+          onClose={() => setShowLoginPrompt(false)}
+          movieName={movie.name}
+        />
       </div>
     </div>
   );

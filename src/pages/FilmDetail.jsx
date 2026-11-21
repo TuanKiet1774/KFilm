@@ -3,7 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { filmService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
-import { MovieRow } from '../components';
+import { isUserLoggedIn } from '../utils/auth';
+import { MovieRow, LoginRequiredModal } from '../components';
 import ErrorPage from './ErrorPage';
 import {
   Calendar,
@@ -52,6 +53,7 @@ function FilmDetail() {
   const [copied, setCopied] = useState(false);
   const [expandSynopsis, setExpandSynopsis] = useState(false);
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   useEffect(() => {
     if (isTrailerOpen) {
@@ -94,8 +96,12 @@ function FilmDetail() {
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
 
         try {
-          const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-          setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+          if (isUserLoggedIn()) {
+            const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
+            setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
+          } else {
+            setIsBookmarked(false);
+          }
         } catch {
           setIsBookmarked(false);
         }
@@ -162,6 +168,10 @@ function FilmDetail() {
 
   const handleToggleBookmark = () => {
     if (!movie) return;
+    if (!isUserLoggedIn()) {
+      setShowLoginPrompt(true);
+      return;
+    }
     try {
       const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
       const exists = savedFavorites.some((item) => item.slug === movie.slug);
@@ -631,6 +641,12 @@ function FilmDetail() {
             </div>
           </div>
         )}
+
+        <LoginRequiredModal
+          isOpen={showLoginPrompt}
+          onClose={() => setShowLoginPrompt(false)}
+          movieName={movie.name}
+        />
       </div>
     </div>
   );

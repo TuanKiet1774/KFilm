@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { Header, Footer, ScrollToTop, ErrorBoundary } from './components';
+import { Header, Footer, ScrollToTop, ErrorBoundary, LogoutConfirmModal } from './components';
 import {
   Home,
   FilmCategoryPage,
@@ -11,6 +11,15 @@ import {
   ErrorPage,
   LoginPage,
 } from './pages';
+import { authService } from './services';
+import {
+  AUTH_CHANGE_EVENT,
+  getCurrentUser,
+  getAccessToken,
+  getRefreshToken,
+  updateStoredUser,
+  clearAuthSession,
+} from './utils/auth';
 import { X } from 'lucide-react';
 import './App.css';
 
@@ -18,13 +27,70 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [userNotification, setUserNotification] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const isAuthPage = location.pathname === '/dang-nhap' || location.pathname === '/login';
+
+  // Đồng bộ trạng thái đăng nhập khi đăng nhập/đăng xuất hoặc đổi tab
+  useEffect(() => {
+    const syncUser = () => setCurrentUser(getCurrentUser());
+    window.addEventListener(AUTH_CHANGE_EVENT, syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
+  }, []);
+
+  // Xác thực phiên hiện tại với Backend khi tải lại ứng dụng nếu có token
+  useEffect(() => {
+    if (!getAccessToken()) return;
+    let isCancelled = false;
+
+    authService
+      .getMe()
+      .then((user) => {
+        if (!isCancelled && user) {
+          updateStoredUser(user);
+        }
+      })
+      .catch(() => {
+        // backendApi tự xử lý refresh hoặc xóa phiên nếu hết hạn
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    const refreshToken = getRefreshToken();
+    try {
+      if (getAccessToken()) {
+        await authService.logout(refreshToken);
+      }
+    } catch {
+      // Luôn dọn phiên cục bộ dù API lỗi hoặc token đã hết hạn
+    } finally {
+      clearAuthSession();
+      setIsLoggingOut(false);
+      setShowLogoutModal(false);
+      setUserNotification('Đăng xuất thành công!');
+    }
+  };
 
   const handleUserAction = (action) => {
     if (action === 'login') {
       setUserNotification(null);
       navigate('/dang-nhap');
+      return;
+    }
+
+    if (action === 'logout') {
+      setShowLogoutModal(true);
       return;
     }
 
@@ -63,7 +129,7 @@ function App() {
       )}
 
       {/* Header chính tích hợp điều hướng React Router */}
-      {!isAuthPage && <Header onUserAction={handleUserAction} />}
+      {!isAuthPage && <Header currentUser={currentUser} onUserAction={handleUserAction} />}
 
       {/* Vùng nội dung chính tương ứng với từng URL Route */}
       <main className={`main-content ${isAuthPage ? 'auth-layout' : ''}`}>
@@ -162,6 +228,17 @@ function App() {
 
       {/* Footer */}
       {!isAuthPage && <Footer />}
+
+      {/* Modal xác nhận đăng xuất tài khoản */}
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        onClose={() => {
+          if (!isLoggingOut) setShowLogoutModal(false);
+        }}
+        onConfirm={handleConfirmLogout}
+        isLoading={isLoggingOut}
+        userName={currentUser?.fullName || currentUser?.name || currentUser?.email}
+      />
     </div>
   );
 }
