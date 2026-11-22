@@ -2,6 +2,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 /* Main Content */
@@ -11,6 +14,8 @@
   width: 100%;
   margin: 0 auto;
   padding: 24px 24px 60px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .main-content.auth-layout {

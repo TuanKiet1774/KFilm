@@ -5,6 +5,9 @@
 
 .profile-page {
   width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  overflow-y: visible;
   min-height: calc(100vh - 80px);
   padding: clamp(16px, 3vh, 32px) 0 clamp(40px, 6vh, 60px);
   color: #f3f4f6;
@@ -20,6 +23,8 @@
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 2.5vw, 24px);
+  min-width: 0;
+  overflow-x: clip;
 }
 
 /* Breadcrumbs */
@@ -72,17 +77,24 @@
   overflow: visible;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .profile-hero-bg-glow {
   position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 260px;
-  height: 260px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
-  filter: blur(35px);
+  top: 0;
+  right: 0;
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
+  border-top-right-radius: 20px;
+  background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+  filter: blur(30px);
   pointer-events: none;
+  overflow: hidden;
 }
 
 .profile-hero-main {
@@ -402,7 +414,17 @@
 /* ========================================================
    CARD NỘI DUNG TỪNG TAB
    ======================================================== */
+.profile-tab-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .profile-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: linear-gradient(
     180deg,
     rgba(23, 27, 44, 0.94) 0%,
@@ -1058,6 +1080,15 @@
     border-radius: 18px;
   }
 
+  .profile-hero-bg-glow {
+    top: 0;
+    right: 0;
+    width: 130px;
+    height: 130px;
+    max-width: 100%;
+    filter: blur(20px);
+  }
+
   .profile-hero-actions {
     position: absolute;
     top: 14px;
@@ -1104,6 +1135,8 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
     gap: 4px;
     padding-right: 44px;
   }
@@ -1112,7 +1145,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    width: 100%;
     justify-content: flex-start;
+    text-align: left;
   }
 
   .profile-display-name {
@@ -1147,16 +1182,23 @@
     height: 13px;
   }
 
-  /* Email nằm bên dưới tên */
+  /* Email nằm bên dưới tên (căn lề trái thẳng hàng với tên) */
   .profile-meta-tags {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    align-items: flex-start;
     justify-content: flex-start;
+    text-align: left;
+    width: 100%;
+    gap: 3px;
     margin-top: 4px;
   }
 
   .profile-meta-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
     font-size: 12.5px;
     color: #94a3b8;
     max-width: 100%;

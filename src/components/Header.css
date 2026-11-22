@@ -396,6 +396,13 @@
   }
 }
 
+@media (max-width: 768px) {
+  /* Ẩn avatar kế bên ô tìm kiếm trên màn hình nhỏ */
+  .user-wrapper {
+    display: none !important;
+  }
+}
+
 @media (max-width: 680px) {
   .header-container {
     padding: 8px 14px;
@@ -416,13 +423,9 @@
   }
   .search-input,
   .search-input:focus {
-    width: 140px;
+    width: clamp(140px, 45vw, 220px);
     font-size: 12.5px;
     padding: 7px 32px 7px 12px;
-  }
-  .user-btn {
-    width: 36px;
-    height: 36px;
   }
 }
 
@@ -446,15 +449,11 @@
   }
   .search-input,
   .search-input:focus {
-    width: 120px;
+    width: clamp(120px, 42vw, 175px);
     font-size: 11.5px;
     padding: 6px 28px 6px 10px;
   }
   .search-input::placeholder {
     font-size: 11.5px;
-  }
-  .user-btn {
-    width: 34px;
-    height: 34px;
   }
 }
