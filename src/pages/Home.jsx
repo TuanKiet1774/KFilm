@@ -10,7 +10,6 @@ function Home({ onNavigateTab, onSelectFilm }) {
   const navigate = useNavigate();
   const [sliderFilms, setSliderFilms] = useState([]);
   const [rankingFilms, setRankingFilms] = useState([]);
-  const [newFilms, setNewFilms] = useState([]);
   const [singleFilms, setSingleFilms] = useState([]);
   const [seriesFilms, setSeriesFilms] = useState([]);
   const [shortFilms, setShortFilms] = useState([]);
@@ -43,12 +42,11 @@ function Home({ onNavigateTab, onSelectFilm }) {
 
         if (isCancelled) return;
 
-        // 1. Phim mới cập nhật: 10 phim đầu cho Hero Slider, 10 phim tiếp theo cho Bảng xếp hạng và Dãy phim
+        // 1. Phim mới cập nhật: 10 phim cho Hero Slider và Bảng xếp hạng
         if (newRes?.items) {
           const allNew = newRes.items;
           setSliderFilms(allNew.slice(0, 10));
           setRankingFilms(allNew.slice(0, 10));
-          setNewFilms(allNew.slice(0, 10));
         }
 
         // 2. Phim lẻ
@@ -127,30 +125,17 @@ function Home({ onNavigateTab, onSelectFilm }) {
         loading={loading}
       />
 
-      {/* 2. Component Bảng Xếp Hạng */}
+      {/* 2. Dãy phim: Phim Mới Cập Nhật */}
       <RankingRow
-        title="Bảng Xếp Hạng"
+        title="Phim Mới Cập Nhật"
+        icon={<i className="fa-solid fa-fire"></i>}
         films={rankingFilms}
         cdnDomain={DEFAULT_CDN_IMAGE}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
 
-      {/* 3. Dãy phim: Phim mới cập nhật */}
-      <MovieRow
-        title="Phim Mới Cập Nhật"
-        icon={<i className="fa-solid fa-fire"></i>}
-        films={newFilms}
-        cdnDomain={DEFAULT_CDN_IMAGE}
-        onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('phim-moi');
-          else navigate('/phim-moi');
-        }}
-        onSelectFilm={onSelectFilm}
-        loading={loading}
-      />
-
-      {/* 4. Dãy phim: Phim Lẻ Đặc Sắc */}
+      {/* 3. Dãy phim: Phim Lẻ Đặc Sắc */}
       <MovieRow
         title="Phim Lẻ"
         icon={<i className="fa-solid fa-film"></i>}
@@ -164,7 +149,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         loading={loading}
       />
 
-      {/* 5. Dãy phim: Phim Bộ Tuyển Chọn */}
+      {/* 4. Dãy phim: Phim Bộ Tuyển Chọn */}
       <MovieRow
         title="Phim Bộ"
         icon={<i className="fa-solid fa-tv"></i>}
@@ -178,7 +163,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         loading={loading}
       />
 
-      {/* 6. Dãy phim: Phim Ngắn Đặc Sắc */}
+      {/* 5. Dãy phim: Phim Ngắn Đặc Sắc */}
       <MovieRow
         title="Phim Ngắn"
         icon={<i className="fa-solid fa-clapperboard"></i>}
@@ -192,7 +177,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         loading={loading}
       />
 
-      {/* 7. Dãy phim: Phim Hoạt Hình Đặc Sắc */}
+      {/* 6. Dãy phim: Phim Hoạt Hình Đặc Sắc */}
       <MovieRow
         title="Phim Hoạt Hình"
         icon={<i className="fa-solid fa-wand-magic-sparkles"></i>}

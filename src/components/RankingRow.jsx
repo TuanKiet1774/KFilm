@@ -6,6 +6,7 @@ import './RankingRow.css';
 
 function RankingRow({
   title = 'Bảng Xếp Hạng',
+  icon,
   films = [],
   cdnDomain = DEFAULT_CDN_IMAGE,
   onSelectFilm,
@@ -70,10 +71,14 @@ function RankingRow({
 
   return (
     <section className="ranking-section">
-      {/* Header: Tiêu đề Bảng xếp hạng */}
+      {/* Header: Tiêu đề */}
       <div className="ranking-header">
         <div className="ranking-title-wrap">
-          <i className="fa-solid fa-trophy ranking-icon"></i>
+          {icon ? (
+            <span className="ranking-icon">{icon}</span>
+          ) : (
+            <i className="fa-solid fa-trophy ranking-icon"></i>
+          )}
           <h2 className="ranking-title">{title}</h2>
         </div>
       </div>

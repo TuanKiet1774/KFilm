@@ -17,8 +17,20 @@
 }
 
 .ranking-icon {
-  color: #fbbf24;
+  color: var(--primary, #ef4444);
   font-size: 19px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ranking-icon.fa-trophy,
+.ranking-icon .fa-trophy {
+  color: #fbbf24;
+}
+
+.ranking-icon.fa-fire,
+.ranking-icon .fa-fire {
+  color: #ef4444;
 }
 
 .ranking-title {

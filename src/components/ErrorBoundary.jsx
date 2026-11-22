@@ -28,9 +28,8 @@ class ErrorBoundary extends Component {
       return (
         <ErrorPage
           type="500"
-          title="Hệ thống gặp sự cố không mong muốn"
+          title="Hệ thống đang gặp sự cố"
           description="Đã xảy ra lỗi trong quá trình hiển thị trang. Vui lòng thử tải lại trang hoặc quay về trang chủ."
-          hint={this.state.errorMessage || undefined}
           onRetry={this.handleReset}
           showBackButton={true}
         />

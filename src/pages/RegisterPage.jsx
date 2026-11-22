@@ -24,7 +24,7 @@ import {
   validateNewPassword,
   validateConfirmPassword,
 } from '../utils/validators';
-import loginHeroImg from '../assets/Login.png';
+import loginHeroImg from '../assets/Login.webp';
 import logoNameImg from '../assets/LogoName.png';
 import './LoginPage.css';
 import './RegisterPage.css';
