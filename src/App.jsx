@@ -18,6 +18,8 @@ import {
   ErrorPage,
   LoginPage,
   RegisterPage,
+  ProfilePage,
+  HistoryPage,
 } from './pages';
 import { authService } from './services';
 import {
@@ -103,6 +105,17 @@ function App() {
     if (action === 'register') {
       setUserNotification(null);
       navigate('/dang-ky');
+      return;
+    }
+
+    if (action === 'profile') {
+      setUserNotification(null);
+      navigate('/trang-ca-nhan');
+      return;
+    }
+
+    if (action === 'history') {
+      navigate('/lich-su');
       return;
     }
 
@@ -228,6 +241,14 @@ function App() {
           {/* Đăng ký: /dang-ky và /register */}
           <Route path="/dang-ky" element={<RegisterPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Trang cá nhân: /trang-ca-nhan và /profile */}
+          <Route path="/trang-ca-nhan" element={<ProfilePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+
+          {/* Lịch sử xem phim: /lich-su và /history */}
+          <Route path="/lich-su" element={<HistoryPage />} />
+          <Route path="/history" element={<HistoryPage />} />
 
           {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
           <Route path="/403" element={<ErrorPage type="403" />} />

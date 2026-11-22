@@ -13,3 +13,6 @@ export { default as LoginErrorModal } from './LoginErrorModal';
 export { default as LogoutConfirmModal } from './LogoutConfirmModal';
 export { default as RegisterSuccessModal } from './RegisterSuccessModal';
 export { default as UserToast } from './UserToast';
+export { default as WatchHistoryList } from './WatchHistoryList';
+export { default as EditProfileModal } from './EditProfileModal';
+export { default as ChangePasswordModal } from './ChangePasswordModal';

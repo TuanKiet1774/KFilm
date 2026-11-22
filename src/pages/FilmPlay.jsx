@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { filmService } from '../services';
+import { filmService, watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
@@ -241,6 +241,36 @@ function FilmPlay() {
       console.warn('Lỗi khi lưu bookmark:', e);
     }
   };
+
+  // Tự động lưu tiến độ vào lịch sử xem phim
+  useEffect(() => {
+    if (!movie?.slug || !currentEpisode) return;
+
+    // Trì hoãn 5 giây để chỉ ghi nhận khi người dùng thực sự xem phim, tránh trường hợp vừa click vào rồi thoát
+    const timer = setTimeout(() => {
+      const epName =
+        currentEpisode.name ||
+        (activeEpisodeIndex >= 0 ? `Tập ${activeEpisodeIndex + 1}` : 'Tập 1');
+      const poster = movie.poster_url || movie.thumb_url || '';
+
+      watchHistoryService
+        .recordProgress({
+          movieSlug: movie.slug,
+          movieName: movie.name,
+          posterUrl: poster,
+          currentEpisode: activeEpisodeIndex + 1,
+          episodeName: epName,
+          currentTime: 0,
+          duration: 0,
+          isCompleted: false,
+        })
+        .catch((err) => {
+          console.debug('Lỗi ghi nhận lịch sử xem:', err);
+        });
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [movie?.slug, movie?.name, movie?.poster_url, movie?.thumb_url, currentEpisode, activeEpisodeIndex]);
 
   // Chia sẻ liên kết
   const handleShare = () => {

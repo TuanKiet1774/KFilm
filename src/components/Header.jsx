@@ -13,6 +13,7 @@ import {
   Settings,
   UserCheck,
   Menu,
+  History,
 } from 'lucide-react';
 import SideMenu from './SideMenu';
 import './Header.css';
@@ -392,6 +393,15 @@ function Header({
                     >
                       <UserCheck size={16} />
                       <span>Trang cá nhân</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="user-item-btn"
+                      onClick={() => handleUserOptionClick('history')}
+                    >
+                      <History size={16} />
+                      <span>Lịch sử xem</span>
                     </button>
 
                     <button

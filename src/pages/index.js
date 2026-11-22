@@ -7,3 +7,5 @@ export { default as FilmPlay } from './FilmPlay';
 export { default as ErrorPage } from './ErrorPage';
 export { default as LoginPage } from './LoginPage';
 export { default as RegisterPage } from './RegisterPage';
+export { default as ProfilePage } from './ProfilePage';
+export { default as HistoryPage } from './HistoryPage';
