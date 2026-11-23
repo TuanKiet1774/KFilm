@@ -19,6 +19,8 @@ import {
   UserCheck,
   Bookmark,
   Settings,
+  UserCog,
+  KeyRound,
 } from 'lucide-react';
 import './SideMenu.css';
 
@@ -35,6 +37,7 @@ function SideMenu({
 }) {
   const navigate = useNavigate();
   const [isGenresExpanded, setIsGenresExpanded] = useState(false);
+  const [isSettingsExpanded, setIsSettingsExpanded] = useState(false);
 
   // Khóa cuộn trang khi mở menu & lắng nghe phím ESC để đóng
   useEffect(() => {
@@ -79,7 +82,11 @@ function SideMenu({
     if (onUserAction) {
       onUserAction(action);
     }
-    if (onClose) onClose();
+    if (action !== 'edit-profile' && action !== 'change-password') {
+      if (onClose) onClose();
+    } else {
+      if (onClose) onClose();
+    }
   };
 
   if (typeof document === 'undefined') return null;
@@ -270,14 +277,43 @@ function SideMenu({
                     <span>Phim Yêu Thích</span>
                   </button>
 
-                  <button
-                    type="button"
-                    className="user-opt-btn"
-                    onClick={() => handleUserClick('settings')}
-                  >
-                    <Settings size={16} />
-                    <span>Cài Đặt</span>
-                  </button>
+                  {/* Cài đặt với sub-menu accordion */}
+                  <div className="sidemenu-settings-wrap">
+                    <button
+                      type="button"
+                      className="user-opt-btn"
+                      onClick={() => setIsSettingsExpanded((prev) => !prev)}
+                    >
+                      <Settings size={16} />
+                      <span>Cài Đặt</span>
+                      <ChevronDown
+                        size={14}
+                        className={`accordion-chevron ${isSettingsExpanded ? 'open' : ''}`}
+                        style={{ marginLeft: 'auto' }}
+                      />
+                    </button>
+
+                    {isSettingsExpanded && (
+                      <div className="sidemenu-settings-submenu">
+                        <button
+                          type="button"
+                          className="sidemenu-subitem-btn"
+                          onClick={() => handleUserClick('edit-profile')}
+                        >
+                          <UserCog size={15} />
+                          <span>Chỉnh sửa thông tin</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="sidemenu-subitem-btn"
+                          onClick={() => handleUserClick('change-password')}
+                        >
+                          <KeyRound size={15} />
+                          <span>Đổi mật khẩu</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
 
                   <div className="user-opt-divider"></div>
 

@@ -7,6 +7,8 @@ import {
   ErrorBoundary,
   LogoutConfirmModal,
   UserToast,
+  EditProfileModal,
+  ChangePasswordModal,
 } from './components';
 import {
   Home,
@@ -39,6 +41,8 @@ function App() {
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
   const isAuthPage =
     location.pathname === '/dang-nhap' ||
@@ -92,6 +96,7 @@ function App() {
       setIsLoggingOut(false);
       setShowLogoutModal(false);
       setUserNotification('Đăng xuất thành công, hẹn gặp lại!');
+      navigate('/');
     }
   };
 
@@ -121,6 +126,24 @@ function App() {
 
     if (action === 'logout') {
       setShowLogoutModal(true);
+      return;
+    }
+
+    if (action === 'edit-profile') {
+      if (!currentUser) {
+        navigate('/dang-nhap');
+        return;
+      }
+      setShowEditProfileModal(true);
+      return;
+    }
+
+    if (action === 'change-password') {
+      if (!currentUser) {
+        navigate('/dang-nhap');
+        return;
+      }
+      setShowChangePasswordModal(true);
       return;
     }
 
@@ -274,6 +297,28 @@ function App() {
         isLoading={isLoggingOut}
         userName={currentUser?.fullName || currentUser?.name || currentUser?.email}
       />
+
+      {/* Modal Chỉnh sửa thông tin cá nhân */}
+      {showEditProfileModal && (
+        <EditProfileModal
+          isOpen={showEditProfileModal}
+          onClose={() => setShowEditProfileModal(false)}
+          currentUser={currentUser}
+          onProfileUpdated={(updated) => {
+            updateStoredUser(updated);
+          }}
+          onShowToast={(msg) => setUserNotification(msg)}
+        />
+      )}
+
+      {/* Modal Đổi mật khẩu */}
+      {showChangePasswordModal && (
+        <ChangePasswordModal
+          isOpen={showChangePasswordModal}
+          onClose={() => setShowChangePasswordModal(false)}
+          onShowToast={(msg) => setUserNotification(msg)}
+        />
+      )}
     </div>
   );
 }

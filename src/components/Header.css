@@ -350,6 +350,66 @@
   margin: 6px 0;
 }
 
+/* Sub-menu Cài đặt trong dropdown */
+.user-item-settings-wrap {
+  position: relative;
+}
+
+.user-item-chevron {
+  transition: transform 0.2s ease, color 0.15s ease;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.user-item-chevron.open {
+  transform: rotate(180deg);
+  color: #fff;
+}
+
+.user-item-btn.sub-open {
+  color: #fff;
+}
+
+.user-item-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+  padding: 2px 0 4px;
+  animation: fadeInDown 0.15s ease;
+}
+
+.user-subitem-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 8px 24px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.user-subitem-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.user-subitem-btn svg {
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.user-subitem-btn:hover svg {
+  color: #fff;
+}
+
 /* Animation */
 @keyframes fadeInDown {
   from {

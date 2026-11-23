@@ -81,7 +81,8 @@ export default function EditProfileModal({
         avatarUrl: avatarUrl.trim(),
       };
 
-      const updatedUser = await userService.updateProfile(currentUser?.id, updateData);
+      const userId = currentUser?.id || currentUser?._id;
+      const updatedUser = await userService.updateProfile(userId, updateData);
       const mergedUser = { ...currentUser, ...updatedUser };
       updateStoredUser(mergedUser);
 

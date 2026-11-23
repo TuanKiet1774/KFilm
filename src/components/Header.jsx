@@ -14,6 +14,8 @@ import {
   UserCheck,
   Menu,
   History,
+  UserCog,
+  KeyRound,
 } from 'lucide-react';
 import SideMenu from './SideMenu';
 import './Header.css';
@@ -52,6 +54,7 @@ function Header({
   const [genres, setGenres] = useState(DEFAULT_GENRES);
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSettingsSubOpen, setIsSettingsSubOpen] = useState(false);
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
   const [userInput, setUserInput] = useState(null);
 
@@ -177,6 +180,7 @@ function Header({
 
   const handleUserOptionClick = (action) => {
     setIsUserMenuOpen(false);
+    setIsSettingsSubOpen(false);
     if (onUserAction) {
       onUserAction(action);
     } else {
@@ -413,14 +417,43 @@ function Header({
                       <span>Phim yêu thích</span>
                     </button>
 
-                    <button
-                      type="button"
-                      className="user-item-btn"
-                      onClick={() => handleUserOptionClick('settings')}
-                    >
-                      <Settings size={16} />
-                      <span>Cài đặt</span>
-                    </button>
+                    {/* Cài đặt với sub-menu */}
+                    <div className="user-item-settings-wrap">
+                      <button
+                        type="button"
+                        className={`user-item-btn ${isSettingsSubOpen ? 'sub-open' : ''}`}
+                        onClick={() => setIsSettingsSubOpen((prev) => !prev)}
+                      >
+                        <Settings size={16} />
+                        <span>Cài đặt</span>
+                        <ChevronDown
+                          size={14}
+                          className={`user-item-chevron ${isSettingsSubOpen ? 'open' : ''}`}
+                          style={{ marginLeft: 'auto' }}
+                        />
+                      </button>
+
+                      {isSettingsSubOpen && (
+                        <div className="user-item-submenu">
+                          <button
+                            type="button"
+                            className="user-subitem-btn"
+                            onClick={() => handleUserOptionClick('edit-profile')}
+                          >
+                            <UserCog size={15} />
+                            <span>Chỉnh sửa thông tin</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="user-subitem-btn"
+                            onClick={() => handleUserOptionClick('change-password')}
+                          >
+                            <KeyRound size={15} />
+                            <span>Đổi mật khẩu</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
                     <div className="user-divider"></div>
 

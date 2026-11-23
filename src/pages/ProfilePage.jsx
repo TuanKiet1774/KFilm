@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Mail,
@@ -7,22 +7,17 @@ import {
   Laptop,
   Smartphone,
   Globe,
-  Sparkles,
   ArrowLeft,
   History,
-  Settings,
   User,
-  KeyRound,
   LogOut,
 } from 'lucide-react';
-import { getCurrentUser, isUserLoggedIn, updateStoredUser } from '../utils/auth';
+import { getCurrentUser, isUserLoggedIn, updateStoredUser, clearAuthSession } from '../utils/auth';
 import { userService } from '../services';
 import {
   UserToast,
   LogoutConfirmModal,
   WatchHistoryList,
-  EditProfileModal,
-  ChangePasswordModal,
 } from '../components';
 import './ProfilePage.css';
 
@@ -43,23 +38,6 @@ function ProfilePage() {
   // Modal đăng xuất
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  // Menu cài đặt bánh răng
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-  const settingsMenuRef = useRef(null);
-
-  // Đóng dropdown khi click ra ngoài
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target)) {
-        setIsSettingsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   // Toast thông báo
   const [toastMessage, setToastMessage] = useState(null);
@@ -183,6 +161,7 @@ function ProfilePage() {
     } catch {
       // Bỏ qua lỗi mạng
     } finally {
+      clearAuthSession();
       setIsLoggingOut(false);
       setShowLogoutModal(false);
       navigate('/');
@@ -275,12 +254,10 @@ function ProfilePage() {
                 {isAdmin ? (
                   <span className="profile-badge badge-admin" title="Quản trị viên">
                     <Shield size={13} />
-                    <span>Quản trị viên</span>
                   </span>
                 ) : (
                   <span className="profile-badge badge-member" title="Thành viên K-FILM">
-                    <Sparkles size={13} />
-                    <span>Thành viên K-FILM</span>
+                    <User size={13} />
                   </span>
                 )}
               </div>
@@ -298,50 +275,6 @@ function ProfilePage() {
                   </span>
                 )}
               </div>
-            </div>
-
-            {/* Nút Cài đặt (Bánh răng) */}
-            <div className="profile-hero-actions" ref={settingsMenuRef}>
-              <button
-                type="button"
-                className={`profile-settings-btn ${isSettingsOpen ? 'active' : ''}`}
-                onClick={() => setIsSettingsOpen((prev) => !prev)}
-                title="Cài đặt tài khoản"
-                aria-label="Cài đặt tài khoản"
-                aria-expanded={isSettingsOpen}
-              >
-                <Settings size={21} />
-              </button>
-
-              {isSettingsOpen && (
-                <div className="profile-settings-dropdown" role="menu">
-                  <button
-                    type="button"
-                    className="profile-settings-item"
-                    onClick={() => {
-                      setIsSettingsOpen(false);
-                      setShowEditProfileModal(true);
-                    }}
-                    role="menuitem"
-                  >
-                    <User size={16} />
-                    <span>Chỉnh sửa thông tin</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="profile-settings-item"
-                    onClick={() => {
-                      setIsSettingsOpen(false);
-                      setShowChangePasswordModal(true);
-                    }}
-                    role="menuitem"
-                  >
-                    <KeyRound size={16} />
-                    <span>Đổi mật khẩu</span>
-                  </button>
-                </div>
-              )}
             </div>
           </div>
         </section>
@@ -387,10 +320,7 @@ function ProfilePage() {
             <div className="profile-card profile-security-card">
               <div className="profile-card-header flex-between">
                 <div>
-                  <h2 className="profile-card-title">Quản lý phiên đăng nhập</h2>
-                  <p className="profile-card-desc">
-                    Kiểm tra các thiết bị đang đăng nhập tài khoản của bạn và thu hồi quyền truy cập khi cần thiết.
-                  </p>
+                  <h2 className="profile-card-title">Quản lý phiên</h2>
                 </div>
 
                 {sessions.length > 1 && (
@@ -401,7 +331,7 @@ function ProfilePage() {
                     disabled={revokingAll}
                   >
                     <LogOut size={15} />
-                    <span>{revokingAll ? 'Đang xử lý...' : 'Đăng xuất tất cả thiết bị khác'}</span>
+                    <span>{revokingAll ? 'Đang xử lý...' : 'Đăng xuất tất cả'}</span>
                   </button>
                 )}
               </div>
@@ -498,34 +428,6 @@ function ProfilePage() {
         isLoading={isLoggingOut}
         userName={currentUser?.fullName || currentUser?.email}
       />
-
-      {/* Modal Chỉnh sửa thông tin */}
-      {showEditProfileModal && (
-        <EditProfileModal
-          isOpen={showEditProfileModal}
-          onClose={() => setShowEditProfileModal(false)}
-          currentUser={currentUser}
-          onProfileUpdated={(updated) => {
-            setCurrentUser(updated);
-          }}
-          onShowToast={(msg, type = 'success') => {
-            setToastType(type);
-            setToastMessage(msg);
-          }}
-        />
-      )}
-
-      {/* Modal Đổi mật khẩu */}
-      {showChangePasswordModal && (
-        <ChangePasswordModal
-          isOpen={showChangePasswordModal}
-          onClose={() => setShowChangePasswordModal(false)}
-          onShowToast={(msg, type = 'success') => {
-            setToastType(type);
-            setToastMessage(msg);
-          }}
-        />
-      )}
     </div>
   );
 }
