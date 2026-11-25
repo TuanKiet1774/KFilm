@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { KeyRound, X, Check, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { KeyRound, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { userService } from '../services';
 import './EditProfileModal.css';
 
@@ -103,17 +103,6 @@ export default function ChangePasswordModal({
       />
 
       <div className="profile-modal-card">
-        {/* Nút đóng modal góc phải */}
-        <button
-          type="button"
-          className="profile-modal-close-btn"
-          onClick={onClose}
-          disabled={isSubmitting}
-          title="Đóng"
-        >
-          <X size={18} />
-        </button>
-
         {/* Header Modal */}
         <div className="profile-modal-header">
           <div className="profile-modal-icon-wrap key-icon">
@@ -122,9 +111,6 @@ export default function ChangePasswordModal({
           <h3 id="change-password-title" className="profile-modal-title">
             Đổi Mật Khẩu
           </h3>
-          <p className="profile-modal-desc">
-            Tạo mật khẩu mới mạnh mẽ gồm tối thiểu 6 ký tự để bảo vệ tài khoản của bạn.
-          </p>
         </div>
 
         {/* Thông báo lỗi */}
@@ -247,8 +233,7 @@ export default function ChangePasswordModal({
                 </>
               ) : (
                 <>
-                  <Check size={16} />
-                  <span>Cập nhật mật khẩu</span>
+                  <span>Đổi mật khẩu</span>
                 </>
               )}
             </button>

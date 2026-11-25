@@ -285,7 +285,7 @@ function SearchPage({ onSelectFilm }) {
             </div>
           )}
 
-          {/* 6. Nút xem thêm kết quả */}
+          {/* 6. Nút xem thêm*/}
           {!loading && (query || genreSlug) && currentPage < totalPages && (
             <div className="search-more-container">
               <button
@@ -301,7 +301,7 @@ function SearchPage({ onSelectFilm }) {
                   </>
                 ) : (
                   <>
-                    <span>Xem thêm kết quả</span>
+                    <span>Xem thêm</span>
                   </>
                 )}
               </button>

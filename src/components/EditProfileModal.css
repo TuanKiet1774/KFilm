@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: clamp(10px, 3vw, 20px);
   overflow-y: auto;
   box-sizing: border-box;
 }
@@ -17,7 +17,7 @@
 .profile-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 15, 0.82);
+  background: rgba(5, 8, 15, 0.85);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   animation: profileModalFadeIn 0.2s ease;
@@ -26,16 +26,17 @@
 .profile-modal-card {
   position: relative;
   z-index: 10000;
-  width: 100%;
-  max-width: 520px;
-  max-height: calc(100vh - 40px);
+  width: min(100%, 460px);
+  max-width: 460px;
+  max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  padding: 28px 26px 24px;
-  background: linear-gradient(180deg, #171c2d 0%, #101422 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+  padding: clamp(18px, 3.8vw, 24px) clamp(16px, 3.8vw, 24px) clamp(16px, 3vh, 22px);
+  background: linear-gradient(180deg, #161b2c 0%, #0d101c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(239, 68, 68, 0.32);
+  border-radius: clamp(14px, 3vw, 20px);
   box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.8),
+    0 24px 70px rgba(0, 0, 0, 0.85),
     0 0 35px rgba(239, 68, 68, 0.12);
   box-sizing: border-box;
   animation: profileModalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -44,7 +45,7 @@
 }
 
 .profile-modal-card::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 
 .profile-modal-card::-webkit-scrollbar-thumb {
@@ -52,7 +53,7 @@
   border-radius: 9999px;
 }
 
-/* Nút X đóng góc phải */
+/* Nút X đóng góc phải (dành cho ChangePasswordModal nếu dùng) */
 .profile-modal-close-btn {
   position: absolute;
   top: 18px;
@@ -76,7 +77,24 @@
   color: #f87171;
 }
 
-/* Header */
+/* Header riêng cho Edit Profile: Tiêu đề nằm trên cùng bên trái */
+.edit-profile-top-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: clamp(10px, 2vh, 16px);
+}
+
+.edit-profile-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.8vw, 1.35rem);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+/* Header chung (dùng cho ChangePasswordModal) */
 .profile-modal-header {
   display: flex;
   flex-direction: column;
@@ -86,27 +104,21 @@
 }
 
 .profile-modal-icon-wrap {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
-.profile-modal-icon-wrap.user-icon {
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.04) 70%);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #60a5fa;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-}
-
+.profile-modal-icon-wrap.user-icon,
 .profile-modal-icon-wrap.key-icon {
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0.04) 70%);
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.04) 70%);
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #f87171;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.22);
 }
 
 .profile-modal-title {
@@ -114,6 +126,7 @@
   font-size: 1.35rem;
   font-weight: 700;
   color: #ffffff;
+  letter-spacing: -0.01em;
 }
 
 .profile-modal-desc {
@@ -124,6 +137,7 @@
   line-height: 1.5;
 }
 
+
 /* Error Banner */
 .profile-modal-error-banner {
   padding: 10px 14px;
@@ -132,7 +146,7 @@
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #f87171;
   font-size: 13px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   line-height: 1.4;
 }
 
@@ -140,7 +154,7 @@
 .profile-modal-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: clamp(12px, 2vh, 16px);
 }
 
 .profile-modal-field {
@@ -207,7 +221,7 @@
 
 .profile-modal-input {
   width: 100%;
-  height: 42px;
+  height: clamp(38px, 5.5vh, 42px);
   padding: 0 14px 0 38px;
   background: transparent;
   border: none;
@@ -246,109 +260,212 @@
   color: #ffffff;
 }
 
-/* Preset Avatars */
-.profile-preset-section {
+/* ========================================================
+   CAROUSEL AVATAR SLIDER VỚI CON TRỎ TAM GIÁC (GỘP LÀM 1)
+   ======================================================== */
+.profile-carousel-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 0;
 }
 
-.profile-preset-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
+.profile-carousel-wrapper {
+  position: relative;
+  width: 100%;
+  height: 128px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.profile-carousel-wrapper:active {
+  cursor: grabbing;
+}
+
+.profile-carousel-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Con trỏ tam giác chỉ thị ở vị trí chính giữa trên đỉnh slider */
+.profile-carousel-indicator-triangle {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid #ef4444;
+  filter: drop-shadow(0 2px 8px rgba(239, 68, 68, 0.95));
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* Nút mũi tên lùi / tiến ở 2 mép */
+.profile-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(13, 16, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #cbd5e1;
-}
-
-.profile-preset-title svg {
-  color: #ef4444;
-}
-
-.profile-preset-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-}
-
-.profile-preset-item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.profile-carousel-arrow.left {
+  left: 8px;
+}
+
+.profile-carousel-arrow.right {
+  right: 8px;
+}
+
+.profile-carousel-arrow:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+}
+
+/* Từng slot item trong Carousel (Transform relative offsets) */
+.profile-carousel-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 82px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  outline: none;
+  will-change: transform;
 }
 
-.profile-preset-item:hover {
-  transform: translateY(-2px);
-}
-
-.profile-preset-thumb-wrap {
+/* Avatar container: đảm bảo luôn là hình tròn hoàn hảo (1:1), không bao giờ bị méo */
+.profile-carousel-thumb {
   position: relative;
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
+  flex-shrink: 0;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  transition: all 0.2s ease;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: #181d2f;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  opacity: 0.45;
+  transform: scale(0.9);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.profile-preset-item.selected .profile-preset-thumb-wrap {
-  border-color: #ef4444;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+.profile-carousel-item:hover:not(.is-selected) .profile-carousel-thumb {
+  opacity: 0.85;
+  transform: scale(1.02);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
-.profile-preset-img {
+/* Avatar đang được chọn: nở to thành Avatar Preview chính, hình tròn tuyệt đối, viền đỏ sáng rực */
+.profile-carousel-item.is-selected .profile-carousel-thumb {
+  width: 82px;
+  height: 82px;
+  min-width: 82px;
+  min-height: 82px;
+  max-width: 82px;
+  max-height: 82px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 1;
+  transform: scale(1);
+  border: 3.5px solid #ef4444;
+  box-shadow:
+    0 0 28px rgba(239, 68, 68, 0.85),
+    0 0 0 2px rgba(239, 68, 68, 0.35),
+    0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 6;
+}
+
+.profile-carousel-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  pointer-events: none;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
 }
 
-.profile-preset-check {
-  position: absolute;
-  inset: 0;
-  background: rgba(239, 68, 68, 0.55);
+.profile-carousel-fallback {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: linear-gradient(135deg, #ff5722 0%, #ef4444 100%);
   color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  user-select: none;
+  transition: font-size 0.25s ease;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
 }
 
-.profile-preset-name {
-  font-size: 10.5px;
-  color: #94a3b8;
-  text-align: center;
-  max-width: 60px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.profile-carousel-item.is-selected .profile-carousel-fallback {
+  font-size: 36px;
+  font-weight: 800;
 }
 
-.profile-preset-item.selected .profile-preset-name {
-  color: #f87171;
-  font-weight: 600;
-}
-
-/* Actions */
+/* Actions (Nằm ngang cạnh nhau trên mọi thiết bị) */
 .profile-modal-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 10px;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
 }
 
 .profile-modal-btn-cancel {
-  height: 40px;
-  padding: 0 18px;
+  flex: 1;
+  height: clamp(38px, 5.2vh, 42px);
+  padding: 0 14px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -357,6 +474,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
 .profile-modal-btn-cancel:hover:not(:disabled) {
@@ -365,26 +483,28 @@
 }
 
 .profile-modal-btn-save {
+  flex: 1.35;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 22px;
+  height: clamp(38px, 5.2vh, 42px);
+  padding: 0 16px;
   border-radius: 10px;
-  background: #ef4444;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   border: none;
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 12px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
   transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
 .profile-modal-btn-save:hover:not(:disabled) {
-  background: #dc2626;
-  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.55);
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55);
   transform: translateY(-1px);
 }
 
@@ -410,7 +530,7 @@
 @keyframes profileModalPopIn {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(12px);
+    transform: scale(0.96) translateY(10px);
   }
   to {
     opacity: 1;
@@ -424,41 +544,60 @@
   }
 }
 
-@media (max-width: 540px) {
+/* Màn hình cực nhỏ (< 350px như Galaxy Fold ngoài hoặc thiết bị siêu nhỏ) */
+@media (max-width: 350px) {
   .profile-modal-root {
-    padding: 12px;
+    padding: 8px;
   }
 
   .profile-modal-card {
-    padding: 22px 16px 20px;
-    border-radius: 16px;
-    max-height: calc(100dvh - 24px);
+    padding: 16px 12px 14px;
+    border-radius: 12px;
   }
 
-  .profile-preset-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+  .profile-carousel-wrapper {
+    height: 114px;
   }
 
-  .profile-modal-actions {
-    flex-direction: column-reverse;
-    gap: 8px;
+  .profile-carousel-item {
+    width: 72px;
+    height: 72px;
+  }
+
+  .profile-carousel-item.is-selected .profile-carousel-thumb {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
+    max-width: 72px;
+    max-height: 72px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+  }
+
+  .profile-carousel-item.is-selected .profile-carousel-fallback {
+    font-size: 30px;
+  }
+
+  .profile-carousel-thumb {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+  }
+
+  .profile-carousel-arrow {
+    width: 28px;
+    height: 28px;
   }
 
   .profile-modal-btn-cancel,
   .profile-modal-btn-save {
-    width: 100%;
-    height: 42px;
-  }
-}
-
-@media (max-width: 360px) {
-  .profile-preset-thumb-wrap {
-    width: 40px;
-    height: 40px;
-  }
-
-  .profile-preset-name {
-    font-size: 9.5px;
+    font-size: 12.5px;
+    padding: 0 8px;
   }
 }

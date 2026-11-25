@@ -305,6 +305,7 @@ function App() {
           onClose={() => setShowEditProfileModal(false)}
           currentUser={currentUser}
           onProfileUpdated={(updated) => {
+            setCurrentUser(updated);
             updateStoredUser(updated);
           }}
           onShowToast={(msg) => setUserNotification(msg)}

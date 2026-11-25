@@ -13,12 +13,15 @@ import {
   X,
   Tv,
   ArrowLeft,
+  ChevronDown,
 } from 'lucide-react';
 import { watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { UserToast } from '../components';
 import './HistoryPage.css';
+
+const ITEMS_PER_PAGE = 9;
 
 /**
  * Format thời gian xem gần nhất
@@ -121,6 +124,22 @@ export default function HistoryPage() {
     );
   }, [historyList, searchQuery]);
 
+  // Số lượng hiển thị mặc định 9 card, phân trang lũy tiến qua nút Xem thêm
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
+
+  // Xử lý thay đổi tìm kiếm: cập nhật từ khóa và reset số lượng về 9
+  const handleSearchChange = (val) => {
+    setSearchQuery(val);
+    setVisibleCount(ITEMS_PER_PAGE);
+  };
+
+  // Danh sách cắt theo số lượng hiện tại
+  const displayedList = useMemo(() => {
+    return filteredList.slice(0, visibleCount);
+  }, [filteredList, visibleCount]);
+
+  const hasMore = visibleCount < filteredList.length;
+
   // Xác nhận xóa 1 bộ phim khỏi lịch sử
   const handleConfirmDeleteSingleMovie = async () => {
     if (!movieToDelete) return;
@@ -197,9 +216,6 @@ export default function HistoryPage() {
                 <History size={24} />
               </div>
               <h1 className="history-page-title">Lịch Sử Xem Phim</h1>
-              {!loading && historyList.length > 0 && (
-                <span className="history-total-badge">{historyList.length} phim</span>
-              )}
             </div>
           </div>
 
@@ -212,14 +228,14 @@ export default function HistoryPage() {
                   type="text"
                   placeholder="Tìm kiếm phim trong lịch sử..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="history-search-input"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     className="history-search-clear"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => handleSearchChange('')}
                     title="Xóa tìm kiếm"
                   >
                     <X size={14} />
@@ -281,7 +297,7 @@ export default function HistoryPage() {
             <button
               type="button"
               className="history-reset-search-btn"
-              onClick={() => setSearchQuery('')}
+              onClick={() => handleSearchChange('')}
             >
               <RefreshCw size={14} />
               <span>Đặt lại tìm kiếm</span>
@@ -289,138 +305,154 @@ export default function HistoryPage() {
           </div>
         ) : (
           // GRID DANH SÁCH TOÀN BỘ PHIM
-          <div className="history-page-grid">
-            {filteredList.map((item) => {
-              const itemKey = item.id || item.movieSlug;
-              const isDeleting = deletingId === itemKey;
-              const posterSrc = getImageUrl(item.posterUrl, DEFAULT_CDN_IMAGE);
-              const playUrl = `/xem-phim/${item.movieSlug}${
-                item.episodeName ? `?tap=${encodeURIComponent(item.episodeName)}` : ''
-              }`;
-              const percent =
-                typeof item.progressPercent === 'number' && item.progressPercent > 0
-                  ? Math.min(100, Math.round(item.progressPercent))
-                  : 0;
+          <>
+            <div className="history-page-grid">
+              {displayedList.map((item) => {
+                const itemKey = item.id || item.movieSlug;
+                const isDeleting = deletingId === itemKey;
+                const posterSrc = getImageUrl(item.posterUrl, DEFAULT_CDN_IMAGE);
+                const playUrl = `/xem-phim/${item.movieSlug}${
+                  item.episodeName ? `?tap=${encodeURIComponent(item.episodeName)}` : ''
+                }`;
+                const percent =
+                  typeof item.progressPercent === 'number' && item.progressPercent > 0
+                    ? Math.min(100, Math.round(item.progressPercent))
+                    : 0;
 
-              return (
-                <div
-                  key={itemKey}
-                  className={`history-movie-card ${isDeleting ? 'is-deleting' : ''}`}
-                >
-                  {/* ẢNH THUMBNAIL */}
-                  <Link to={playUrl} className="history-thumb-wrap">
-                    {posterSrc ? (
-                      <img
-                        src={posterSrc}
-                        alt={item.movieName || 'Phim'}
-                        className="history-thumb-img"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          e.currentTarget.nextElementSibling.style.display = 'flex';
-                        }}
-                      />
-                    ) : null}
-                    <div
-                      className="history-thumb-fallback"
-                      style={{ display: posterSrc ? 'none' : 'flex' }}
-                    >
-                      <Film size={28} />
-                    </div>
-
-                    {/* Play Overlay */}
-                    <div className="history-play-overlay">
-                      <span className="history-play-circle">
-                        <Play size={20} fill="#ffffff" />
-                      </span>
-                    </div>
-
-                    {/* Thanh tiến độ xem */}
-                    {percent > 0 && (
-                      <div className="history-progress-bar-wrap">
-                        <div
-                          className="history-progress-bar-fill"
-                          style={{ width: `${percent}%` }}
+                return (
+                  <div
+                    key={itemKey}
+                    className={`history-movie-card ${isDeleting ? 'is-deleting' : ''}`}
+                  >
+                    {/* ẢNH THUMBNAIL */}
+                    <Link to={playUrl} className="history-thumb-wrap">
+                      {posterSrc ? (
+                        <img
+                          src={posterSrc}
+                          alt={item.movieName || 'Phim'}
+                          className="history-thumb-img"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.nextElementSibling.style.display = 'flex';
+                          }}
                         />
-                      </div>
-                    )}
-                  </Link>
-
-                  {/* THÔNG TIN CHI TIẾT */}
-                  <div className="history-card-body">
-                    <div className="history-info-top">
-                      <Link to={playUrl} className="history-movie-name" title={item.movieName}>
-                        {item.movieName || item.movieSlug}
-                      </Link>
-
-                      <div className="history-meta-row">
-                        {/* Tập hiện tại */}
-                        <span className="history-meta-ep" title="Tập hiện tại">
-                          <Tv size={11} />
-                          <span>
-                            {item.episodeName || (item.currentEpisode ? `Tập ${item.currentEpisode}` : 'Tập 1')}
-                          </span>
-                        </span>
-
-                        {/* Thời gian xem gần nhất */}
-                        <span className="history-meta-time" title="Thời gian xem gần nhất">
-                          <Clock size={11} />
-                          <span>
-                            {item.currentTime && item.currentTime > 0
-                              ? `${Math.floor(item.currentTime / 60)}:${String(Math.floor(item.currentTime % 60)).padStart(2, '0')} • `
-                              : ''}
-                            {formatWatchedTime(item.lastWatchedAt || item.updatedAt)}
-                          </span>
-                        </span>
-
-                        {/* Status */}
-                        {item.isCompleted ? (
-                          <span className="history-status-badge completed" title="Trạng thái">
-                            Đã xem xong
-                          </span>
-                        ) : percent > 0 ? (
-                          <span className="history-status-badge in-progress" title="Trạng thái">
-                            Đã xem {percent}%
-                          </span>
-                        ) : (
-                          <span className="history-status-badge new" title="Trạng thái">
-                            Đang xem
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* NÚT THAO TÁC (GIÃN ĐỀU 50-50) */}
-                    <div className="history-card-actions">
-                      <Link
-                        to={playUrl}
-                        className="history-resume-btn"
-                        title="Tiếp tục xem phim"
-                        aria-label="Tiếp tục xem"
+                      ) : null}
+                      <div
+                        className="history-thumb-fallback"
+                        style={{ display: posterSrc ? 'none' : 'flex' }}
                       >
-                        <Play size={15} fill="currentColor" />
-                      </Link>
+                        <Film size={28} />
+                      </div>
 
-                      <button
-                        type="button"
-                        className="history-remove-btn"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setMovieToDelete(item);
-                        }}
-                        disabled={isDeleting}
-                        title="Xóa phim này khỏi lịch sử"
-                        aria-label="Xóa khỏi lịch sử"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {/* Play Overlay */}
+                      <div className="history-play-overlay">
+                        <span className="history-play-circle">
+                          <Play size={20} fill="#ffffff" />
+                        </span>
+                      </div>
+
+                      {/* Thanh tiến độ xem */}
+                      {percent > 0 && (
+                        <div className="history-progress-bar-wrap">
+                          <div
+                            className="history-progress-bar-fill"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      )}
+                    </Link>
+
+                    {/* THÔNG TIN CHI TIẾT */}
+                    <div className="history-card-body">
+                      <div className="history-info-top">
+                        <Link to={playUrl} className="history-movie-name" title={item.movieName}>
+                          {item.movieName || item.movieSlug}
+                        </Link>
+
+                        <div className="history-meta-row">
+                          {/* Tập hiện tại */}
+                          <span className="history-meta-ep" title="Tập hiện tại">
+                            <Tv size={11} />
+                            <span>
+                              {item.episodeName || (item.currentEpisode ? `Tập ${item.currentEpisode}` : 'Tập 1')}
+                            </span>
+                          </span>
+
+                          {/* Thời gian xem gần nhất */}
+                          <span className="history-meta-time" title="Thời gian xem gần nhất">
+                            <Clock size={11} />
+                            <span>
+                              {item.currentTime && item.currentTime > 0
+                                ? `${Math.floor(item.currentTime / 60)}:${String(Math.floor(item.currentTime % 60)).padStart(2, '0')} • `
+                               : ''}
+                              {formatWatchedTime(item.lastWatchedAt || item.updatedAt)}
+                            </span>
+                          </span>
+
+                          {/* Status */}
+                          {item.isCompleted ? (
+                            <span className="history-status-badge completed" title="Trạng thái">
+                              Đã xem xong
+                            </span>
+                          ) : percent > 0 ? (
+                            <span className="history-status-badge in-progress" title="Trạng thái">
+                              Đã xem {percent}%
+                            </span>
+                          ) : (
+                            <span className="history-status-badge new" title="Trạng thái">
+                              Đang xem
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* NÚT THAO TÁC (GIÃN ĐỀU 50-50) */}
+                      <div className="history-card-actions">
+                        <Link
+                          to={playUrl}
+                          className="history-resume-btn"
+                          title="Tiếp tục xem phim"
+                          aria-label="Tiếp tục xem"
+                        >
+                          <Play size={15} fill="currentColor" />
+                        </Link>
+
+                        <button
+                          type="button"
+                          className="history-remove-btn"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setMovieToDelete(item);
+                          }}
+                          disabled={isDeleting}
+                          title="Xóa phim này khỏi lịch sử"
+                          aria-label="Xóa khỏi lịch sử"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+
+            {/* NÚT XEM THÊM */}
+            {hasMore && (
+              <div className="history-actions-container">
+                <button
+                  type="button"
+                  className="history-btn-see-more"
+                  onClick={() => setVisibleCount((prev) => prev + ITEMS_PER_PAGE)}
+                >
+                  <span>Xem thêm</span>
+                  <ChevronDown size={18} className="history-btn-icon" />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
