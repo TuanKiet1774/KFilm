@@ -8,7 +8,7 @@ import {
   ServerCrash,
   Film,
 } from 'lucide-react';
-import './ErrorPage.css';
+import './css/ErrorPage.css';
 
 const ERROR_PRESETS = {
   404: {

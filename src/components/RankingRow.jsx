@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import './RankingRow.css';
+import './css/RankingRow.css';
 
 function RankingRow({
   title = 'Bảng Xếp Hạng',

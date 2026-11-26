@@ -7,7 +7,7 @@ import {
   RotateCcw,
   HelpCircle,
 } from 'lucide-react';
-import './LoginErrorModal.css';
+import './css/LoginErrorModal.css';
 
 /**
  * Phân tích lỗi đăng nhập để xác định tiêu đề, nội dung và icon tương ứng

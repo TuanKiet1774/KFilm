@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import MovieCard from './MovieCard';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import './MovieRow.css';
+import './css/MovieRow.css';
 
 function MovieRow({
   title,

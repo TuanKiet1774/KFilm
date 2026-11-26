@@ -15,11 +15,13 @@ import {
   BookmarkCheck,
   AlertCircle,
 } from 'lucide-react';
-import { LoginErrorModal } from '../components';
+import { LoginErrorModal, GoogleSetupModal, FacebookSetupModal, ForgotPasswordModal } from '../components';
+import { signInWithGoogle } from '../utils/googleAuth';
+import { signInWithFacebook } from '../utils/facebookAuth';
 import { validateEmail, validateLoginPassword } from '../utils/validators';
 import loginHeroImg from '../assets/Login.webp';
 import logoNameImg from '../assets/LogoName.png';
-import './LoginPage.css';
+import './css/LoginPage.css';
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -37,6 +39,11 @@ function LoginPage() {
   const [formError, setFormError] = useState('');
   const [infoNotice, setInfoNotice] = useState(initialNotice);
   const [submitting, setSubmitting] = useState(false);
+  const [showGoogleSetup, setShowGoogleSetup] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [showFacebookSetup, setShowFacebookSetup] = useState(false);
+  const [facebookLoading, setFacebookLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   // Kiểm tra tính hợp lệ của dữ liệu đầu vào
   const rawEmailError = validateEmail(email);
@@ -89,8 +96,48 @@ function LoginPage() {
     }
   };
 
-  const handleSocialLogin = (provider) => {
+  const handleSocialLogin = async (provider) => {
     setFormError('');
+    setInfoNotice('');
+
+    if (provider === 'Google') {
+      try {
+        setGoogleLoading(true);
+        await signInWithGoogle({ rememberMe });
+        navigate(redirectTo, { replace: true });
+      } catch (err) {
+        if (err.code === 'MISSING_CLIENT_ID') {
+          setShowGoogleSetup(true);
+        } else if (err.message && err.message.includes('hủy đăng nhập')) {
+          setInfoNotice('Đã hủy đăng nhập bằng Google.');
+        } else {
+          setFormError(err.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại!');
+        }
+      } finally {
+        setGoogleLoading(false);
+      }
+      return;
+    }
+
+    if (provider === 'Facebook') {
+      try {
+        setFacebookLoading(true);
+        await signInWithFacebook({ rememberMe });
+        navigate(redirectTo, { replace: true });
+      } catch (err) {
+        if (err.code === 'MISSING_APP_ID') {
+          setShowFacebookSetup(true);
+        } else if (err.message && err.message.includes('hủy đăng nhập')) {
+          setInfoNotice('Đã hủy đăng nhập bằng Facebook.');
+        } else {
+          setFormError(err.message || 'Đăng nhập bằng Facebook thất bại. Vui lòng thử lại!');
+        }
+      } finally {
+        setFacebookLoading(false);
+      }
+      return;
+    }
+
     setInfoNotice(`Tính năng đăng nhập bằng ${provider} đang được hoàn thiện!`);
   };
 
@@ -99,7 +146,7 @@ function LoginPage() {
       e.preventDefault();
     }
     setFormError('');
-    setInfoNotice('Tính năng khôi phục mật khẩu đang được phát triển. Vui lòng thử lại sau!');
+    setShowForgotPassword(true);
   };
 
   return (
@@ -292,18 +339,20 @@ function LoginPage() {
                   type="button"
                   className="login-social-btn"
                   onClick={() => handleSocialLogin('Google')}
+                  disabled={submitting || googleLoading || facebookLoading}
                 >
                   <i className="fa-brands fa-google login-social-icon google" aria-hidden="true"></i>
-                  <span>Google</span>
+                  <span>{googleLoading ? 'Đang xử lý...' : 'Google'}</span>
                 </button>
 
                 <button
                   type="button"
                   className="login-social-btn"
                   onClick={() => handleSocialLogin('Facebook')}
+                  disabled={submitting || googleLoading || facebookLoading}
                 >
                   <i className="fa-brands fa-facebook-f login-social-icon facebook" aria-hidden="true"></i>
-                  <span>Facebook</span>
+                  <span>{facebookLoading ? 'Đang xử lý...' : 'Facebook'}</span>
                 </button>
               </div>
 
@@ -325,6 +374,30 @@ function LoginPage() {
         error={formError}
         onClose={() => setFormError('')}
         onForgotPassword={handleForgotPassword}
+      />
+
+      {/* Modal hướng dẫn cấu hình Google Client ID */}
+      <GoogleSetupModal
+        isOpen={showGoogleSetup}
+        onClose={() => setShowGoogleSetup(false)}
+      />
+
+      {/* Modal hướng dẫn cấu hình Facebook App ID */}
+      <FacebookSetupModal
+        isOpen={showFacebookSetup}
+        onClose={() => setShowFacebookSetup(false)}
+      />
+
+      {/* Modal khôi phục mật khẩu qua mã OTP gửi về Email */}
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        initialEmail={email}
+        onSuccess={(updatedEmail) => {
+          setEmail(updatedEmail);
+          setPassword('');
+          setInfoNotice('Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.');
+        }}
       />
     </div>
   );

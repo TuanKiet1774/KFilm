@@ -4,7 +4,7 @@ import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, RankingRow, MovieRow } from '../components';
 import ErrorPage from './ErrorPage';
-import './Home.css';
+import './css/Home.css';
 
 function Home({ onNavigateTab, onSelectFilm }) {
   const navigate = useNavigate();

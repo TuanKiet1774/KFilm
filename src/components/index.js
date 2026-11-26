@@ -16,3 +16,6 @@ export { default as UserToast } from './UserToast';
 export { default as WatchHistoryList } from './WatchHistoryList';
 export { default as EditProfileModal } from './EditProfileModal';
 export { default as ChangePasswordModal } from './ChangePasswordModal';
+export { default as GoogleSetupModal } from './GoogleSetupModal';
+export { default as FacebookSetupModal } from './FacebookSetupModal';
+export { default as ForgotPasswordModal } from './ForgotPasswordModal';

@@ -15,7 +15,7 @@ import {
   Check,
   Film,
 } from 'lucide-react';
-import './FilmPlay.css';
+import './css/FilmPlay.css';
 
 const EPISODES_PER_BATCH = 55;
 

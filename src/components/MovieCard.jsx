@@ -2,7 +2,7 @@ import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { formatEpisode } from '../utils/format';
 import { Play } from 'lucide-react';
-import './MovieCard.css';
+import './css/MovieCard.css';
 
 function MovieCard({ film, cdnDomain = DEFAULT_CDN_IMAGE, onSelect, skeleton = false }) {
   if (skeleton || !film) {

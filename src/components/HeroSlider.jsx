@@ -4,7 +4,7 @@ import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { formatEpisode } from '../utils/format';
 import { Play, ChevronLeft, ChevronRight, Info, Calendar } from 'lucide-react';
-import './HeroSlider.css';
+import './css/HeroSlider.css';
 
 function HeroSlider({ films = [], cdnDomain = DEFAULT_CDN_IMAGE, onSelectFilm, loading = false }) {
   const navigate = useNavigate();

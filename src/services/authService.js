@@ -14,6 +14,22 @@ export const authService = {
   },
 
   /**
+   * Đăng nhập / đăng ký tài khoản qua Google OAuth
+   * @param {{ providerId: string, email: string, fullName?: string, avatarUrl?: string }} payload
+   */
+  loginGoogle(payload) {
+    return backendApi.post('/api/v1/auth/google', payload);
+  },
+
+  /**
+   * Đăng nhập / đăng ký tài khoản qua Facebook OAuth
+   * @param {{ providerId: string, email: string, fullName?: string, avatarUrl?: string }} payload
+   */
+  loginFacebook(payload) {
+    return backendApi.post('/api/v1/auth/facebook', payload);
+  },
+
+  /**
    * Đăng ký tài khoản mới
    * @param {{ email: string, password: string, fullName: string }} payload
    */
@@ -45,6 +61,30 @@ export const authService = {
    */
   logoutAll() {
     return backendApi.post('/api/v1/auth/logout-all');
+  },
+
+  /**
+   * Yêu cầu gửi mã OTP đặt lại mật khẩu qua email
+   * @param {string} email
+   */
+  forgotPassword(email) {
+    return backendApi.post('/api/v1/auth/forgot-password', { email });
+  },
+
+  /**
+   * Xác thực mã OTP 6 số
+   * @param {{ email: string, otp: string }} payload
+   */
+  verifyOtp({ email, otp }) {
+    return backendApi.post('/api/v1/auth/verify-otp', { email, otp });
+  },
+
+  /**
+   * Đặt lại mật khẩu mới bằng mã OTP
+   * @param {{ email: string, otp: string, newPassword: string }} payload
+   */
+  resetPassword({ email, otp, newPassword }) {
+    return backendApi.post('/api/v1/auth/reset-password', { email, otp, newPassword });
   },
 
   /**

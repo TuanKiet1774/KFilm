@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Bookmark, LogIn } from 'lucide-react';
-import './LoginRequiredModal.css';
+import './css/LoginRequiredModal.css';
 
 function LoginRequiredModal({
   isOpen,

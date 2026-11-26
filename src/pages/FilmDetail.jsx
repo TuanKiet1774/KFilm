@@ -20,7 +20,7 @@ import {
   Server,
   X,
 } from 'lucide-react';
-import './FilmDetail.css';
+import './css/FilmDetail.css';
 
 const getYouTubeEmbedUrl = (url) => {
   if (!url) return null;

@@ -8,7 +8,6 @@ import {
   Clock,
   Film,
   AlertTriangle,
-  ArrowRight,
   RefreshCw,
   X,
   Tv,
@@ -19,7 +18,7 @@ import { watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { UserToast } from '../components';
-import './HistoryPage.css';
+import './css/HistoryPage.css';
 
 const ITEMS_PER_PAGE = 9;
 
@@ -283,7 +282,6 @@ export default function HistoryPage() {
             <Link to="/phim-moi" className="history-explore-btn">
               <Film size={17} />
               <span>Khám phá phim mới ngay</span>
-              <ArrowRight size={16} />
             </Link>
           </div>
         ) : filteredList.length === 0 ? (

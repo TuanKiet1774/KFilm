@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { KeyRound, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { userService } from '../services';
-import './EditProfileModal.css';
+import './css/EditProfileModal.css';
 
 export default function ChangePasswordModal({
   isOpen,

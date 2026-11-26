@@ -15,7 +15,7 @@ import { watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import UserToast from './UserToast';
-import './WatchHistoryList.css';
+import './css/WatchHistoryList.css';
 
 /**
  * Format thời gian xem gần nhất
@@ -250,7 +250,6 @@ export default function WatchHistoryList() {
           <Link to="/phim-moi" className="watch-history-explore-btn">
             <Film size={17} />
             <span>Khám phá phim mới ngay</span>
-            <ArrowRight size={16} />
           </Link>
         </div>
       ) : (

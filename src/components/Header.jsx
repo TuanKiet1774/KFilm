@@ -18,7 +18,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import SideMenu from './SideMenu';
-import './Header.css';
+import './css/Header.css';
 
 // Danh sách thể loại dự phòng khi chưa tải xong từ API
 const DEFAULT_GENRES = [
@@ -364,8 +364,12 @@ function Header({
             {isUserMenuOpen && (
               <div className="user-dropdown-menu">
                 <div className="user-header-info">
-                  <p>{currentUser ? currentUser.fullName || 'Thành viên K-FILM' : 'Tài khoản'}</p>
-                  <span>{currentUser ? currentUser.email : 'Khách xem phim'}</span>
+                  <p title={currentUser ? currentUser.fullName || 'Thành viên K-FILM' : 'Tài khoản'}>
+                    {currentUser ? currentUser.fullName || 'Thành viên K-FILM' : 'Tài khoản'}
+                  </p>
+                  <span title={currentUser ? currentUser.email : 'Khách xem phim'}>
+                    {currentUser ? currentUser.email : 'Khách xem phim'}
+                  </span>
                 </div>
 
                 {!currentUser ? (

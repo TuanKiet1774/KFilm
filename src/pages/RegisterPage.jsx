@@ -17,7 +17,9 @@ import {
   BookmarkCheck,
   AlertCircle,
 } from 'lucide-react';
-import { LoginErrorModal, RegisterSuccessModal } from '../components';
+import { LoginErrorModal, RegisterSuccessModal, GoogleSetupModal, FacebookSetupModal } from '../components';
+import { signInWithGoogle } from '../utils/googleAuth';
+import { signInWithFacebook } from '../utils/facebookAuth';
 import {
   validateFullName,
   validateEmail,
@@ -26,8 +28,8 @@ import {
 } from '../utils/validators';
 import loginHeroImg from '../assets/Login.webp';
 import logoNameImg from '../assets/LogoName.png';
-import './LoginPage.css';
-import './RegisterPage.css';
+import './css/LoginPage.css';
+import './css/RegisterPage.css';
 
 function RegisterPage() {
   const navigate = useNavigate();
@@ -54,6 +56,10 @@ function RegisterPage() {
   const [infoNotice, setInfoNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showGoogleSetup, setShowGoogleSetup] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [showFacebookSetup, setShowFacebookSetup] = useState(false);
+  const [facebookLoading, setFacebookLoading] = useState(false);
 
   // Xác thực các ô dữ liệu
   const rawFullNameError = validateFullName(fullName);
@@ -178,8 +184,48 @@ function RegisterPage() {
     setShowSuccessModal(false);
   };
 
-  const handleSocialLogin = (provider) => {
+  const handleSocialLogin = async (provider) => {
     setFormError('');
+    setInfoNotice('');
+
+    if (provider === 'Google') {
+      try {
+        setGoogleLoading(true);
+        await signInWithGoogle({ rememberMe: true });
+        navigate(redirectTo, { replace: true });
+      } catch (err) {
+        if (err.code === 'MISSING_CLIENT_ID') {
+          setShowGoogleSetup(true);
+        } else if (err.message && err.message.includes('hủy đăng nhập')) {
+          setInfoNotice('Đã hủy đăng nhập / đăng ký bằng Google.');
+        } else {
+          setFormError(err.message || 'Đăng ký / đăng nhập bằng Google thất bại. Vui lòng thử lại!');
+        }
+      } finally {
+        setGoogleLoading(false);
+      }
+      return;
+    }
+
+    if (provider === 'Facebook') {
+      try {
+        setFacebookLoading(true);
+        await signInWithFacebook({ rememberMe: true });
+        navigate(redirectTo, { replace: true });
+      } catch (err) {
+        if (err.code === 'MISSING_APP_ID') {
+          setShowFacebookSetup(true);
+        } else if (err.message && err.message.includes('hủy đăng nhập')) {
+          setInfoNotice('Đã hủy đăng ký / đăng nhập bằng Facebook.');
+        } else {
+          setFormError(err.message || 'Đăng ký / đăng nhập bằng Facebook thất bại. Vui lòng thử lại!');
+        }
+      } finally {
+        setFacebookLoading(false);
+      }
+      return;
+    }
+
     setInfoNotice(`Tính năng đăng ký bằng ${provider} đang được hoàn thiện!`);
   };
 
@@ -418,18 +464,20 @@ function RegisterPage() {
                   type="button"
                   className="login-social-btn"
                   onClick={() => handleSocialLogin('Google')}
+                  disabled={submitting || googleLoading || facebookLoading}
                 >
                   <i className="fa-brands fa-google login-social-icon google" aria-hidden="true"></i>
-                  <span>Google</span>
+                  <span>{googleLoading ? 'Đang xử lý...' : 'Google'}</span>
                 </button>
 
                 <button
                   type="button"
                   className="login-social-btn"
                   onClick={() => handleSocialLogin('Facebook')}
+                  disabled={submitting || googleLoading || facebookLoading}
                 >
                   <i className="fa-brands fa-facebook-f login-social-icon facebook" aria-hidden="true"></i>
-                  <span>Facebook</span>
+                  <span>{facebookLoading ? 'Đang xử lý...' : 'Facebook'}</span>
                 </button>
               </div>
 
@@ -461,6 +509,18 @@ function RegisterPage() {
         confirmText="Đăng nhập"
         cancelText="Huỷ"
         email={email}
+      />
+
+      {/* Modal hướng dẫn cấu hình Google Client ID */}
+      <GoogleSetupModal
+        isOpen={showGoogleSetup}
+        onClose={() => setShowGoogleSetup(false)}
+      />
+
+      {/* Modal hướng dẫn cấu hình Facebook App ID */}
+      <FacebookSetupModal
+        isOpen={showFacebookSetup}
+        onClose={() => setShowFacebookSetup(false)}
       />
     </div>
   );

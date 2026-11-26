@@ -10,7 +10,7 @@ import {
 import { getCurrentUser, isUserLoggedIn, updateStoredUser, AUTH_CHANGE_EVENT } from '../utils/auth';
 import { userService } from '../services';
 import { WatchHistoryList } from '../components';
-import './ProfilePage.css';
+import './css/ProfilePage.css';
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -137,7 +137,7 @@ function ProfilePage() {
                 {currentUser?.provider && currentUser.provider !== 'LOCAL' && (
                   <span className="profile-meta-item badge-provider">
                     <Globe size={14} />
-                    <span>Đăng nhập qua {currentUser.provider}</span>
+                    <span>{currentUser.provider === 'GOOGLE' ? 'Google' : 'Facebook'}</span>
                   </span>
                 )}
               </div>

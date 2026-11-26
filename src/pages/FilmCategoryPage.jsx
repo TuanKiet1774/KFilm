@@ -3,7 +3,7 @@ import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { HeroSlider, MovieCard } from '../components';
 import ErrorPage from './ErrorPage';
-import './FilmCategoryPage.css';
+import './css/FilmCategoryPage.css';
 
 const INITIAL_CARD_COUNT = 30; 
 const BATCH_LOAD_COUNT = 24;   

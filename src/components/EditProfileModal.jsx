@@ -2,39 +2,35 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { User, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { userService } from '../services';
 import { updateStoredUser } from '../utils/auth';
-import './EditProfileModal.css';
+import './css/EditProfileModal.css';
 
 // Import ảnh đại diện từ thư mục assets/Avatar
+import conan1 from '../assets/Avatar/Conan (1).jpg';
+import conan2 from '../assets/Avatar/Conan (2).jpg';
+import conan3 from '../assets/Avatar/Conan (3).jpg';
+import conan4 from '../assets/Avatar/Conan (4).jpg';
+import doraemon1 from '../assets/Avatar/Doraemon (1).jpg';
+import doraemon2 from '../assets/Avatar/Doraemon (2).jpg';
+import doraemon3 from '../assets/Avatar/Doraemon (3).jpg';
 import chiikawaZootopia1 from '../assets/Avatar/Chiikawa x Zootopia (1).jpg';
 import chiikawaZootopia2 from '../assets/Avatar/Chiikawa x Zootopia (2).jpg';
-import doraemon1 from '../assets/Avatar/Doreamon (1).jpg';
-import doraemon2 from '../assets/Avatar/Doreamon (2).jpg';
-import hattoriHeiji from '../assets/Avatar/HattoriHeji.jpg';
-import kaitoKid from '../assets/Avatar/KaitoKid.jpg';
-import kudoShinichi from '../assets/Avatar/KudoShinichi.jpg';
-import ranMori from '../assets/Avatar/RanMori.jpg';
-import toyamaKazuha from '../assets/Avatar/ToyamaKazuha.jpg';
 
 const PRESET_AVATARS = [
   {
-    name: 'Kudo Shinichi',
-    url: kudoShinichi,
+    name: 'Conan 1',
+    url: conan1,
   },
   {
-    name: 'Ran Mori',
-    url: ranMori,
+    name: 'Conan 2',
+    url: conan2,
   },
   {
-    name: 'Kaito Kid',
-    url: kaitoKid,
+    name: 'Conan 3',
+    url: conan3,
   },
   {
-    name: 'Hattori Heiji',
-    url: hattoriHeiji,
-  },
-  {
-    name: 'Toyama Kazuha',
-    url: toyamaKazuha,
+    name: 'Conan 4',
+    url: conan4,
   },
   {
     name: 'Doraemon 1',
@@ -43,6 +39,10 @@ const PRESET_AVATARS = [
   {
     name: 'Doraemon 2',
     url: doraemon2,
+  },
+  {
+    name: 'Doraemon 3',
+    url: doraemon3,
   },
   {
     name: 'Chiikawa Judy',

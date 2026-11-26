@@ -22,7 +22,7 @@ import {
   UserCog,
   KeyRound,
 } from 'lucide-react';
-import './SideMenu.css';
+import './css/SideMenu.css';
 
 function SideMenu({
   isOpen = false,

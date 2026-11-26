@@ -370,16 +370,25 @@
 .user-info-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .user-info-text strong {
   font-size: 13.5px;
   color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .user-info-text small {
+  display: block;
   font-size: 11.5px;
   color: var(--text-muted, #9ca3af);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Sub-menu Cài đặt trong SideMenu */

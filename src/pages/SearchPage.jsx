@@ -9,7 +9,7 @@ import {
   Grid,
   ChevronRight,
 } from 'lucide-react';
-import './SearchPage.css';
+import './css/SearchPage.css';
 
 // Danh sách thể loại dự phòng khi chưa tải xong từ API
 const DEFAULT_GENRES = [

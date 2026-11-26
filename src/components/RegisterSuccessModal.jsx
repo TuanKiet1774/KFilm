@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { CheckCircle2, LogIn } from 'lucide-react';
-import './RegisterSuccessModal.css';
+import './css/RegisterSuccessModal.css';
 
 /**
  * Modal thông báo khi người dùng đăng ký tài khoản K-FILM thành công

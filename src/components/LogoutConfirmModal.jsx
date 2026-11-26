@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { LogOut } from 'lucide-react';
-import './LogoutConfirmModal.css';
+import './css/LogoutConfirmModal.css';
 
 /**
  * Modal hỏi xác nhận khi người dùng muốn đăng xuất tài khoản
