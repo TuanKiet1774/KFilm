@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { useSEO } from '../utils/seo';
 import { HeroSlider, MovieCard } from '../components';
 import ErrorPage from './ErrorPage';
 import './css/FilmCategoryPage.css';
@@ -38,16 +39,33 @@ function FilmCategoryPage({ categoryType = 'phim-bo', categorySlug = null, onSel
           ? `Phim ${customTitle}`
           : customTitle)
       : isNew
-        ? 'Phim Mới Cập Nhật'
+        ? 'Phim Mới'
         : isShort
-          ? 'Phim Ngắn Chọn Lọc'
+          ? 'Phim Ngắn'
           : isCartoon
-            ? 'Phim Hoạt Hình Đặc Sắc'
+            ? 'Phim Hoạt Hình'
             : isSeries
-              ? 'Phim Bộ Tuyển Chọn'
+              ? 'Phim Bộ'
               : isSingle
-                ? 'Phim Lẻ Đặc Sắc'
+                ? 'Phim Lẻ'
                 : 'Phim Theo Thể Loại';
+
+  const categoryDescription = isNew
+    ? "Tuyển tập những bộ phim mới cập nhật hôm nay trên K'Film, xem phim online nhanh chất lượng cao Full HD vietsub."
+    : isSeries
+      ? "Tổng hợp phim bộ mới và hay nhất: phim Hàn Quốc, Trung Quốc, Âu Mỹ trọn bộ vietsub, thuyết minh bản quyền chất lượng cao trên K'Film."
+      : isSingle
+        ? "Kho phim lẻ đặc sắc, phim chiếu rạp bom tấn hành động, tình cảm, viễn tưởng hấp dẫn nhất trên K'Film."
+        : isCartoon
+          ? "Xem phim hoạt hình, anime Nhật Bản, hoạt hình 3D Trung Quốc vietsub và thuyết minh mới nhất trên K'Film."
+          : isShort
+            ? "Tuyển chọn các bộ phim ngắn đặc sắc, ý nghĩa, nội dung cô đọng và lôi cuốn trên K'Film."
+            : `Khám phá danh sách ${pageTitle} được yêu thích nhất trên K'Film. Xem phim vietsub và thuyết minh mượt mà.`;
+
+  useSEO({
+    title: pageTitle,
+    description: categoryDescription,
+  });
   const titleIconClass = isNew
     ? 'fa-solid fa-fire'
     : isShort

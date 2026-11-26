@@ -4,6 +4,7 @@ import { filmService, watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
+import { useSEO } from '../utils/seo';
 import { MovieRow, LoginRequiredModal } from '../components';
 import ErrorPage from './ErrorPage';
 import {
@@ -36,6 +37,25 @@ function FilmPlay() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+
+  const playTitle = movie
+    ? `Xem phim ${movie.name}${currentEpisode?.name ? ` - ${currentEpisode.name}` : ''}`
+    : 'Xem phim online';
+
+  const playDescription = movie
+    ? `Xem phim ${movie.name} ${currentEpisode?.name || 'Full'} vietsub, thuyết minh chất lượng Full HD, tốc độ cao không giật lag tại K'Film.`
+    : "Xem phim trực tuyến chất lượng cao tại K'Film.";
+
+  const playImage = movie
+    ? getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE)
+    : undefined;
+
+  useSEO({
+    title: playTitle,
+    description: playDescription,
+    image: playImage,
+    type: 'video.episode',
+  });
 
   // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
   useEffect(() => {

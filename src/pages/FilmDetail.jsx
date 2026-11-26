@@ -4,6 +4,7 @@ import { filmService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
+import { useSEO } from '../utils/seo';
 import { MovieRow, LoginRequiredModal } from '../components';
 import ErrorPage from './ErrorPage';
 import {
@@ -54,6 +55,25 @@ function FilmDetail() {
   const [expandSynopsis, setExpandSynopsis] = useState(false);
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+
+  const filmTitle = movie
+    ? `${movie.name}${movie.origin_name ? ` (${movie.origin_name})` : ''}${movie.year ? ` - ${movie.year}` : ''}`
+    : 'Thông tin phim';
+
+  const filmDescription = movie
+    ? (stripHtml(movie.content)?.slice(0, 160) || `Xem phim ${movie.name} chất lượng cao Full HD vietsub, thuyết minh miễn phí tại K'Film.`)
+    : "Xem chi tiết thông tin bộ phim, trailer, dàn diễn viên và các tập phim tại K'Film.";
+
+  const filmImage = movie
+    ? getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE)
+    : undefined;
+
+  useSEO({
+    title: filmTitle,
+    description: filmDescription,
+    image: filmImage,
+    type: 'video.movie',
+  });
 
   useEffect(() => {
     if (isTrailerOpen) {

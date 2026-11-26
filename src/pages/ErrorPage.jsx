@@ -8,6 +8,7 @@ import {
   ServerCrash,
   Film,
 } from 'lucide-react';
+import { useSEO } from '../utils/seo';
 import './css/ErrorPage.css';
 
 const ERROR_PRESETS = {
@@ -90,6 +91,11 @@ function ErrorPage({
   const displayBadge = badge !== undefined ? badge : preset.badge;
   const displayTitle = title || preset.title;
   const displayDescription = description || preset.description;
+
+  useSEO({
+    title: !compact ? `${displayCode ? `${displayCode} ` : ''}${displayBadge || displayTitle}` : undefined,
+    description: !compact ? displayDescription : undefined,
+  });
 
   const canShowHome = showHomeButton !== undefined ? showHomeButton : preset.defaultShowHome;
   const canShowBack = showBackButton !== undefined ? showBackButton : preset.defaultShowBack;

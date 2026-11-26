@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { authService } from '../services';
 import { saveAuthSession, isUserLoggedIn } from '../utils/auth';
+import { useSEO } from '../utils/seo';
 import {
   Mail,
   Lock,
@@ -31,6 +32,11 @@ function LoginPage() {
   const initialNotice = location.state?.notice || '';
 
   const [email, setEmail] = useState(prefilledEmail);
+
+  useSEO({
+    title: 'Đăng Nhập Tài Khoản',
+    description: "Đăng nhập tài khoản K'Film để lưu danh sách phim yêu thích, tiếp tục xem lịch sử và nhận đề xuất phim dành riêng cho bạn.",
+  });
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);

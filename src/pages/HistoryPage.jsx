@@ -17,6 +17,7 @@ import {
 import { watchHistoryService } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { useSEO } from '../utils/seo';
 import { UserToast } from '../components';
 import './css/HistoryPage.css';
 
@@ -54,6 +55,11 @@ function formatWatchedTime(timeStr) {
 }
 
 export default function HistoryPage() {
+  useSEO({
+    title: 'Lịch Sử Xem Phim',
+    description: "Xem lại toàn bộ lịch sử các bộ phim và tập phim bạn đã xem trên K'Film, tiếp tục theo dõi dễ dàng bất cứ lúc nào.",
+  });
+
   const [historyList, setHistoryList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');

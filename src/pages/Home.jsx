@@ -2,12 +2,19 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { useSEO } from '../utils/seo';
 import { HeroSlider, RankingRow, MovieRow } from '../components';
 import ErrorPage from './ErrorPage';
 import './css/Home.css';
 
 function Home({ onNavigateTab, onSelectFilm }) {
   const navigate = useNavigate();
+
+  useSEO({
+    title: "K'Film - Xem Phim Online Hay Miễn Phí, Phim Mới Cập Nhật",
+    description:
+      "Xem phim online miễn phí chất lượng cao tại K'Film. Khám phá kho phim lẻ, phim bộ, hoạt hình anime bom tấn hấp dẫn được cập nhật liên tục mỗi ngày.",
+  });
   const [sliderFilms, setSliderFilms] = useState([]);
   const [rankingFilms, setRankingFilms] = useState([]);
   const [singleFilms, setSingleFilms] = useState([]);

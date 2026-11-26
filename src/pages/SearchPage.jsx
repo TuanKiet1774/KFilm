@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { filmService } from '../services';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { useSEO } from '../utils/seo';
 import { MovieCard } from '../components';
 import ErrorPage from './ErrorPage';
 import {
@@ -44,6 +45,24 @@ function SearchPage({ onSelectFilm }) {
   const [totalPages, setTotalPages] = useState(1);
 
   const activeGenreRef = useRef(null);
+
+  const activeGenre = genres.find((g) => g.slug === genreSlug);
+  const searchTitle = query
+    ? `Tìm kiếm: "${query}"`
+    : activeGenre
+      ? `Phim Thể Loại ${activeGenre.name}`
+      : 'Tìm Kiếm Phim & Khám Phá';
+
+  const searchDescription = query
+    ? `Kết quả tìm kiếm phim cho từ khóa "${query}" trên K'Film. Xem phim Full HD vietsub, thuyết minh miễn phí.`
+    : activeGenre
+      ? `Tuyển tập danh sách phim thể loại ${activeGenre.name} chọn lọc hay nhất trên K'Film.`
+      : "Tìm kiếm nhanh chóng phim lẻ, phim bộ, hoạt hình anime theo tên phim, diễn viên và thể loại yêu thích trên K'Film.";
+
+  useSEO({
+    title: searchTitle,
+    description: searchDescription,
+  });
 
   // Tự động cuộn danh mục bên góc trái đến vị trí thể loại đang được chọn
   useEffect(() => {

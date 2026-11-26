@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { getCurrentUser, isUserLoggedIn, updateStoredUser, AUTH_CHANGE_EVENT } from '../utils/auth';
 import { userService } from '../services';
+import { useSEO } from '../utils/seo';
 import { WatchHistoryList } from '../components';
 import './css/ProfilePage.css';
 
@@ -17,6 +18,11 @@ function ProfilePage() {
 
   // Kiểm tra đăng nhập
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+
+  useSEO({
+    title: 'Trang Cá Nhân & Quản Lý Tài Khoản',
+    description: "Quản lý thông tin tài khoản cá nhân, xem thống kê và tùy chỉnh bảo mật tài khoản của bạn trên K'Film.",
+  });
 
   // Redirect về đăng nhập nếu chưa có phiên
   useEffect(() => {

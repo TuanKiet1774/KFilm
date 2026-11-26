@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { authService } from '../services';
 import { isUserLoggedIn } from '../utils/auth';
+import { useSEO } from '../utils/seo';
 import {
   User,
   Mail,
@@ -37,6 +38,11 @@ function RegisterPage() {
   const redirectTo = location.state?.from || '/';
 
   const [fullName, setFullName] = useState('');
+
+  useSEO({
+    title: 'Đăng Ký Tài Khoản',
+    description: "Đăng ký tài khoản thành viên K'Film miễn phí để trải nghiệm xem phim không giới hạn, đồng bộ lịch sử xem và cá nhân hóa trải nghiệm.",
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
