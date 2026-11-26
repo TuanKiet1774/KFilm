@@ -17,6 +17,7 @@ import {
   LogOut,
   UserPlus,
   UserCheck,
+  History,
   Bookmark,
   Settings,
   UserCog,
@@ -266,6 +267,15 @@ function SideMenu({
                   >
                     <UserCheck size={16} />
                     <span>Trang Cá Nhân</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="user-opt-btn"
+                    onClick={() => handleUserClick('history')}
+                  >
+                    <History size={16} />
+                    <span>Lịch Sử Xem</span>
                   </button>
 
                   <button
