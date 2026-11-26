@@ -11,6 +11,7 @@ import {
   RefreshCw,
   X,
   Tv,
+  Server,
   ArrowLeft,
   ChevronDown,
 } from 'lucide-react';
@@ -315,9 +316,9 @@ export default function HistoryPage() {
                 const itemKey = item.id || item.movieSlug;
                 const isDeleting = deletingId === itemKey;
                 const posterSrc = getImageUrl(item.posterUrl, DEFAULT_CDN_IMAGE);
-                const playUrl = `/xem-phim/${item.movieSlug}${
-                  item.episodeName ? `?tap=${encodeURIComponent(item.episodeName)}` : ''
-                }`;
+                const tapParam = item.episodeName ? `?tap=${encodeURIComponent(item.episodeName)}` : '';
+                const serverParam = item.serverIndex && item.serverIndex > 0 ? `${tapParam ? '&' : '?'}server=${item.serverIndex}` : '';
+                const playUrl = `/xem-phim/${item.movieSlug}${tapParam}${serverParam}`;
                 const percent =
                   typeof item.progressPercent === 'number' && item.progressPercent > 0
                     ? Math.min(100, Math.round(item.progressPercent))
@@ -383,6 +384,14 @@ export default function HistoryPage() {
                             </span>
                           </span>
 
+                          {/* Server đã xem */}
+                          {item.serverName && (
+                            <span className="history-meta-server" title="Server phát">
+                              <Server size={11} />
+                              <span>{item.serverName}</span>
+                            </span>
+                          )}
+
                           {/* Thời gian xem gần nhất */}
                           <span className="history-meta-time" title="Thời gian xem gần nhất">
                             <Clock size={11} />
@@ -403,11 +412,7 @@ export default function HistoryPage() {
                             <span className="history-status-badge in-progress" title="Trạng thái">
                               Đã xem {percent}%
                             </span>
-                          ) : (
-                            <span className="history-status-badge new" title="Trạng thái">
-                              Đang xem
-                            </span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 

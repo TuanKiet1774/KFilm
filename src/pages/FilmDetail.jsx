@@ -215,6 +215,7 @@ function FilmDetail() {
         setIsBookmarked(true);
       }
       localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('kfilm_favorites_change'));
     } catch (e) {
       console.warn('Lỗi khi lưu bookmark:', e);
     }

@@ -4,3 +4,4 @@ export { default as backendApi } from './backendApi';
 export { default as authService } from './authService';
 export { default as userService } from './userService';
 export { default as watchHistoryService } from './watchHistoryService';
+export { default as favoriteService } from './favoriteService';

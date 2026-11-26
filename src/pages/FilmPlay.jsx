@@ -38,25 +38,6 @@ function FilmPlay() {
   const [copied, setCopied] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
-  const playTitle = movie
-    ? `Xem phim ${movie.name}${currentEpisode?.name ? ` - ${currentEpisode.name}` : ''}`
-    : 'Xem phim online';
-
-  const playDescription = movie
-    ? `Xem phim ${movie.name} ${currentEpisode?.name || 'Full'} vietsub, thuyết minh chất lượng Full HD, tốc độ cao không giật lag tại K'Film.`
-    : "Xem phim trực tuyến chất lượng cao tại K'Film.";
-
-  const playImage = movie
-    ? getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE)
-    : undefined;
-
-  useSEO({
-    title: playTitle,
-    description: playDescription,
-    image: playImage,
-    type: 'video.episode',
-  });
-
   // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
   useEffect(() => {
     let isCancelled = false;
@@ -152,14 +133,21 @@ function FilmPlay() {
     };
   }, [slug]);
 
-  // Suy ra server & tập phim hiện tại trực tiếp từ URL query (?tap=...&server=...)
+  // Suy ra server & tập phim hiện tại trực tiếp từ URL query (?tap=...&server=...) hoặc từ lịch sử xem
   const activeServerIndex = useMemo(() => {
     if (!episodes || episodes.length === 0) return 0;
-    const serverParam = parseInt(searchParams.get('server') || '0', 10);
-    return !Number.isNaN(serverParam) && serverParam >= 0 && serverParam < episodes.length
-      ? serverParam
-      : 0;
-  }, [episodes, searchParams]);
+    const serverParam = searchParams.get('server');
+    if (serverParam !== null) {
+      const parsed = parseInt(serverParam, 10);
+      return !Number.isNaN(parsed) && parsed >= 0 && parsed < episodes.length ? parsed : 0;
+    }
+    // Khôi phục server đã xem trước đó nếu có trong lịch sử xem
+    const saved = watchHistoryService.getLocalProgress(slug);
+    if (saved && saved.serverIndex !== undefined && saved.serverIndex >= 0 && saved.serverIndex < episodes.length) {
+      return saved.serverIndex;
+    }
+    return 0;
+  }, [episodes, searchParams, slug]);
 
   const currentServer = episodes[activeServerIndex] || episodes[0] || null;
   const episodeList = useMemo(
@@ -170,14 +158,44 @@ function FilmPlay() {
   const activeEpisodeIndex = useMemo(() => {
     if (episodeList.length === 0) return 0;
     const tapParam = searchParams.get('tap');
-    if (!tapParam) return 0;
-    const foundIdx = episodeList.findIndex(
-      (ep) => ep.slug === tapParam || ep.name === tapParam
-    );
-    return foundIdx !== -1 ? foundIdx : 0;
-  }, [episodeList, searchParams]);
+    if (tapParam) {
+      const foundIdx = episodeList.findIndex(
+        (ep) => ep.slug === tapParam || ep.name === tapParam
+      );
+      if (foundIdx !== -1) return foundIdx;
+    } else {
+      // Khôi phục tập đã xem dở nếu có trong lịch sử xem
+      const saved = watchHistoryService.getLocalProgress(slug);
+      if (saved?.episodeName) {
+        const foundIdx = episodeList.findIndex(
+          (ep) => ep.slug === saved.episodeName || ep.name === saved.episodeName
+        );
+        if (foundIdx !== -1) return foundIdx;
+      }
+    }
+    return 0;
+  }, [episodeList, searchParams, slug]);
 
   const currentEpisode = episodeList[activeEpisodeIndex] || episodeList[0] || null;
+
+  const playTitle = movie
+    ? `Xem phim ${movie.name}${currentEpisode?.name ? ` - ${currentEpisode.name}` : ''}`
+    : 'Xem phim online';
+
+  const playDescription = movie
+    ? `Xem phim ${movie.name} ${currentEpisode?.name || 'Full'} vietsub, thuyết minh chất lượng Full HD, tốc độ cao không giật lag tại K'Film.`
+    : "Xem phim trực tuyến chất lượng cao tại K'Film.";
+
+  const playImage = movie
+    ? getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE)
+    : undefined;
+
+  useSEO({
+    title: playTitle,
+    description: playDescription,
+    image: playImage,
+    type: 'video.episode',
+  });
 
   const effectiveVisibleCount = Math.max(
     visibleEpisodeCount,
@@ -257,6 +275,7 @@ function FilmPlay() {
         setIsBookmarked(true);
       }
       localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('kfilm_favorites_change'));
     } catch (e) {
       console.warn('Lỗi khi lưu bookmark:', e);
     }
@@ -280,6 +299,8 @@ function FilmPlay() {
           posterUrl: poster,
           currentEpisode: activeEpisodeIndex + 1,
           episodeName: epName,
+          serverIndex: activeServerIndex,
+          serverName: currentServer?.server_name || `Server ${activeServerIndex + 1}`,
           currentTime: 0,
           duration: 0,
           isCompleted: false,
@@ -290,7 +311,7 @@ function FilmPlay() {
     }, 5000);
 
     return () => clearTimeout(timer);
-  }, [movie?.slug, movie?.name, movie?.poster_url, movie?.thumb_url, currentEpisode, activeEpisodeIndex]);
+  }, [movie?.slug, movie?.name, movie?.poster_url, movie?.thumb_url, currentEpisode, activeEpisodeIndex, activeServerIndex, currentServer?.server_name]);
 
   // Chia sẻ liên kết
   const handleShare = () => {

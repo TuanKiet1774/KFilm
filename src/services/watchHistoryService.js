@@ -33,6 +33,16 @@ function saveLocalHistory(list) {
  */
 export const watchHistoryService = {
   /**
+   * Lấy nhanh thông tin tiến độ và server xem gần nhất từ LocalStorage (đồng bộ)
+   * @param {string} movieSlug
+   */
+  getLocalProgress(movieSlug) {
+    if (!movieSlug) return null;
+    const localList = getLocalHistory();
+    return localList.find((item) => item.movieSlug === movieSlug) || null;
+  },
+
+  /**
    * Lấy toàn bộ danh sách lịch sử xem phim của người dùng
    * @returns {Promise<Array>}
    */
@@ -76,6 +86,8 @@ export const watchHistoryService = {
       duration: payload.duration || 0,
       currentEpisode: payload.currentEpisode || 1,
       episodeName: payload.episodeName || 'Tập 1',
+      serverIndex: payload.serverIndex !== undefined && payload.serverIndex !== null ? payload.serverIndex : 0,
+      serverName: payload.serverName || '',
       progressPercent:
         payload.duration && payload.duration > 0
           ? Math.min(100, Math.round(((payload.currentTime || 0) / payload.duration) * 100))
@@ -108,6 +120,8 @@ export const watchHistoryService = {
           duration: payload.duration,
           currentEpisode: payload.currentEpisode,
           episodeName: payload.episodeName,
+          serverIndex: payload.serverIndex !== undefined && payload.serverIndex !== null ? payload.serverIndex : 0,
+          serverName: payload.serverName || '',
           isCompleted: payload.isCompleted,
         });
         return response;

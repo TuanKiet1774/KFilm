@@ -22,6 +22,7 @@ import {
   RegisterPage,
   ProfilePage,
   HistoryPage,
+  FavouritePage,
 } from './pages';
 import { authService } from './services';
 import {
@@ -121,6 +122,11 @@ function App() {
 
     if (action === 'history') {
       navigate('/lich-su');
+      return;
+    }
+
+    if (action === 'favorites' || action === 'favourite') {
+      navigate('/phim-yeu-thich');
       return;
     }
 
@@ -272,6 +278,11 @@ function App() {
           {/* Lịch sử xem phim: /lich-su và /history */}
           <Route path="/lich-su" element={<HistoryPage />} />
           <Route path="/history" element={<HistoryPage />} />
+
+          {/* Phim yêu thích: /phim-yeu-thich, /yeu-thich, /favorites */}
+          <Route path="/phim-yeu-thich" element={<FavouritePage />} />
+          <Route path="/yeu-thich" element={<FavouritePage />} />
+          <Route path="/favorites" element={<FavouritePage />} />
 
           {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
           <Route path="/403" element={<ErrorPage type="403" />} />
