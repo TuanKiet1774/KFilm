@@ -242,7 +242,7 @@ function SideMenu({
                 <>
                   <button
                     type="button"
-                    className="user-opt-btn primary"
+                    className="user-opt-btn"
                     onClick={() => handleUserClick('login')}
                   >
                     <LogIn size={16} />

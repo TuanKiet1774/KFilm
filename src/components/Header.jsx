@@ -376,7 +376,7 @@ function Header({
                   <>
                     <button
                       type="button"
-                      className="user-item-btn primary"
+                      className="user-item-btn"
                       onClick={() => handleUserOptionClick('login')}
                     >
                       <LogIn size={16} />
