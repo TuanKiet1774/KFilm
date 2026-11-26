@@ -23,6 +23,8 @@ import {
   ProfilePage,
   HistoryPage,
   FavouritePage,
+  DashBoard,
+  Account,
 } from './pages';
 import { authService } from './services';
 import {
@@ -50,6 +52,8 @@ function App() {
     location.pathname === '/login' ||
     location.pathname === '/dang-ky' ||
     location.pathname === '/register';
+
+  const isAdminPage = location.pathname.startsWith('/admin');
 
   // Đồng bộ trạng thái đăng nhập khi đăng nhập/đăng xuất hoặc đổi tab
   useEffect(() => {
@@ -130,6 +134,11 @@ function App() {
       return;
     }
 
+    if (action === 'admin') {
+      navigate('/admin');
+      return;
+    }
+
     if (action === 'logout') {
       setShowLogoutModal(true);
       return;
@@ -157,6 +166,7 @@ function App() {
       register: 'Đăng ký tài khoản',
       profile: 'Trang cá nhân',
       favorites: 'Phim yêu thích',
+      admin: 'Quản trị viên',
       settings: 'Cài đặt tài khoản',
     };
     setUserNotification(`Tính năng "${actionNames[action] || action}" đang được hoàn thiện!`);
@@ -180,11 +190,11 @@ function App() {
         onClose={() => setUserNotification(null)}
       />
 
-      {/* Header chính tích hợp điều hướng React Router */}
-      {!isAuthPage && <Header currentUser={currentUser} onUserAction={handleUserAction} />}
+      {/* Header chính tích hợp điều hướng React Router (ẩn ở trang auth và trang admin) */}
+      {!isAuthPage && !isAdminPage && <Header currentUser={currentUser} onUserAction={handleUserAction} />}
 
       {/* Vùng nội dung chính tương ứng với từng URL Route */}
-      <main className={`main-content ${isAuthPage ? 'auth-layout' : ''}`}>
+      <main className={`main-content ${isAuthPage ? 'auth-layout' : ''} ${isAdminPage ? 'admin-layout' : ''}`}>
         <ErrorBoundary key={location.pathname}>
           <Routes>
           {/* Trang chủ: / */}
@@ -284,6 +294,11 @@ function App() {
           <Route path="/yeu-thich" element={<FavouritePage />} />
           <Route path="/favorites" element={<FavouritePage />} />
 
+          {/* Cổng Quản trị viên (Admin Portal): /admin, /admin/dashboard, /admin/account */}
+          <Route path="/admin" element={<DashBoard />} />
+          <Route path="/admin/dashboard" element={<DashBoard />} />
+          <Route path="/admin/account" element={<Account />} />
+
           {/* Các trang lỗi hệ thống, không có quyền truy cập, 404 */}
           <Route path="/403" element={<ErrorPage type="403" />} />
           <Route path="/404" element={<ErrorPage type="404" />} />
@@ -295,8 +310,8 @@ function App() {
         </ErrorBoundary>
       </main>
 
-      {/* Footer */}
-      {!isAuthPage && <Footer />}
+      {/* Footer (ẩn ở trang auth và trang admin) */}
+      {!isAuthPage && !isAdminPage && <Footer />}
 
       {/* Modal xác nhận đăng xuất tài khoản */}
       <LogoutConfirmModal

@@ -13,6 +13,7 @@ import {
   Settings,
   UserCheck,
   Menu,
+  Shield,
   History,
   UserCog,
   KeyRound,
@@ -83,6 +84,18 @@ function Header({
     ? genres.find((g) => g.slug === currentGenreSlug) || { name: currentGenreSlug, slug: currentGenreSlug }
     : null;
   const selectedGenre = selectedGenreProp || currentGenreFromUrl;
+
+  // Kiểm tra tài khoản có quyền Admin không
+  const isAdmin = Boolean(
+    currentUser?.role === 'ADMIN' ||
+    currentUser?.role === 'ROLE_ADMIN' ||
+    (Array.isArray(currentUser?.roles) &&
+      currentUser.roles.some((r) =>
+        typeof r === 'string'
+          ? r === 'ROLE_ADMIN' || r === 'ADMIN'
+          : r?.name === 'ROLE_ADMIN' || r?.name === 'ADMIN' || r?.authority === 'ROLE_ADMIN'
+      ))
+  );
 
   // Xác định activeTab tự động từ route hiện tại
   const getComputedActiveTab = () => {
@@ -420,6 +433,17 @@ function Header({
                       <Bookmark size={16} />
                       <span>Phim yêu thích</span>
                     </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="user-item-btn"
+                        onClick={() => handleUserOptionClick('admin')}
+                      >
+                        <Shield size={16} />
+                        <span>Quản trị viên</span>
+                      </button>
+                    )}
 
                     {/* Cài đặt với sub-menu */}
                     <div className="user-item-settings-wrap">

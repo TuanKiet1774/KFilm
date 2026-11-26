@@ -19,6 +19,7 @@ import {
   UserCheck,
   History,
   Bookmark,
+  Shield,
   Settings,
   UserCog,
   KeyRound,
@@ -39,6 +40,18 @@ function SideMenu({
   const navigate = useNavigate();
   const [isGenresExpanded, setIsGenresExpanded] = useState(false);
   const [isSettingsExpanded, setIsSettingsExpanded] = useState(false);
+
+  // Kiểm tra tài khoản có quyền Admin không
+  const isAdmin = Boolean(
+    currentUser?.role === 'ADMIN' ||
+    currentUser?.role === 'ROLE_ADMIN' ||
+    (Array.isArray(currentUser?.roles) &&
+      currentUser.roles.some((r) =>
+        typeof r === 'string'
+          ? r === 'ROLE_ADMIN' || r === 'ADMIN'
+          : r?.name === 'ROLE_ADMIN' || r?.name === 'ADMIN' || r?.authority === 'ROLE_ADMIN'
+      ))
+  );
 
   // Khóa cuộn trang khi mở menu & lắng nghe phím ESC để đóng
   useEffect(() => {
@@ -286,6 +299,17 @@ function SideMenu({
                     <Bookmark size={16} />
                     <span>Phim Yêu Thích</span>
                   </button>
+
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="user-opt-btn"
+                      onClick={() => handleUserClick('admin')}
+                    >
+                      <Shield size={16} />
+                      <span>Quản Trị Viên</span>
+                    </button>
+                  )}
 
                   {/* Cài đặt với sub-menu accordion */}
                   <div className="sidemenu-settings-wrap">

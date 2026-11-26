@@ -24,6 +24,25 @@
   padding: 0;
 }
 
+.main-content.admin-layout {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+@media (max-width: 992px) {
+  .main-content.admin-layout {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 /* Hero Section */
 .hero-banner {
   position: relative;

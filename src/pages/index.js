@@ -10,3 +10,6 @@ export { default as RegisterPage } from './RegisterPage';
 export { default as ProfilePage } from './ProfilePage';
 export { default as HistoryPage } from './HistoryPage';
 export { default as FavouritePage } from './FavouritePage';
+export { default as DashBoard } from './Admin/DashBoard';
+export { default as Account } from './Admin/Account';
+export { default as SideMenuAdmin } from './Admin/SideMenuAdmin';

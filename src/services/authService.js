@@ -1,4 +1,5 @@
 import backendApi from './backendApi';
+import { getCurrentUser } from '../utils/auth';
 
 /**
  * Service gọi các API xác thực từ KFilm Backend (/api/v1/auth)
@@ -92,6 +93,13 @@ export const authService = {
    */
   getMe() {
     return backendApi.get('/api/v1/auth/me');
+  },
+
+  /**
+   * Lấy thông tin người dùng hiện tại đang lưu trong storage
+   */
+  getCurrentUser() {
+    return getCurrentUser();
   },
 };
 

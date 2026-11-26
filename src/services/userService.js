@@ -49,6 +49,22 @@ export const userService = {
   logoutAll() {
     return backendApi.post('/api/v1/auth/logout-all');
   },
+
+  /**
+   * [Dành cho Admin] Lấy toàn bộ danh sách người dùng trong hệ thống
+   * @param {string} [q] - Từ khóa tìm kiếm (email, họ tên)
+   */
+  getAllUsers(q = '') {
+    return backendApi.get('/api/v1/users', { params: q ? { q } : {} });
+  },
+
+  /**
+   * [Dành cho Admin] Xóa người dùng theo ID
+   * @param {string} userId
+   */
+  deleteUser(userId) {
+    return backendApi.delete(`/api/v1/users/${userId}`);
+  },
 };
 
 export default userService;
