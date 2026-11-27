@@ -158,6 +158,11 @@ function App() {
         navigate('/dang-nhap');
         return;
       }
+      const provider = (currentUser.provider || '').toUpperCase();
+      if (provider === 'GOOGLE' || provider === 'FACEBOOK') {
+        setUserNotification('Tài khoản đăng nhập bằng Google / Facebook không sử dụng mật khẩu.');
+        return;
+      }
       setShowChangePasswordModal(true);
       return;
     }

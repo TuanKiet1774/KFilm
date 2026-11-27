@@ -8,7 +8,7 @@
   min-height: 100vh;
   color: #f3f4f6;
   padding-bottom: 60px;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 

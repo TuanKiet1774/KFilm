@@ -12,7 +12,6 @@ import {
   EyeOff,
   ArrowLeft,
   UserPlus,
-  CheckCircle2,
   Tv,
   Sparkles,
   BookmarkCheck,
@@ -59,7 +58,6 @@ function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formError, setFormError] = useState('');
-  const [infoNotice, setInfoNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showGoogleSetup, setShowGoogleSetup] = useState(false);
@@ -123,7 +121,6 @@ function RegisterPage() {
       confirmPassword: true,
     });
     setFormError('');
-    setInfoNotice('');
 
     const trimmedFullName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -181,7 +178,6 @@ function RegisterPage() {
       state: {
         from: redirectTo,
         prefilledEmail: email.trim(),
-        notice: 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.',
       },
     });
   };
@@ -192,7 +188,6 @@ function RegisterPage() {
 
   const handleSocialLogin = async (provider) => {
     setFormError('');
-    setInfoNotice('');
 
     if (provider === 'Google') {
       try {
@@ -203,7 +198,7 @@ function RegisterPage() {
         if (err.code === 'MISSING_CLIENT_ID') {
           setShowGoogleSetup(true);
         } else if (err.message && err.message.includes('hủy đăng nhập')) {
-          setInfoNotice('Đã hủy đăng nhập / đăng ký bằng Google.');
+          // Người dùng chủ động đóng cửa sổ đăng nhập
         } else {
           setFormError(err.message || 'Đăng ký / đăng nhập bằng Google thất bại. Vui lòng thử lại!');
         }
@@ -222,7 +217,7 @@ function RegisterPage() {
         if (err.code === 'MISSING_APP_ID') {
           setShowFacebookSetup(true);
         } else if (err.message && err.message.includes('hủy đăng nhập')) {
-          setInfoNotice('Đã hủy đăng ký / đăng nhập bằng Facebook.');
+          // Người dùng chủ động đóng cửa sổ đăng nhập
         } else {
           setFormError(err.message || 'Đăng ký / đăng nhập bằng Facebook thất bại. Vui lòng thử lại!');
         }
@@ -231,8 +226,6 @@ function RegisterPage() {
       }
       return;
     }
-
-    setInfoNotice(`Tính năng đăng ký bằng ${provider} đang được hoàn thiện!`);
   };
 
   return (
@@ -297,13 +290,6 @@ function RegisterPage() {
                 </Link>
                 <h1 className="login-heading">ĐĂNG KÝ TÀI KHOẢN</h1>
               </div>
-
-              {infoNotice && (
-                <div className="login-alert login-alert-info" role="status">
-                  <CheckCircle2 size={16} className="login-alert-icon" />
-                  <span>{infoNotice}</span>
-                </div>
-              )}
 
               <form className="login-form" onSubmit={handleSubmit} noValidate>
                 {/* Họ và tên */}

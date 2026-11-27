@@ -111,7 +111,7 @@
 .sidemenu-body {
   flex: 1 1 auto;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   padding: 16px 16px 24px;
   display: flex;

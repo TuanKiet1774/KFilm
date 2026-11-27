@@ -81,6 +81,12 @@ function Header({
       ))
   );
 
+  // Kiểm tra tài khoản đăng nhập qua mạng xã hội (Google / Facebook)
+  const isOAuthUser = Boolean(
+    currentUser?.provider &&
+    ['GOOGLE', 'FACEBOOK'].includes(currentUser.provider.toUpperCase())
+  );
+
   // Xác định activeTab tự động từ route hiện tại
   const getComputedActiveTab = () => {
     if (activeTabProp) return activeTabProp;
@@ -455,14 +461,16 @@ function Header({
                             <UserCog size={15} />
                             <span>Chỉnh sửa thông tin</span>
                           </button>
-                          <button
-                            type="button"
-                            className="user-subitem-btn"
-                            onClick={() => handleUserOptionClick('change-password')}
-                          >
-                            <KeyRound size={15} />
-                            <span>Đổi mật khẩu</span>
-                          </button>
+                          {!isOAuthUser && (
+                            <button
+                              type="button"
+                              className="user-subitem-btn"
+                              onClick={() => handleUserOptionClick('change-password')}
+                            >
+                              <KeyRound size={15} />
+                              <span>Đổi mật khẩu</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>

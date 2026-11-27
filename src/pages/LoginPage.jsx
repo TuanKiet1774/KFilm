@@ -10,7 +10,6 @@ import {
   EyeOff,
   ArrowLeft,
   LogIn,
-  CheckCircle2,
   Tv,
   Sparkles,
   BookmarkCheck,
@@ -29,7 +28,6 @@ function LoginPage() {
   const location = useLocation();
   const redirectTo = location.state?.from || '/';
   const prefilledEmail = location.state?.prefilledEmail || '';
-  const initialNotice = location.state?.notice || '';
 
   const [email, setEmail] = useState(prefilledEmail);
 
@@ -43,7 +41,6 @@ function LoginPage() {
   const [touched, setTouched] = useState({ email: false, password: false });
 
   const [formError, setFormError] = useState('');
-  const [infoNotice, setInfoNotice] = useState(initialNotice);
   const [submitting, setSubmitting] = useState(false);
   const [showGoogleSetup, setShowGoogleSetup] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -75,7 +72,6 @@ function LoginPage() {
     e.preventDefault();
     setTouched({ email: true, password: true });
     setFormError('');
-    setInfoNotice('');
 
     const trimmedEmail = email.trim();
     const emailErr = validateEmail(trimmedEmail);
@@ -104,7 +100,6 @@ function LoginPage() {
 
   const handleSocialLogin = async (provider) => {
     setFormError('');
-    setInfoNotice('');
 
     if (provider === 'Google') {
       try {
@@ -115,7 +110,7 @@ function LoginPage() {
         if (err.code === 'MISSING_CLIENT_ID') {
           setShowGoogleSetup(true);
         } else if (err.message && err.message.includes('hủy đăng nhập')) {
-          setInfoNotice('Đã hủy đăng nhập bằng Google.');
+          // Người dùng chủ động đóng cửa sổ đăng nhập
         } else {
           setFormError(err.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại!');
         }
@@ -134,7 +129,7 @@ function LoginPage() {
         if (err.code === 'MISSING_APP_ID') {
           setShowFacebookSetup(true);
         } else if (err.message && err.message.includes('hủy đăng nhập')) {
-          setInfoNotice('Đã hủy đăng nhập bằng Facebook.');
+          // Người dùng chủ động đóng cửa sổ đăng nhập
         } else {
           setFormError(err.message || 'Đăng nhập bằng Facebook thất bại. Vui lòng thử lại!');
         }
@@ -143,8 +138,6 @@ function LoginPage() {
       }
       return;
     }
-
-    setInfoNotice(`Tính năng đăng nhập bằng ${provider} đang được hoàn thiện!`);
   };
 
   const handleForgotPassword = (e) => {
@@ -219,13 +212,6 @@ function LoginPage() {
                 </Link>
                 <h1 className="login-heading">ĐĂNG NHẬP TÀI KHOẢN</h1>
               </div>
-
-              {infoNotice && (
-                <div className="login-alert login-alert-info" role="status">
-                  <CheckCircle2 size={16} className="login-alert-icon" />
-                  <span>{infoNotice}</span>
-                </div>
-              )}
 
               <form className="login-form" onSubmit={handleSubmit} noValidate>
                 {/* Email */}
@@ -402,7 +388,6 @@ function LoginPage() {
         onSuccess={(updatedEmail) => {
           setEmail(updatedEmail);
           setPassword('');
-          setInfoNotice('Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.');
         }}
       />
     </div>

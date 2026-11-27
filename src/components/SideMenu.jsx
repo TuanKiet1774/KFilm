@@ -53,6 +53,12 @@ function SideMenu({
       ))
   );
 
+  // Kiểm tra tài khoản đăng nhập qua mạng xã hội (Google / Facebook)
+  const isOAuthUser = Boolean(
+    currentUser?.provider &&
+    ['GOOGLE', 'FACEBOOK'].includes(currentUser.provider.toUpperCase())
+  );
+
   // Khóa cuộn trang khi mở menu & lắng nghe phím ESC để đóng
   useEffect(() => {
     if (isOpen) {
@@ -337,14 +343,16 @@ function SideMenu({
                           <UserCog size={15} />
                           <span>Chỉnh sửa thông tin</span>
                         </button>
-                        <button
-                          type="button"
-                          className="sidemenu-subitem-btn"
-                          onClick={() => handleUserClick('change-password')}
-                        >
-                          <KeyRound size={15} />
-                          <span>Đổi mật khẩu</span>
-                        </button>
+                        {!isOAuthUser && (
+                          <button
+                            type="button"
+                            className="sidemenu-subitem-btn"
+                            onClick={() => handleUserClick('change-password')}
+                          >
+                            <KeyRound size={15} />
+                            <span>Đổi mật khẩu</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
