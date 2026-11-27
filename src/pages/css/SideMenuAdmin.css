@@ -22,7 +22,11 @@
 
 /* 1. HEADER SIDEBAR */
 .admin-sidebar-header {
-  padding: 20px 20px 18px 20px;
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+  box-sizing: border-box;
+  padding: 0 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
@@ -259,6 +263,14 @@
   font-weight: 600;
 }
 
+.admin-user-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.admin-home-btn,
 .admin-logout-btn {
   background: transparent;
   border: none;
@@ -270,6 +282,12 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.admin-home-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
 }
 
 .admin-logout-btn:hover {

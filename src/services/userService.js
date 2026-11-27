@@ -59,6 +59,15 @@ export const userService = {
   },
 
   /**
+   * [Dành cho Admin] Cập nhật thông tin tài khoản người dùng (Họ tên, avatarUrl, roles, isActive)
+   * @param {string} userId
+   * @param {{ fullName?: string, avatarUrl?: string, roles?: string[], isActive?: boolean }} data
+   */
+  updateUser(userId, data) {
+    return backendApi.put(`/api/v1/users/${userId}`, data);
+  },
+
+  /**
    * [Dành cho Admin] Xóa người dùng theo ID
    * @param {string} userId
    */

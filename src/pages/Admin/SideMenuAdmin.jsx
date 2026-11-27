@@ -1,17 +1,15 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import logoName from '../../assets/LogoName.png';
 import { authService } from '../../services';
 import { getCurrentUser, clearAuthSession, getRefreshToken } from '../../utils/auth';
+import { LogoutConfirmModal, ExitAdminConfirmModal } from '../../components';
 import {
   LayoutDashboard,
   Users,
-  Settings,
   Shield,
-  ArrowLeft,
   LogOut,
   X,
-  ExternalLink,
 } from 'lucide-react';
 import '../css/SideMenuAdmin.css';
 
@@ -32,6 +30,10 @@ function SideMenuAdmin({
   const navigate = useNavigate();
   const location = useLocation();
   const currentUser = propUser || getCurrentUser();
+
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showExitModal, setShowExitModal] = useState(false);
 
   // Khóa cuộn trang trên mobile khi mở drawer
   useEffect(() => {
@@ -56,14 +58,32 @@ function SideMenuAdmin({
     if (onClose) onClose();
   };
 
-  const handleLogout = async () => {
+  const handleOpenExitAdmin = () => {
+    if (onClose) onClose();
+    setShowExitModal(true);
+  };
+
+  const handleConfirmExitAdmin = () => {
+    setShowExitModal(false);
+    navigate('/');
+  };
+
+  const handleOpenLogout = () => {
+    if (onClose) onClose();
+    setShowLogoutModal(true);
+  };
+
+  const handleConfirmLogout = async () => {
     try {
+      setIsLoggingOut(true);
       const refreshToken = getRefreshToken();
       await authService.logout(refreshToken);
     } catch {
       // Bỏ qua lỗi kết nối khi đăng xuất
     } finally {
       clearAuthSession();
+      setIsLoggingOut(false);
+      setShowLogoutModal(false);
       navigate('/dang-nhap');
     }
   };
@@ -93,7 +113,15 @@ function SideMenuAdmin({
       <aside className={`admin-sidebar ${isOpen ? 'open' : ''}`} aria-label="Admin Navigation Sidebar">
         {/* 1. Header Sidebar: Logo & Nút đóng */}
         <div className="admin-sidebar-header">
-          <Link to="/" className="admin-logo-link" title="Về trang chủ K-Film">
+          <Link
+            to="/"
+            className="admin-logo-link"
+            title="Về trang chủ K-Film"
+            onClick={(e) => {
+              e.preventDefault();
+              handleOpenExitAdmin();
+            }}
+          >
             <img src={logoName} alt="K-Film Logo" className="admin-logo-img" />
           </Link>
 
@@ -136,23 +164,6 @@ function SideMenuAdmin({
               </button>
             </nav>
           </div>
-
-          {/* Phím tắt / Lối tắt người dùng */}
-          <div className="admin-nav-group">
-            <span className="admin-nav-label">LỐI TẮT WEBSITE</span>
-            <nav className="admin-nav-list">
-              <Link to="/" className="admin-nav-item" onClick={onClose}>
-                <ArrowLeft size={18} className="admin-nav-icon" />
-                <span className="admin-nav-text">Về trang chủ K-Film</span>
-                <ExternalLink size={14} className="admin-nav-subicon" />
-              </Link>
-
-              <Link to="/trang-ca-nhan" className="admin-nav-item" onClick={onClose}>
-                <Settings size={18} className="admin-nav-icon" />
-                <span className="admin-nav-text">Trang cá nhân của tôi</span>
-              </Link>
-            </nav>
-          </div>
         </div>
 
         {/* 3. Footer Sidebar: Thẻ thông tin Admin & Nút Đăng xuất */}
@@ -189,17 +200,49 @@ function SideMenuAdmin({
               </span>
             </div>
 
-            <button
-              type="button"
-              className="admin-logout-btn"
-              onClick={handleLogout}
-              title="Đăng xuất khỏi hệ thống"
-            >
-              <LogOut size={16} />
-            </button>
+            <div className="admin-user-actions">
+              <button
+                type="button"
+                className="admin-home-btn"
+                onClick={handleOpenExitAdmin}
+                title="Về trang chủ K-Film"
+                aria-label="Về trang chủ"
+              >
+                <i className="fa-solid fa-house"></i>
+              </button>
+
+              <button
+                type="button"
+                className="admin-logout-btn"
+                onClick={handleOpenLogout}
+                title="Đăng xuất khỏi hệ thống"
+                aria-label="Đăng xuất"
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
+
+      {/* Modal xác nhận đăng xuất tài khoản */}
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        onClose={() => {
+          if (!isLoggingOut) setShowLogoutModal(false);
+        }}
+        onConfirm={handleConfirmLogout}
+        isLoading={isLoggingOut}
+        userName={currentUser?.fullName || currentUser?.email}
+      />
+
+      {/* Modal xác nhận thoát khỏi chế độ quản trị viên */}
+      <ExitAdminConfirmModal
+        isOpen={showExitModal}
+        onClose={() => setShowExitModal(false)}
+        onConfirm={handleConfirmExitAdmin}
+        userName={currentUser?.fullName || currentUser?.email}
+      />
     </>
   );
 }
