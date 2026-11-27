@@ -35,3 +35,49 @@ export function formatEpisode(episodeCurrent, episodeTotal) {
 
   return str || (episodeTotal ? `${episodeTotal} Tập` : 'Đang cập nhật');
 }
+
+/**
+ * Format thời gian xem gần nhất (tương đối)
+ */
+export function formatWatchedTime(timeStr) {
+  if (!timeStr) return 'Gần đây';
+  try {
+    const d = new Date(timeStr);
+    if (isNaN(d.getTime())) return 'Gần đây';
+
+    const now = new Date();
+    const diffMs = now - d;
+    const diffMinutes = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMinutes / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMinutes < 1) return 'Vừa xong';
+    if (diffMinutes < 60) return `${diffMinutes} phút trước`;
+    if (diffHours < 24) return `${diffHours} giờ trước`;
+    if (diffDays === 1) return 'Hôm qua';
+    if (diffDays < 7) return `${diffDays} ngày trước`;
+
+    return d.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return 'Gần đây';
+  }
+}
+
+/**
+ * Format ngày giờ chi tiết (vd: 27/11/2026 lúc 20:00)
+ */
+export function formatDateTime(dateStr) {
+  if (!dateStr) return 'Chưa cập nhật';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} lúc ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch {
+    return String(dateStr);
+  }
+}

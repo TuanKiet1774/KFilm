@@ -7,7 +7,7 @@ import { HeroSlider, RankingRow, MovieRow } from '../components';
 import ErrorPage from './ErrorPage';
 import './css/Home.css';
 
-function Home({ onNavigateTab, onSelectFilm }) {
+function Home({ onSelectFilm }) {
   const navigate = useNavigate();
 
   useSEO({
@@ -148,10 +148,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         icon={<i className="fa-solid fa-film"></i>}
         films={singleFilms}
         cdnDomain={singleCdn}
-        onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('phim-le');
-          else navigate('/phim-le');
-        }}
+        onSeeMore={() => navigate('/phim-le')}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -162,10 +159,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         icon={<i className="fa-solid fa-tv"></i>}
         films={seriesFilms}
         cdnDomain={seriesCdn}
-        onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('phim-bo');
-          else navigate('/phim-bo');
-        }}
+        onSeeMore={() => navigate('/phim-bo')}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -176,10 +170,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         icon={<i className="fa-solid fa-clapperboard"></i>}
         films={shortFilms}
         cdnDomain={shortCdn}
-        onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('phim-ngan');
-          else navigate('/phim-ngan');
-        }}
+        onSeeMore={() => navigate('/phim-ngan')}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />
@@ -190,10 +181,7 @@ function Home({ onNavigateTab, onSelectFilm }) {
         icon={<i className="fa-solid fa-wand-magic-sparkles"></i>}
         films={cartoonFilms}
         cdnDomain={cartoonCdn}
-        onSeeMore={() => {
-          if (onNavigateTab) onNavigateTab('hoat-hinh');
-          else navigate('/hoat-hinh');
-        }}
+        onSeeMore={() => navigate('/hoat-hinh')}
         onSelectFilm={onSelectFilm}
         loading={loading}
       />

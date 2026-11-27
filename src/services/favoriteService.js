@@ -94,6 +94,23 @@ export const favoriteService = {
     const list = favoriteService.getFavorites();
     return list.some((item) => item.slug === slug);
   },
+
+  /**
+   * Chuyển đổi trạng thái yêu thích (thêm nếu chưa có, xóa nếu đã có)
+   * @param {Object} movie Thông tin phim
+   * @returns {boolean} true nếu hiện đang được lưu, false nếu đã xóa
+   */
+  toggleFavorite: (movie) => {
+    if (!movie || !movie.slug) return false;
+    const exists = favoriteService.isFavorite(movie.slug);
+    if (exists) {
+      favoriteService.removeFavorite(movie.slug);
+      return false;
+    } else {
+      favoriteService.addFavorite(movie);
+      return true;
+    }
+  },
 };
 
 export default favoriteService;

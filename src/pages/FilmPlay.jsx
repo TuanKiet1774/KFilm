@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { filmService, watchHistoryService } from '../services';
+import { filmService, watchHistoryService, favoriteService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
@@ -59,18 +59,7 @@ function FilmPlay() {
         setMovie(movieData);
         setEpisodes(epData);
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
-
-        // Kiểm tra trạng thái bookmark trong LocalStorage (chỉ khi đã đăng nhập)
-        try {
-          if (isUserLoggedIn()) {
-            const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-            setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
-          } else {
-            setIsBookmarked(false);
-          }
-        } catch {
-          setIsBookmarked(false);
-        }
+        setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
 
         // Tải tối đa 3 dãy phim đề xuất theo 3 thể loại đầu tiên của bộ phim
         const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
@@ -128,8 +117,14 @@ function FilmPlay() {
 
     fetchFilm();
 
+    const handleSyncFav = () => {
+      setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
+    };
+    window.addEventListener(FAVORITES_CHANGE_EVENT, handleSyncFav);
+
     return () => {
       isCancelled = true;
+      window.removeEventListener(FAVORITES_CHANGE_EVENT, handleSyncFav);
     };
   }, [slug]);
 
@@ -252,33 +247,8 @@ function FilmPlay() {
       setShowLoginPrompt(true);
       return;
     }
-    try {
-      const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-      const exists = savedFavorites.some((item) => item.slug === movie.slug);
-
-      let updated;
-      if (exists) {
-        updated = savedFavorites.filter((item) => item.slug !== movie.slug);
-        setIsBookmarked(false);
-      } else {
-        updated = [
-          {
-            slug: movie.slug,
-            name: movie.name,
-            origin_name: movie.origin_name,
-            thumb_url: movie.thumb_url,
-            poster_url: movie.poster_url,
-            year: movie.year,
-          },
-          ...savedFavorites,
-        ];
-        setIsBookmarked(true);
-      }
-      localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('kfilm_favorites_change'));
-    } catch (e) {
-      console.warn('Lỗi khi lưu bookmark:', e);
-    }
+    const isFav = favoriteService.toggleFavorite(movie);
+    setIsBookmarked(isFav);
   };
 
   // Tự động lưu tiến độ vào lịch sử xem phim

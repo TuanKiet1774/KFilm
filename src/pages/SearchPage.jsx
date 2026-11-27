@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { filmService } from '../services';
-import { DEFAULT_CDN_IMAGE } from '../utils/constants';
+import { DEFAULT_CDN_IMAGE, DEFAULT_GENRES } from '../utils/constants';
 import { useSEO } from '../utils/seo';
 import { MovieCard } from '../components';
 import ErrorPage from './ErrorPage';
@@ -11,22 +11,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import './css/SearchPage.css';
-
-// Danh sách thể loại dự phòng khi chưa tải xong từ API
-const DEFAULT_GENRES = [
-  { name: 'Hành Động', slug: 'hanh-dong' },
-  { name: 'Tình Cảm', slug: 'tinh-cam' },
-  { name: 'Hài Hước', slug: 'hai-huoc' },
-  { name: 'Cổ Trang', slug: 'co-trang' },
-  { name: 'Tâm Lý', slug: 'tam-ly' },
-  { name: 'Kinh Dị', slug: 'kinh-di' },
-  { name: 'Hoạt Hình', slug: 'hoat-hinh' },
-  { name: 'Viễn Tưởng', slug: 'vien-tuong' },
-  { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-  { name: 'Võ Thuật', slug: 'vo-thuat' },
-  { name: 'Hình Sự', slug: 'hinh-su' },
-  { name: 'Chiến Tranh', slug: 'chien-tranh' },
-];
 
 const PAGE_LIMIT = 25; 
 

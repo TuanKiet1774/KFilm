@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import {
   Header,
@@ -10,22 +10,22 @@ import {
   EditProfileModal,
   ChangePasswordModal,
 } from './components';
-import {
-  Home,
-  FilmCategoryPage,
-  GenrePage,
-  SearchPage,
-  FilmDetail,
-  FilmPlay,
-  ErrorPage,
-  LoginPage,
-  RegisterPage,
-  ProfilePage,
-  HistoryPage,
-  FavouritePage,
-  DashBoard,
-  Account,
-} from './pages';
+import Home from './pages/Home';
+import ErrorPage from './pages/ErrorPage';
+
+// Lazy loading các trang cho Code Splitting tối ưu dung lượng tải ban đầu
+const FilmCategoryPage = lazy(() => import('./pages/FilmCategoryPage'));
+const GenrePage = lazy(() => import('./pages/GenrePage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const FilmDetail = lazy(() => import('./pages/FilmDetail'));
+const FilmPlay = lazy(() => import('./pages/FilmPlay'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const FavouritePage = lazy(() => import('./pages/FavouritePage'));
+const DashBoard = lazy(() => import('./pages/Admin/DashBoard'));
+const Account = lazy(() => import('./pages/Admin/Account'));
 import { authService } from './services';
 import {
   AUTH_CHANGE_EVENT,
@@ -196,7 +196,14 @@ function App() {
       {/* Vùng nội dung chính tương ứng với từng URL Route */}
       <main className={`main-content ${isAuthPage ? 'auth-layout' : ''} ${isAdminPage ? 'admin-layout' : ''}`}>
         <ErrorBoundary key={location.pathname}>
-          <Routes>
+          <Suspense
+            fallback={
+              <div className="route-loading-fallback">
+                <div className="route-loading-spinner" />
+              </div>
+            }
+          >
+            <Routes>
           {/* Trang chủ: / */}
           <Route path="/" element={<Home onSelectFilm={handleSelectFilm} />} />
 
@@ -307,6 +314,7 @@ function App() {
           {/* Các đường dẫn không tồn tại hiển thị trang lỗi 404 */}
           <Route path="*" element={<ErrorPage type="404" />} />
         </Routes>
+        </Suspense>
         </ErrorBoundary>
       </main>
 

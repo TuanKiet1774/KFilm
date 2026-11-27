@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { filmService } from '../services';
+import { filmService, favoriteService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
@@ -114,17 +114,7 @@ function FilmDetail() {
         setEpisodes(epData);
         setActiveServerIndex(0);
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
-
-        try {
-          if (isUserLoggedIn()) {
-            const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-            setIsBookmarked(savedFavorites.some((item) => item.slug === slug));
-          } else {
-            setIsBookmarked(false);
-          }
-        } catch {
-          setIsBookmarked(false);
-        }
+        setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
 
         const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
         const validCats = categoriesData.filter((c) => c && c.slug).slice(0, 3);
@@ -181,8 +171,14 @@ function FilmDetail() {
 
     fetchFilm();
 
+    const handleSyncFav = () => {
+      setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
+    };
+    window.addEventListener(FAVORITES_CHANGE_EVENT, handleSyncFav);
+
     return () => {
       isCancelled = true;
+      window.removeEventListener(FAVORITES_CHANGE_EVENT, handleSyncFav);
     };
   }, [slug]);
 
@@ -192,33 +188,8 @@ function FilmDetail() {
       setShowLoginPrompt(true);
       return;
     }
-    try {
-      const savedFavorites = JSON.parse(localStorage.getItem('kfilm_favorites') || '[]');
-      const exists = savedFavorites.some((item) => item.slug === movie.slug);
-
-      let updated;
-      if (exists) {
-        updated = savedFavorites.filter((item) => item.slug !== movie.slug);
-        setIsBookmarked(false);
-      } else {
-        updated = [
-          {
-            slug: movie.slug,
-            name: movie.name,
-            origin_name: movie.origin_name,
-            thumb_url: movie.thumb_url,
-            poster_url: movie.poster_url,
-            year: movie.year,
-          },
-          ...savedFavorites,
-        ];
-        setIsBookmarked(true);
-      }
-      localStorage.setItem('kfilm_favorites', JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('kfilm_favorites_change'));
-    } catch (e) {
-      console.warn('Lỗi khi lưu bookmark:', e);
-    }
+    const isFav = favoriteService.toggleFavorite(movie);
+    setIsBookmarked(isFav);
   };
 
   const handleShare = () => {

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import logoName from '../assets/LogoName.png';
 import { filmService } from '../services';
+import { DEFAULT_GENRES } from '../utils/constants';
 import {
   Search,
   User,
@@ -20,23 +21,6 @@ import {
 } from 'lucide-react';
 import SideMenu from './SideMenu';
 import './css/Header.css';
-
-// Danh sách thể loại dự phòng khi chưa tải xong từ API
-const DEFAULT_GENRES = [
-  { name: 'Hành Động', slug: 'hanh-dong' },
-  { name: 'Tình Cảm', slug: 'tinh-cam' },
-  { name: 'Hài Hước', slug: 'hai-huoc' },
-  { name: 'Cổ Trang', slug: 'co-trang' },
-  { name: 'Tâm Lý', slug: 'tam-ly' },
-  { name: 'Kinh Dị', slug: 'kinh-di' },
-  { name: 'Hoạt Hình', slug: 'hoat-hinh' },
-  { name: 'Viễn Tưởng', slug: 'vien-tuong' },
-  { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-  { name: 'Võ Thuật', slug: 'vo-thuat' },
-  { name: 'Hình Sự', slug: 'hinh-su' },
-  { name: 'Chiến Tranh', slug: 'chien-tranh' },
-];
-
 
 function Header({
   activeTab: activeTabProp,

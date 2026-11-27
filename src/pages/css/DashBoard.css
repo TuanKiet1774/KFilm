@@ -376,13 +376,16 @@
 .provider-progress-bar {
   height: 100%;
   border-radius: 6px;
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+  transition: width 0.5s ease;
 }
 
 .provider-progress-bar.google {
   background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
 }
 
-.provider-progress-bar.email {
+.provider-progress-bar.email,
+.provider-progress-bar.local {
   background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
 }
 

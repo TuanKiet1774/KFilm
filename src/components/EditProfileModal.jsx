@@ -2,57 +2,8 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { User, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { userService } from '../services';
 import { updateStoredUser } from '../utils/auth';
+import { PRESET_AVATARS } from '../utils/avatars';
 import './css/EditProfileModal.css';
-
-// Import ảnh đại diện từ thư mục assets/Avatar
-import conan1 from '../assets/Avatar/Conan (1).jpg';
-import conan2 from '../assets/Avatar/Conan (2).jpg';
-import conan3 from '../assets/Avatar/Conan (3).jpg';
-import conan4 from '../assets/Avatar/Conan (4).jpg';
-import doraemon1 from '../assets/Avatar/Doraemon (1).jpg';
-import doraemon2 from '../assets/Avatar/Doraemon (2).jpg';
-import doraemon3 from '../assets/Avatar/Doraemon (3).jpg';
-import chiikawaZootopia1 from '../assets/Avatar/Chiikawa x Zootopia (1).jpg';
-import chiikawaZootopia2 from '../assets/Avatar/Chiikawa x Zootopia (2).jpg';
-
-const PRESET_AVATARS = [
-  {
-    name: 'Conan 1',
-    url: conan1,
-  },
-  {
-    name: 'Conan 2',
-    url: conan2,
-  },
-  {
-    name: 'Conan 3',
-    url: conan3,
-  },
-  {
-    name: 'Conan 4',
-    url: conan4,
-  },
-  {
-    name: 'Doraemon 1',
-    url: doraemon1,
-  },
-  {
-    name: 'Doraemon 2',
-    url: doraemon2,
-  },
-  {
-    name: 'Doraemon 3',
-    url: doraemon3,
-  },
-  {
-    name: 'Chiikawa Judy',
-    url: chiikawaZootopia1,
-  },
-  {
-    name: 'Chiikawa Nick',
-    url: chiikawaZootopia2,
-  },
-];
 
 const ALL_AVATARS = [
   {
