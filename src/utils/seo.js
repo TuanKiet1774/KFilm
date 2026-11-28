@@ -5,6 +5,7 @@ export const DEFAULT_DESCRIPTION =
   "K'Film - Nền tảng xem phim trực tuyến miễn phí với kho phim đa dạng: phim lẻ, phim bộ, hoạt hình anime chất lượng cao Full HD, vietsub và thuyết minh nhanh nhất.";
 export const DEFAULT_KEYWORDS =
   'xem phim, phim online, phim hay, phim moi, phim bo, phim le, hoat hinh, anime, kfilm, xem phim mien phi';
+export const DEFAULT_IMAGE = 'https://i.postimg.cc/prjyNvgt/kfilm.jpg';
 export const SITE_NAME = "K'Film";
 
 /**
@@ -45,7 +46,7 @@ export function useSEO({
   title,
   description = DEFAULT_DESCRIPTION,
   keywords = DEFAULT_KEYWORDS,
-  image,
+  image = DEFAULT_IMAGE,
   url,
   type = 'website',
 } = {}) {
@@ -63,14 +64,22 @@ export function useSEO({
       updateTag('meta[name="keywords"]', 'name', 'keywords', keywords);
     }
 
+    const finalImage = image || DEFAULT_IMAGE;
+    if (finalImage) {
+      updateTag('meta[name="image"]', 'name', 'image', finalImage);
+      updateTag('link[rel="image_src"]', 'rel', 'image_src', finalImage);
+    }
+
     // 3. Open Graph Tags
     updateTag('meta[property="og:title"]', 'property', 'og:title', formattedTitle);
     updateTag('meta[property="og:description"]', 'property', 'og:description', description);
     updateTag('meta[property="og:type"]', 'property', 'og:type', type);
     updateTag('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_NAME);
 
-    if (image) {
-      updateTag('meta[property="og:image"]', 'property', 'og:image', image);
+    if (finalImage) {
+      updateTag('meta[property="og:image"]', 'property', 'og:image', finalImage);
+      updateTag('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', finalImage);
+      updateTag('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/jpeg');
     }
 
     const currentUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
@@ -83,8 +92,8 @@ export function useSEO({
     updateTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
     updateTag('meta[name="twitter:title"]', 'name', 'twitter:title', formattedTitle);
     updateTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
-    if (image) {
-      updateTag('meta[name="twitter:image"]', 'name', 'twitter:image', image);
+    if (finalImage) {
+      updateTag('meta[name="twitter:image"]', 'name', 'twitter:image', finalImage);
     }
   }, [title, description, keywords, image, url, type]);
 }
