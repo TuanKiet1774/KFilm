@@ -383,8 +383,21 @@ function SideMenu({
             title={currentUser ? currentUser.fullName || currentUser.email : 'Đăng nhập tài khoản'}
           >
             <div className="user-avatar-circle">
+              {currentUser?.avatarUrl ? (
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.fullName || 'User Avatar'}
+                  className="user-avatar-img"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextElementSibling) {
+                      e.currentTarget.nextElementSibling.style.display = 'inline';
+                    }
+                  }}
+                />
+              ) : null}
               {currentUser ? (
-                <span>
+                <span style={{ display: currentUser.avatarUrl ? 'none' : 'inline' }}>
                   {(currentUser.fullName || currentUser.email || 'U').charAt(0).toUpperCase()}
                 </span>
               ) : (
