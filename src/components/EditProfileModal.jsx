@@ -1,20 +1,9 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { User, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { User, Mail, Globe, X, Check, Loader2, Sparkles, Shield } from 'lucide-react';
 import { userService } from '../services';
 import { updateStoredUser } from '../utils/auth';
 import { PRESET_AVATARS } from '../utils/avatars';
 import './css/EditProfileModal.css';
-
-const ALL_AVATARS = [
-  {
-    name: 'Mặc định',
-    url: '',
-  },
-  ...PRESET_AVATARS,
-];
-
-// 11 slots relative offsets quanh tâm [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
-const OFFSETS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 
 export default function EditProfileModal({
   isOpen,
@@ -24,147 +13,22 @@ export default function EditProfileModal({
   onShowToast,
 }) {
   const [fullName, setFullName] = useState(() => currentUser?.fullName || '');
-  const [selectedIndex, setSelectedIndex] = useState(() => {
-    if (!currentUser?.avatarUrl) return 0;
-    const idx = ALL_AVATARS.findIndex((p) => p.url === currentUser?.avatarUrl);
-    return idx >= 0 ? idx : 0;
-  });
   const [avatarUrl, setAvatarUrl] = useState(() => currentUser?.avatarUrl || '');
-  const [dragX, setDragX] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [stepWidth, setStepWidth] = useState(88);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Refs điều khiển Animation & Drag
-  const isTransitioningRef = useRef(false);
-  const isDraggingRef = useRef(false);
-  const startXRef = useRef(0);
-  const hasMovedRef = useRef(false);
-
   // Chữ cái đầu hiển thị khi không có ảnh avatar
   const userInitials = useMemo(() => {
-    const name = fullName || currentUser?.fullName || currentUser?.email || 'K';
+    const name = fullName.trim() || currentUser?.fullName || currentUser?.email || 'K';
     return name.trim().charAt(0).toUpperCase();
   }, [fullName, currentUser]);
 
-  // Điều chỉnh stepWidth theo độ rộng màn hình
-  useEffect(() => {
-    const handleResize = () => {
-      setStepWidth(window.innerWidth <= 350 ? 74 : 88);
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Tiến tới avatar tiếp theo trong vòng lặp liên tục
-  const handleNext = () => {
-    if (isTransitioningRef.current) return;
-    isTransitioningRef.current = true;
-    setIsAnimating(true);
-    const step = window.innerWidth <= 350 ? 74 : 88;
-    setDragX(-step);
-
-    setTimeout(() => {
-      setIsAnimating(false);
-      setDragX(0);
-      setSelectedIndex((prev) => {
-        const next = (prev + 1) % ALL_AVATARS.length;
-        setAvatarUrl(ALL_AVATARS[next].url);
-        return next;
-      });
-      isTransitioningRef.current = false;
-    }, 280);
-  };
-
-  // Lùi về avatar trước đó trong vòng lặp liên tục
-  const handlePrev = () => {
-    if (isTransitioningRef.current) return;
-    isTransitioningRef.current = true;
-    setIsAnimating(true);
-    const step = window.innerWidth <= 350 ? 74 : 88;
-    setDragX(step);
-
-    setTimeout(() => {
-      setIsAnimating(false);
-      setDragX(0);
-      setSelectedIndex((prev) => {
-        const next = (prev - 1 + ALL_AVATARS.length) % ALL_AVATARS.length;
-        setAvatarUrl(ALL_AVATARS[next].url);
-        return next;
-      });
-      isTransitioningRef.current = false;
-    }, 280);
-  };
-
-  // Chọn avatar khi click trực tiếp vào một item trong dãy
-  const handleItemClick = (k) => {
-    if (isTransitioningRef.current || k === 0) return;
-    isTransitioningRef.current = true;
-    setIsAnimating(true);
-    const step = window.innerWidth <= 350 ? 74 : 88;
-    setDragX(-k * step);
-
-    setTimeout(() => {
-      setIsAnimating(false);
-      setDragX(0);
-      setSelectedIndex((prev) => {
-        const next =
-          ((prev + k) % ALL_AVATARS.length + ALL_AVATARS.length) % ALL_AVATARS.length;
-        setAvatarUrl(ALL_AVATARS[next].url);
-        return next;
-      });
-      isTransitioningRef.current = false;
-    }, 280);
-  };
-
-  // Kéo chuột hoặc vuốt cảm ứng trên Slider
-  const handleDragStart = (clientX) => {
-    if (isTransitioningRef.current) return;
-    isDraggingRef.current = true;
-    hasMovedRef.current = false;
-    startXRef.current = clientX;
-    setIsAnimating(false);
-  };
-
-  const handleDragMove = (clientX) => {
-    if (!isDraggingRef.current) return;
-    const dx = clientX - startXRef.current;
-    if (Math.abs(dx) > 4) {
-      hasMovedRef.current = true;
-    }
-    setDragX(dx);
-  };
-
-  const handleDragEnd = () => {
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
-    const step = window.innerWidth <= 350 ? 74 : 88;
-    const threshold = step * 0.35;
-
-    if (dragX < -threshold) {
-      handleNext();
-    } else if (dragX > threshold) {
-      handlePrev();
-    } else {
-      setIsAnimating(true);
-      setDragX(0);
-      setTimeout(() => {
-        setIsAnimating(false);
-      }, 200);
-    }
-  };
-
-  const handleWheel = (e) => {
-    if (isTransitioningRef.current) return;
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (delta > 25) {
-      handleNext();
-    } else if (delta < -25) {
-      handlePrev();
-    }
-  };
+  const isAdmin = Boolean(
+    currentUser?.role === 'ADMIN' ||
+    currentUser?.role === 'ROLE_ADMIN' ||
+    currentUser?.roles?.includes('ADMIN') ||
+    currentUser?.roles?.includes('ROLE_ADMIN')
+  );
 
   // Khóa cuộn trang và lắng nghe phím ESC
   useEffect(() => {
@@ -242,9 +106,21 @@ export default function EditProfileModal({
         onClick={isSaving ? undefined : onClose}
       />
 
-      <div className="profile-modal-card">
-        {/* Tiêu đề phía trên, nằm bên trái modal */}
-        <div className="edit-profile-top-header">
+      <div className="profile-modal-card edit-profile-card">
+        {/* Nút đóng X góc trên bên phải */}
+        <button
+          type="button"
+          className="profile-modal-close-btn"
+          onClick={onClose}
+          disabled={isSaving}
+          title="Đóng (ESC)"
+          aria-label="Đóng"
+        >
+          <X size={16} />
+        </button>
+
+        {/* Tiêu đề & Giới thiệu */}
+        <div className="edit-profile-header">
           <h3 id="edit-profile-title" className="edit-profile-title">
             Chỉnh Sửa Thông Tin
           </h3>
@@ -257,107 +133,62 @@ export default function EditProfileModal({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="profile-modal-form">
-          {/* 1. Slide chọn ảnh đại diện dạng Carousel */}
-          <div className="profile-carousel-section">
-            {/* Slider container với con trỏ tam giác tại vị trí tâm */}
+        {/* Card xem trước hồ sơ thời gian thực (Live Profile Preview Hero) */}
+        <div className="edit-profile-preview-card">
+          <div className="edit-preview-avatar-box">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={fullName || 'Avatar'}
+                className="edit-preview-avatar-img"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  if (e.currentTarget.nextElementSibling) {
+                    e.currentTarget.nextElementSibling.style.display = 'flex';
+                  }
+                }}
+              />
+            ) : null}
             <div
-              className="profile-carousel-wrapper"
-              onMouseDown={(e) => handleDragStart(e.pageX)}
-              onMouseMove={(e) => handleDragMove(e.pageX)}
-              onMouseUp={handleDragEnd}
-              onMouseLeave={handleDragEnd}
-              onTouchStart={(e) => handleDragStart(e.touches[0].pageX)}
-              onTouchMove={(e) => handleDragMove(e.touches[0].pageX)}
-              onTouchEnd={handleDragEnd}
-              onWheel={handleWheel}
+              className="edit-preview-avatar-fallback"
+              style={{ display: avatarUrl ? 'none' : 'flex' }}
             >
-              {/* Nút lùi về trước (luôn hoạt động, quay vòng liên tục) */}
-              <button
-                type="button"
-                className="profile-carousel-arrow left"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handlePrev();
-                }}
-                title="Avatar trước"
-                aria-label="Avatar trước"
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              {/* Hình tam giác chỉ thị vị trí avatar được chọn */}
-              <div className="profile-carousel-indicator-triangle" aria-hidden="true" />
-
-              {/* Dãy ảnh avatar vòng tròn vô tận bằng Transform relative offsets */}
-              <div className="profile-carousel-stage">
-                {OFFSETS.map((k) => {
-                  const avatarIndex =
-                    ((selectedIndex + k) % ALL_AVATARS.length + ALL_AVATARS.length) %
-                    ALL_AVATARS.length;
-                  const item = ALL_AVATARS[avatarIndex];
-                  const isSelected = k === 0;
-
-                  return (
-                    <button
-                      key={`slot-${k}-${item.name}`}
-                      type="button"
-                      className={`profile-carousel-item ${isSelected ? 'is-selected' : ''}`}
-                      style={{
-                        transform: `translate3d(calc(-50% + ${k * stepWidth + dragX}px), -50%, 0)`,
-                        transition: isAnimating
-                          ? 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)'
-                          : 'none',
-                        zIndex: isSelected ? 8 : 4 - Math.abs(k),
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!hasMovedRef.current) {
-                          handleItemClick(k);
-                        }
-                      }}
-                      title={item.name}
-                      aria-label={item.name}
-                    >
-                      <div className="profile-carousel-thumb">
-                        {item.url ? (
-                          <img
-                            src={item.url}
-                            alt={item.name}
-                            className="profile-carousel-img"
-                            loading="lazy"
-                            draggable="false"
-                          />
-                        ) : (
-                          <div className="profile-carousel-fallback">
-                            <span>{userInitials}</span>
-                          </div>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Nút tiến tới tiếp theo (luôn hoạt động, quay vòng liên tục) */}
-              <button
-                type="button"
-                className="profile-carousel-arrow right"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleNext();
-                }}
-                title="Avatar tiếp theo"
-                aria-label="Avatar tiếp theo"
-              >
-                <ChevronRight size={16} />
-              </button>
+              <span>{userInitials}</span>
             </div>
+            <div className="edit-preview-status-dot" title="Đang trực tuyến" />
           </div>
 
-          {/* 2. Họ và tên */}
+          <div className="edit-preview-info">
+            <span className="edit-preview-name">
+              {fullName.trim() || currentUser?.fullName || 'Người dùng K-FILM'}
+            </span>
+            <span className="edit-preview-email">
+              <Mail size={12} />
+              <span>{currentUser?.email || 'Chưa cập nhật email'}</span>
+            </span>
+
+            <div className="edit-preview-badges">
+              <span className={`edit-badge-pill provider ${(currentUser?.provider || 'LOCAL').toLowerCase()}`}>
+                <Globe size={11} />
+                <span>
+                  {currentUser?.provider === 'GOOGLE'
+                    ? 'Google'
+                    : currentUser?.provider === 'FACEBOOK'
+                    ? 'Facebook'
+                    : 'Tài khoản K-Film'}
+                </span>
+              </span>
+
+              <span className={`edit-badge-pill role ${isAdmin ? 'admin' : 'member'}`}>
+                {isAdmin ? <Shield size={11} /> : <User size={11} />}
+                <span>{isAdmin ? 'Quản trị viên' : 'Thành viên'}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="profile-modal-form">
+          {/* 1. Họ và tên người dùng */}
           <div className="profile-modal-field">
             <label htmlFor="edit-fullName" className="profile-modal-label">
               Họ và tên <span className="required-star">*</span>
@@ -370,12 +201,98 @@ export default function EditProfileModal({
                 className="profile-modal-input"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Nhập họ và tên của bạn"
+                placeholder="Nhập họ và tên của bạn..."
                 disabled={isSaving}
                 maxLength={50}
                 required
                 autoFocus
               />
+            </div>
+          </div>
+
+          {/* 2. Đường dẫn ảnh đại diện (Avatar URL) */}
+          <div className="profile-modal-field">
+            <div className="profile-modal-label-row">
+              <label htmlFor="edit-avatarUrl" className="profile-modal-label">
+                URL Ảnh
+              </label>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  className="edit-clear-link-btn"
+                  onClick={() => setAvatarUrl('')}
+                  title="Xóa link ảnh để dùng chữ cái mặc định"
+                >
+                  <X size={12} />
+                  <span>Ảnh mặc định</span>
+                </button>
+              )}
+            </div>
+            <div className="profile-modal-input-wrap">
+              <Globe size={16} className="profile-input-icon" />
+              <input
+                id="edit-avatarUrl"
+                type="text"
+                className="profile-modal-input"
+                value={avatarUrl}
+                onChange={(e) => setAvatarUrl(e.target.value)}
+                placeholder="Dán link ảnh (https://...) hoặc chọn ảnh mẫu bên dưới..."
+                disabled={isSaving}
+                autoComplete="off"
+                spellCheck="false"
+              />
+            </div>
+          </div>
+
+          {/* 3. Bộ sưu tập ảnh mẫu có sẵn */}
+          <div className="edit-preset-section">
+            <div className="edit-preset-header">
+              <span>Chọn ảnh mẫu:</span>
+            </div>
+
+            <div className="edit-preset-grid">
+              {/* Nút avatar Mặc định (chữ cái) */}
+              <button
+                type="button"
+                className={`edit-preset-item ${!avatarUrl ? 'is-active' : ''}`}
+                onClick={() => setAvatarUrl('')}
+                title="Mặc định: Dùng chữ cái viết tắt"
+              >
+                <div className="edit-preset-thumb fallback">
+                  <span>{userInitials}</span>
+                </div>
+                {!avatarUrl && (
+                  <span className="edit-preset-check" aria-hidden="true">
+                    <Check size={11} strokeWidth={3} />
+                  </span>
+                )}
+              </button>
+
+              {/* Danh sách các avatar mẫu trong PRESET_AVATARS */}
+              {PRESET_AVATARS.map((preset, idx) => {
+                const isSelected = avatarUrl === preset.url;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`edit-preset-item ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => setAvatarUrl(preset.url)}
+                    title={preset.name}
+                  >
+                    <img
+                      src={preset.url}
+                      alt={preset.name}
+                      className="edit-preset-img"
+                      loading="lazy"
+                    />
+                    {isSelected && (
+                      <span className="edit-preset-check" aria-hidden="true">
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -401,9 +318,7 @@ export default function EditProfileModal({
                   <span>Đang lưu...</span>
                 </>
               ) : (
-                <>
-                  <span>Lưu thay đổi</span>
-                </>
+                <span>Lưu thay đổi</span>
               )}
             </button>
           </div>
