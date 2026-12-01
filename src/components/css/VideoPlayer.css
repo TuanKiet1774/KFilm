@@ -12,7 +12,22 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  outline: none;
   font-family: inherit;
+}
+
+.kfilm-player *,
+.kfilm-player *::before,
+.kfilm-player *::after {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.kfilm-player *:focus,
+.kfilm-player *:active {
+  outline: none;
 }
 
 .kfilm-player.controls-hidden {
@@ -41,6 +56,10 @@
   background: #000000;
   cursor: pointer;
   touch-action: manipulation;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .kfilm-player.controls-hidden .kfilm-video-element {
@@ -159,30 +178,6 @@
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.kfilm-source-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 7px;
-  background: rgba(20, 23, 36, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e5e7eb;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.kfilm-source-switch-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
 }
 
 /* Nút Play lớn chính giữa */
@@ -901,11 +896,6 @@
    ======================================================== */
 @media (max-width: 768px) {
   .kfilm-volume-slider {
-    display: none;
-  }
-
-  .kfilm-btn-desktop-only,
-  .kfilm-source-switch-btn {
     display: none;
   }
 

@@ -12,7 +12,6 @@ import {
   Minimize,
   Settings,
   PictureInPicture2,
-  RectangleHorizontal,
   SkipForward,
   Loader2,
   AlertTriangle,
@@ -65,8 +64,6 @@ export default function VideoPlayer({
   hasNextEpisode = false,
   onNextEpisode,
   onProgress,
-  isTheaterMode = false,
-  onToggleTheater,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -151,7 +148,9 @@ export default function VideoPlayer({
 
   const isPipSupported =
     typeof document !== 'undefined' &&
-    Boolean(document.pictureInPictureEnabled);
+    (Boolean(document.pictureInPictureEnabled) ||
+      (typeof HTMLVideoElement !== 'undefined' &&
+        typeof HTMLVideoElement.prototype.webkitSetPresentationMode === 'function'));
 
   // Gửi tiến trình xem về parent (FilmPlay)
   const emitProgress = useCallback((time, dur, forceCompleted = false) => {
@@ -670,8 +669,14 @@ export default function VideoPlayer({
     try {
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
-      } else {
+      } else if (typeof video.requestPictureInPicture === 'function') {
         await video.requestPictureInPicture();
+      } else if (typeof video.webkitSetPresentationMode === 'function') {
+        const nextMode =
+          video.webkitPresentationMode === 'picture-in-picture'
+            ? 'inline'
+            : 'picture-in-picture';
+        video.webkitSetPresentationMode(nextMode);
       }
     } catch {
       // Trình duyệt chưa cho phép PiP khi chưa tải metadata
@@ -802,12 +807,6 @@ export default function VideoPlayer({
           e.preventDefault();
           toggleFullscreen();
           break;
-        case 't':
-          if (onToggleTheater) {
-            e.preventDefault();
-            onToggleTheater();
-          }
-          break;
         default:
           break;
       }
@@ -825,7 +824,6 @@ export default function VideoPlayer({
     volume,
     toggleMute,
     toggleFullscreen,
-    onToggleTheater,
     resetControlsTimer,
   ]);
 
@@ -951,21 +949,6 @@ export default function VideoPlayer({
           <span className="kfilm-player-movie-name">{title}</span>
           {episodeName && <span className="kfilm-player-ep-tag">{episodeName}</span>}
         </div>
-
-        {embedSrc && (
-          <button
-            type="button"
-            className="kfilm-source-switch-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSwitchMode('embed');
-            }}
-            title="Chuyển sang trình phát dự phòng"
-          >
-            <MonitorPlay size={13} />
-            <span>Nguồn dự phòng</span>
-          </button>
-        )}
       </div>
 
       {/* Hiệu ứng tua nhanh -10s / +10s */}
@@ -1332,29 +1315,16 @@ export default function VideoPlayer({
               )}
             </div>
 
-            {/* Picture-in-Picture */}
+            {/* Picture-in-Picture (hiển thị trên cả điện thoại và desktop) */}
             {isPipSupported && (
               <button
                 type="button"
-                className="kfilm-btn kfilm-btn-desktop-only"
+                className="kfilm-btn"
                 onClick={togglePiP}
                 title="Thu nhỏ nổi (Picture-in-Picture)"
                 aria-label="Picture in Picture"
               >
                 <PictureInPicture2 size={18} />
-              </button>
-            )}
-
-            {/* Chế độ Rạp chiếu (Theater Mode) */}
-            {onToggleTheater && (
-              <button
-                type="button"
-                className={`kfilm-btn kfilm-btn-desktop-only ${isTheaterMode ? 'active' : ''}`}
-                onClick={onToggleTheater}
-                title={isTheaterMode ? 'Thu gọn khung phát (T)' : 'Chế độ Rạp chiếu (T)'}
-                aria-label="Chế độ Rạp chiếu"
-              >
-                <RectangleHorizontal size={19} />
               </button>
             )}
 

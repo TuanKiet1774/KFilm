@@ -37,7 +37,6 @@ function FilmPlay() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
-  const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [remoteProgress, setRemoteProgress] = useState(null);
 
   // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
@@ -418,7 +417,7 @@ function FilmPlay() {
         </div>
 
         {/* 1. MÀN HÌNH XEM PHIM (TRÌNH PHÁT TỰ THIẾT LẬP K'FILM) */}
-        <section className={`play-stage-section ${isTheaterMode ? 'theater-mode' : ''}`}>
+        <section className="play-stage-section">
           <div className="play-video-wrapper">
             <VideoPlayer
               key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}-${initialResumeTime > 0 ? 'resume' : 'fresh'}`}
@@ -431,8 +430,6 @@ function FilmPlay() {
               hasNextEpisode={hasNextEpisode}
               onNextEpisode={() => handleSelectEpisode(activeEpisodeIndex + 1)}
               onProgress={handlePlayerProgress}
-              isTheaterMode={isTheaterMode}
-              onToggleTheater={() => setIsTheaterMode((prev) => !prev)}
             />
           </div>
 
