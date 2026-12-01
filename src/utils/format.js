@@ -81,3 +81,21 @@ export function formatDateTime(dateStr) {
     return String(dateStr);
   }
 }
+
+/**
+ * Format thời lượng giây thành MM:SS hoặc H:MM:SS cho trình phát video
+ * @param {number} totalSeconds
+ * @returns {string}
+ */
+export function formatVideoTime(totalSeconds) {
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return '00:00';
+  const secs = Math.floor(totalSeconds);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  if (h > 0) {
+    return `${h}:${pad(m)}:${pad(s)}`;
+  }
+  return `${pad(m)}:${pad(s)}`;
+}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { filmService, favoriteService, FAVORITES_CHANGE_EVENT } from '../services';
+import { filmService, favoriteService, watchHistoryService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
@@ -55,6 +55,7 @@ function FilmDetail() {
   const [expandSynopsis, setExpandSynopsis] = useState(false);
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [remoteProgress, setRemoteProgress] = useState(null);
 
   const filmTitle = movie
     ? `${movie.name}${movie.origin_name ? ` (${movie.origin_name})` : ''}${movie.year ? ` - ${movie.year}` : ''}`
@@ -182,6 +183,24 @@ function FilmDetail() {
     };
   }, [slug]);
 
+  useEffect(() => {
+    let isCancelled = false;
+    if (!slug || !isUserLoggedIn()) return undefined;
+
+    watchHistoryService
+      .getProgress(slug)
+      .then((prog) => {
+        if (!isCancelled && prog) {
+          setRemoteProgress(prog);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [slug]);
+
   const handleToggleBookmark = () => {
     if (!movie) return;
     if (!isUserLoggedIn()) {
@@ -204,11 +223,15 @@ function FilmDetail() {
 
   const handleWatchNow = () => {
     if (!movie?.slug) return;
-    const targetServer = episodes[activeServerIndex] || episodes[0];
-    const firstEp = targetServer?.server_data?.[0];
+    const savedProgress = watchHistoryService.getBestProgress(movie.slug, remoteProgress);
+    const { serverIndex, episode } = watchHistoryService.resolveTargetPlayback(
+      episodes,
+      savedProgress,
+      activeServerIndex
+    );
     const params = new URLSearchParams();
-    if (firstEp?.slug) params.set('tap', firstEp.slug);
-    if (activeServerIndex > 0) params.set('server', String(activeServerIndex));
+    if (episode?.slug) params.set('tap', episode.slug);
+    if (serverIndex > 0) params.set('server', String(serverIndex));
     const query = params.toString();
     navigate(`/xem-phim/${movie.slug}${query ? `?${query}` : ''}`);
   };

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { User, Mail, Globe, X, Check, Loader2, Sparkles, Shield } from 'lucide-react';
+import { User, Mail, Globe, X, Check, Loader2, Shield } from 'lucide-react';
 import { userService } from '../services';
 import { updateStoredUser } from '../utils/auth';
 import { PRESET_AVATARS } from '../utils/avatars';

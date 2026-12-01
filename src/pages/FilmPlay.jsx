@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { filmService, watchHistoryService, favoriteService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
@@ -6,6 +6,7 @@ import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
 import { MovieRow, LoginRequiredModal } from '../components';
+import VideoPlayer from '../components/VideoPlayer';
 import ErrorPage from './ErrorPage';
 import {
   Tv,
@@ -14,7 +15,6 @@ import {
   Bookmark,
   Share2,
   Check,
-  Film,
 } from 'lucide-react';
 import './css/FilmPlay.css';
 
@@ -37,6 +37,8 @@ function FilmPlay() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [remoteProgress, setRemoteProgress] = useState(null);
 
   // Tải thông tin phim, danh sách tập và các dãy phim đề xuất theo thể loại
   useEffect(() => {
@@ -128,6 +130,30 @@ function FilmPlay() {
     };
   }, [slug]);
 
+  // Đồng bộ tiến độ xem từ máy chủ nếu đã đăng nhập
+  useEffect(() => {
+    let isCancelled = false;
+    if (!slug || !isUserLoggedIn()) return undefined;
+
+    watchHistoryService
+      .getProgress(slug)
+      .then((prog) => {
+        if (!isCancelled && prog) {
+          setRemoteProgress(prog);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [slug]);
+
+  const savedProgress = useMemo(
+    () => watchHistoryService.getBestProgress(slug, remoteProgress),
+    [slug, remoteProgress]
+  );
+
   // Suy ra server & tập phim hiện tại trực tiếp từ URL query (?tap=...&server=...) hoặc từ lịch sử xem
   const activeServerIndex = useMemo(() => {
     if (!episodes || episodes.length === 0) return 0;
@@ -136,13 +162,8 @@ function FilmPlay() {
       const parsed = parseInt(serverParam, 10);
       return !Number.isNaN(parsed) && parsed >= 0 && parsed < episodes.length ? parsed : 0;
     }
-    // Khôi phục server đã xem trước đó nếu có trong lịch sử xem
-    const saved = watchHistoryService.getLocalProgress(slug);
-    if (saved && saved.serverIndex !== undefined && saved.serverIndex >= 0 && saved.serverIndex < episodes.length) {
-      return saved.serverIndex;
-    }
-    return 0;
-  }, [episodes, searchParams, slug]);
+    return watchHistoryService.resolveTargetPlayback(episodes, savedProgress).serverIndex;
+  }, [episodes, searchParams, savedProgress]);
 
   const currentServer = episodes[activeServerIndex] || episodes[0] || null;
   const episodeList = useMemo(
@@ -158,20 +179,27 @@ function FilmPlay() {
         (ep) => ep.slug === tapParam || ep.name === tapParam
       );
       if (foundIdx !== -1) return foundIdx;
-    } else {
-      // Khôi phục tập đã xem dở nếu có trong lịch sử xem
-      const saved = watchHistoryService.getLocalProgress(slug);
-      if (saved?.episodeName) {
-        const foundIdx = episodeList.findIndex(
-          (ep) => ep.slug === saved.episodeName || ep.name === saved.episodeName
-        );
-        if (foundIdx !== -1) return foundIdx;
-      }
     }
-    return 0;
-  }, [episodeList, searchParams, slug]);
+    return watchHistoryService.resolveTargetPlayback(episodes, savedProgress, activeServerIndex).episodeIndex;
+  }, [episodeList, searchParams, episodes, savedProgress, activeServerIndex]);
 
   const currentEpisode = episodeList[activeEpisodeIndex] || episodeList[0] || null;
+
+  // Lấy thời gian đã xem dở (giây) cho tập phim hiện tại để trình phát đề xuất "Tiếp tục xem"
+  const initialResumeTime = useMemo(() => {
+    if (!savedProgress || !currentEpisode) return 0;
+    const isSameEpisode =
+      savedProgress.episodeName === currentEpisode.name ||
+      savedProgress.episodeName === currentEpisode.slug ||
+      savedProgress.currentEpisode === activeEpisodeIndex + 1;
+    if (!isSameEpisode) return 0;
+    const t = Number(savedProgress.currentTime || 0);
+    const d = Number(savedProgress.duration || 0);
+    if (t >= 5 && (!d || t < d - 15)) {
+      return t;
+    }
+    return 0;
+  }, [savedProgress, currentEpisode, activeEpisodeIndex]);
 
   const playTitle = movie
     ? `Xem phim ${movie.name}${currentEpisode?.name ? ` - ${currentEpisode.name}` : ''}`
@@ -251,12 +279,10 @@ function FilmPlay() {
     setIsBookmarked(isFav);
   };
 
-  // Tự động lưu tiến độ vào lịch sử xem phim
-  useEffect(() => {
-    if (!movie?.slug || !currentEpisode) return;
-
-    // Trì hoãn 5 giây để chỉ ghi nhận khi người dùng thực sự xem phim, tránh trường hợp vừa click vào rồi thoát
-    const timer = setTimeout(() => {
+  // Ghi nhận tiến độ xem phim thực tế từ trình phát video
+  const handlePlayerProgress = useCallback(
+    (time, dur, isCompleted = false) => {
+      if (!movie?.slug || !currentEpisode) return;
       const epName =
         currentEpisode.name ||
         (activeEpisodeIndex >= 0 ? `Tập ${activeEpisodeIndex + 1}` : 'Tập 1');
@@ -271,17 +297,41 @@ function FilmPlay() {
           episodeName: epName,
           serverIndex: activeServerIndex,
           serverName: currentServer?.server_name || `Server ${activeServerIndex + 1}`,
-          currentTime: 0,
-          duration: 0,
-          isCompleted: false,
+          currentTime: time,
+          duration: dur,
+          isCompleted,
         })
         .catch((err) => {
           console.debug('Lỗi ghi nhận lịch sử xem:', err);
         });
+    },
+    [
+      movie,
+      currentEpisode,
+      activeEpisodeIndex,
+      activeServerIndex,
+      currentServer,
+    ]
+  );
+
+  // Tự động lưu lịch sử khi bắt đầu xem (dự phòng cho chế độ Embed Iframe không đọc được timeupdate)
+  useEffect(() => {
+    if (!movie?.slug || !currentEpisode) return undefined;
+
+    const timer = setTimeout(() => {
+      const isSameEp =
+        savedProgress &&
+        (savedProgress.episodeName === currentEpisode.name ||
+          savedProgress.episodeName === currentEpisode.slug ||
+          savedProgress.currentEpisode === activeEpisodeIndex + 1);
+      if (isSameEp && (savedProgress.currentTime || 0) >= 5) {
+        return;
+      }
+      handlePlayerProgress(0, 0, false);
     }, 5000);
 
     return () => clearTimeout(timer);
-  }, [movie?.slug, movie?.name, movie?.poster_url, movie?.thumb_url, currentEpisode, activeEpisodeIndex, activeServerIndex, currentServer?.server_name]);
+  }, [movie?.slug, currentEpisode, activeEpisodeIndex, savedProgress, handlePlayerProgress]);
 
   // Chia sẻ liên kết
   const handleShare = () => {
@@ -367,39 +417,23 @@ function FilmPlay() {
           </nav>
         </div>
 
-        {/* 1. MÀN HÌNH XEM PHIM */}
-        <section className="play-stage-section">
+        {/* 1. MÀN HÌNH XEM PHIM (TRÌNH PHÁT TỰ THIẾT LẬP K'FILM) */}
+        <section className={`play-stage-section ${isTheaterMode ? 'theater-mode' : ''}`}>
           <div className="play-video-wrapper">
-            {embedSrc ? (
-              <iframe
-                key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}`}
-                src={embedSrc}
-                title={`${movie.name} - ${episodeDisplayName}`}
-                className="play-video-iframe"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                allowFullScreen
-                referrerPolicy="no-referrer"
-              />
-            ) : m3u8Src ? (
-              <video
-                key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}`}
-                src={m3u8Src}
-                className="play-video-native"
-                controls
-                autoPlay
-                playsInline
-                poster={backdropSrc}
-              />
-            ) : (
-              <div className="play-video-empty">
-                <Film size={48} className="play-empty-icon" />
-                <h3>Chưa có nguồn phát khả dụng</h3>
-                <p>
-                  Tập phim này đang được cập nhật hoặc tạm thời gián đoạn. Vui lòng chọn
-                  server khác bên dưới hoặc quay lại sau.
-                </p>
-              </div>
-            )}
+            <VideoPlayer
+              key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}-${initialResumeTime > 0 ? 'resume' : 'fresh'}`}
+              src={m3u8Src}
+              embedSrc={embedSrc}
+              poster={backdropSrc}
+              title={movie.name}
+              episodeName={episodeDisplayName}
+              initialTime={initialResumeTime}
+              hasNextEpisode={hasNextEpisode}
+              onNextEpisode={() => handleSelectEpisode(activeEpisodeIndex + 1)}
+              onProgress={handlePlayerProgress}
+              isTheaterMode={isTheaterMode}
+              onToggleTheater={() => setIsTheaterMode((prev) => !prev)}
+            />
           </div>
 
           {/* THANH ĐIỀU KHIỂN & THÔNG TIN PHIM ĐANG PHÁT */}

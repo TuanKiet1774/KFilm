@@ -43,6 +43,87 @@ export const watchHistoryService = {
   },
 
   /**
+   * Kết hợp tiến độ từ Backend và LocalStorage, ưu tiên bản ghi mới nhất
+   * @param {string} movieSlug
+   * @param {Object|null} remoteProgress
+   */
+  getBestProgress(movieSlug, remoteProgress = null) {
+    const localProgress = this.getLocalProgress(movieSlug);
+    if (!remoteProgress) return localProgress;
+    if (!localProgress) return remoteProgress;
+
+    const remoteTime = remoteProgress.lastWatchedAt
+      ? new Date(remoteProgress.lastWatchedAt).getTime()
+      : 0;
+    const localTime = localProgress.lastWatchedAt
+      ? new Date(localProgress.lastWatchedAt).getTime()
+      : 0;
+
+    return remoteTime >= localTime ? remoteProgress : localProgress;
+  },
+
+  /**
+   * Xác định serverIndex và episodeIndex cần phát dựa vào lịch sử xem (mặc định tập 1 nếu chưa xem)
+   * @param {Array} episodes
+   * @param {Object|null} savedProgress
+   * @param {number} [fallbackServerIndex=0]
+   */
+  resolveTargetPlayback(episodes = [], savedProgress = null, fallbackServerIndex = 0) {
+    if (!Array.isArray(episodes) || episodes.length === 0) {
+      return { serverIndex: 0, episodeIndex: 0, episode: null };
+    }
+
+    const safeFallbackServer =
+      fallbackServerIndex >= 0 && fallbackServerIndex < episodes.length
+        ? fallbackServerIndex
+        : 0;
+
+    const serverIndex =
+      savedProgress &&
+      savedProgress.serverIndex !== undefined &&
+      savedProgress.serverIndex !== null &&
+      savedProgress.serverIndex >= 0 &&
+      savedProgress.serverIndex < episodes.length
+        ? savedProgress.serverIndex
+        : safeFallbackServer;
+
+    const serverData = episodes[serverIndex]?.server_data || [];
+    if (serverData.length === 0) {
+      return { serverIndex, episodeIndex: 0, episode: null };
+    }
+
+    let episodeIndex = 0;
+    if (savedProgress) {
+      if (savedProgress.episodeName) {
+        const matchedIdx = serverData.findIndex(
+          (ep) => ep.slug === savedProgress.episodeName || ep.name === savedProgress.episodeName
+        );
+        if (matchedIdx !== -1) {
+          episodeIndex = matchedIdx;
+        } else if (
+          savedProgress.currentEpisode &&
+          savedProgress.currentEpisode >= 1 &&
+          savedProgress.currentEpisode <= serverData.length
+        ) {
+          episodeIndex = savedProgress.currentEpisode - 1;
+        }
+      } else if (
+        savedProgress.currentEpisode &&
+        savedProgress.currentEpisode >= 1 &&
+        savedProgress.currentEpisode <= serverData.length
+      ) {
+        episodeIndex = savedProgress.currentEpisode - 1;
+      }
+    }
+
+    return {
+      serverIndex,
+      episodeIndex,
+      episode: serverData[episodeIndex] || serverData[0] || null,
+    };
+  },
+
+  /**
    * Lấy toàn bộ danh sách lịch sử xem phim của người dùng
    * @returns {Promise<Array>}
    */

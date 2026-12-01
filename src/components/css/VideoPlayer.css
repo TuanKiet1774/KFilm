@@ -1,0 +1,967 @@
+/* ========================================================
+   VideoPlayer.css - Trình Phát Video Tự Thiết Lập K'Film
+   ======================================================== */
+
+.kfilm-player,
+.kfilm-player-embed-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: inherit;
+}
+
+.kfilm-player.controls-hidden {
+  cursor: none;
+}
+
+/* Xoay ngang màn hình bằng CSS nếu trình duyệt di động không hỗ trợ Screen Orientation API */
+.kfilm-player.is-fullscreen.is-rotated-landscape {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+
+.kfilm-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #000000;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.kfilm-player.controls-hidden .kfilm-video-element {
+  cursor: none;
+}
+
+/* Nút chuyển nhanh từ Embed về Trình phát K'Film */
+.kfilm-switch-player-fab {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(15, 18, 30, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.kfilm-switch-player-fab:hover {
+  background: #e50914;
+  border-color: #e50914;
+  transform: translateY(-1px);
+}
+
+/* Lớp phủ mờ Gradient trên & dưới */
+.kfilm-player-gradient-top,
+.kfilm-player-gradient-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.28s ease;
+}
+
+.kfilm-player-gradient-top {
+  top: 0;
+  height: 95px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, transparent 100%);
+}
+
+.kfilm-player-gradient-bottom {
+  bottom: 0;
+  height: 140px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+}
+
+.kfilm-player.controls-hidden .kfilm-player-gradient-top,
+.kfilm-player.controls-hidden .kfilm-player-gradient-bottom,
+.kfilm-player.controls-hidden .kfilm-player-topbar,
+.kfilm-player.controls-hidden .kfilm-controls-container {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Thanh tiêu đề trên cùng trong trình phát */
+.kfilm-player-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  transition: opacity 0.28s ease;
+}
+
+.kfilm-player-title-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kfilm-player-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e50914;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.9);
+  flex-shrink: 0;
+}
+
+.kfilm-player-movie-name {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.kfilm-player-ep-tag {
+  padding: 2px 9px;
+  border-radius: 5px;
+  background: rgba(229, 9, 20, 0.25);
+  border: 1px solid rgba(229, 9, 20, 0.55);
+  color: #fca5a5;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.kfilm-source-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  background: rgba(20, 23, 36, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.kfilm-source-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+/* Nút Play lớn chính giữa */
+.kfilm-big-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(229, 9, 20, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 32px rgba(229, 9, 20, 0.65), 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
+}
+
+.kfilm-big-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: #ff1e2b;
+}
+
+/* Spinner Buffering */
+.kfilm-center-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 11;
+}
+
+.kfilm-center-overlay.pointer-none {
+  pointer-events: none;
+}
+
+.kfilm-buffering-spinner {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(10, 12, 20, 0.65);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+}
+
+.kfilm-spin-icon {
+  animation: kfilmSpin 0.85s linear infinite;
+}
+
+@keyframes kfilmSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hiệu ứng tua nhanh -10s / +10s */
+.kfilm-seek-feedback {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: rgba(15, 18, 30, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: kfilmSeekPop 0.65s ease forwards;
+}
+
+.kfilm-seek-feedback.back {
+  left: 14%;
+}
+
+.kfilm-seek-feedback.forward {
+  right: 14%;
+}
+
+@keyframes kfilmSeekPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.06);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.92);
+  }
+}
+
+/* Modal Xác nhận "Xem tiếp / Xem lại từ đầu" (Chờ người dùng xác nhận mới phát) */
+.kfilm-resume-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(8, 10, 18, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: kfilmFadeUp 0.22s ease;
+}
+
+.kfilm-resume-modal {
+  width: 100%;
+  max-width: 410px;
+  padding: 24px 22px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #181c2e 0%, #0f121e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(229, 9, 20, 0.45);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(229, 9, 20, 0.14);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.kfilm-resume-badge-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 9, 20, 0.25) 0%, rgba(229, 9, 20, 0.05) 70%);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  color: #f87171;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(229, 9, 20, 0.25);
+}
+
+.kfilm-resume-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kfilm-resume-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.kfilm-resume-desc strong {
+  color: #ffffff;
+  background: rgba(229, 9, 20, 0.2);
+  border: 1px solid rgba(229, 9, 20, 0.4);
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kfilm-resume-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.kfilm-resume-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.kfilm-resume-btn.primary {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.45);
+}
+
+.kfilm-resume-btn.primary:hover {
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+}
+
+.kfilm-resume-btn.ghost {
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.kfilm-resume-btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* Overlay Đếm ngược tập tiếp theo */
+.kfilm-autonext-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(8, 10, 18, 0.78);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.kfilm-autonext-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #171b2d 0%, #0f121e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.kfilm-autonext-label {
+  margin: 0 0 6px 0;
+  font-size: 12.5px;
+  color: #9ca3af;
+}
+
+.kfilm-autonext-title {
+  margin: 0 0 18px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kfilm-autonext-title span {
+  color: #ef4444;
+}
+
+.kfilm-autonext-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.kfilm-autonext-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.kfilm-autonext-btn.cancel {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kfilm-autonext-btn.cancel:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.kfilm-autonext-btn.play {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.45);
+}
+
+.kfilm-autonext-btn.play:hover {
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+}
+
+/* Overlay Báo lỗi phát video */
+.kfilm-error-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  background: radial-gradient(circle at center, rgba(23, 27, 45, 0.95) 0%, rgba(10, 12, 20, 0.98) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 10px;
+}
+
+.kfilm-error-icon {
+  color: #f59e0b;
+}
+
+.kfilm-error-overlay h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kfilm-error-overlay p {
+  margin: 0 0 8px 0;
+  max-width: 440px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9ca3af;
+}
+
+.kfilm-error-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kfilm-err-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.kfilm-err-btn.retry {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.kfilm-err-btn.retry:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.kfilm-err-btn.fallback {
+  background: #e50914;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.45);
+}
+
+.kfilm-err-btn.fallback:hover {
+  background: #ff1e2b;
+}
+
+/* ========================================================
+   BỘ ĐIỀU KHIỂN DƯỚI ĐÁY TRÌNH PHÁT
+   ======================================================== */
+.kfilm-controls-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: 0 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.28s ease;
+}
+
+/* Thanh Seek Bar */
+.kfilm-progress-wrap {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.kfilm-hover-tooltip {
+  position: absolute;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(15, 18, 30, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.kfilm-progress-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: height 0.15s ease;
+}
+
+.kfilm-progress-wrap:hover .kfilm-progress-track {
+  height: 6px;
+}
+
+.kfilm-progress-buffered {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.kfilm-progress-played {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #e50914 0%, #ff4757 100%);
+  pointer-events: none;
+}
+
+.kfilm-progress-thumb {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #e50914;
+  transform: translateY(-50%) scale(0);
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.8);
+  transition: transform 0.15s ease;
+}
+
+.kfilm-progress-wrap:hover .kfilm-progress-thumb {
+  transform: translateY(-50%) scale(1);
+}
+
+/* Hàng nút điều khiển */
+.kfilm-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kfilm-controls-left,
+.kfilm-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kfilm-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #f3f4f6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.kfilm-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.kfilm-btn.active {
+  color: #ef4444;
+}
+
+/* Nút tua -10s / +10s */
+.kfilm-seek-btn {
+  position: relative;
+}
+
+.kfilm-seek-label {
+  position: absolute;
+  font-size: 8.5px;
+  font-weight: 800;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Volume group */
+.kfilm-volume-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kfilm-volume-slider {
+  width: 0;
+  opacity: 0;
+  accent-color: #e50914;
+  cursor: pointer;
+  height: 4px;
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+
+.kfilm-volume-group:hover .kfilm-volume-slider,
+.kfilm-volume-slider:focus {
+  width: 72px;
+  opacity: 1;
+}
+
+/* Thời lượng */
+.kfilm-time-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #e5e7eb;
+  white-space: nowrap;
+}
+
+.kfilm-time-sep,
+.kfilm-time-total {
+  color: #9ca3af;
+}
+
+/* Nút Settings & Speed badge */
+.kfilm-settings-wrap {
+  position: relative;
+}
+
+.kfilm-speed-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #e50914;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kfilm-settings-menu {
+  position: absolute;
+  bottom: 46px;
+  right: 0;
+  width: 235px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(16, 19, 32, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+  z-index: 30;
+  animation: kfilmFadeUp 0.18s ease;
+}
+
+.kfilm-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.kfilm-submenu-back {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kfilm-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #e5e7eb;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.kfilm-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.kfilm-menu-item.selected {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.kfilm-menu-val {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.kfilm-check-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+/* Switch toggle pill */
+.kfilm-switch-pill {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.kfilm-switch-pill.on {
+  background: #e50914;
+}
+
+.kfilm-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.kfilm-switch-pill.on .kfilm-switch-knob {
+  transform: translateX(16px);
+}
+
+@keyframes kfilmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================================
+   RESPONSIVE CHO ĐIỆN THOẠI & TABLET
+   ======================================================== */
+@media (max-width: 768px) {
+  .kfilm-volume-slider {
+    display: none;
+  }
+
+  .kfilm-btn-desktop-only,
+  .kfilm-source-switch-btn {
+    display: none;
+  }
+
+  .kfilm-big-play-btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .kfilm-player-topbar {
+    padding: 10px 12px;
+  }
+
+  .kfilm-player-movie-name {
+    font-size: 12.5px;
+  }
+
+  .kfilm-controls-container {
+    padding: 0 10px 8px;
+    gap: 5px;
+  }
+
+  .kfilm-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .kfilm-time-display {
+    font-size: 11.5px;
+    margin-left: 2px;
+  }
+
+  .kfilm-resume-modal {
+    padding: 20px 16px;
+    gap: 10px;
+  }
+
+  .kfilm-resume-title {
+    font-size: 1.05rem;
+  }
+
+  .kfilm-resume-desc {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .kfilm-resume-modal {
+    padding: 16px 14px;
+  }
+
+  .kfilm-resume-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .kfilm-resume-btn {
+    width: 100%;
+  }
+}
