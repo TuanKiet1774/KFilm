@@ -81,6 +81,8 @@ export default function VideoPlayer({
   const pendingSeekTimeRef = useRef(null);
   const lastTapRef = useRef({ time: 0, side: null });
   const singleTapTimerRef = useRef(null);
+  const lastTouchTimeRef = useRef(0);
+  const lastManualToggleRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -597,6 +599,23 @@ export default function VideoPlayer({
     resetControlsTimer();
   }, [resetControlsTimer]);
 
+  const toggleControlsWhilePlaying = useCallback(() => {
+    if (isPlaying && !settingsOpen) {
+      if (showControls) {
+        if (hideControlsTimerRef.current) {
+          clearTimeout(hideControlsTimerRef.current);
+        }
+        lastManualToggleRef.current = Date.now();
+        setShowControls(false);
+      } else {
+        lastManualToggleRef.current = Date.now();
+        resetControlsTimer();
+      }
+    } else {
+      resetControlsTimer();
+    }
+  }, [isPlaying, settingsOpen, showControls, resetControlsTimer]);
+
   const handleVideoClick = useCallback(
     (e) => {
       if (showResumePrompt) return;
@@ -607,7 +626,7 @@ export default function VideoPlayer({
           window.matchMedia?.('(pointer: coarse)').matches);
 
       if (!isSmallScreen) {
-        togglePlay();
+        toggleControlsWhilePlaying();
         return;
       }
 
@@ -644,10 +663,16 @@ export default function VideoPlayer({
       singleTapTimerRef.current = setTimeout(() => {
         singleTapTimerRef.current = null;
         lastTapRef.current = { time: 0, side: null };
-        togglePlay();
+        toggleControlsWhilePlaying();
       }, 260);
     },
-    [showResumePrompt, isRotatedLandscape, togglePlay, seekBy, toggleFullscreen]
+    [
+      showResumePrompt,
+      isRotatedLandscape,
+      toggleControlsWhilePlaying,
+      seekBy,
+      toggleFullscreen,
+    ]
   );
 
   const handleVideoDoubleClick = useCallback(() => {
@@ -922,11 +947,19 @@ export default function VideoPlayer({
     <div
       ref={containerRef}
       className={`kfilm-player ${showControls || !isPlaying ? 'controls-visible' : 'controls-hidden'} ${isFullscreen ? 'is-fullscreen' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''}`}
-      onMouseMove={resetControlsTimer}
+      onMouseMove={() => {
+        const now = Date.now();
+        if (now - lastTouchTimeRef.current < 600 || now - lastManualToggleRef.current < 400) {
+          return;
+        }
+        resetControlsTimer();
+      }}
       onMouseLeave={() => {
         if (isPlaying && !settingsOpen) setShowControls(false);
       }}
-      onTouchStart={resetControlsTimer}
+      onTouchStart={() => {
+        lastTouchTimeRef.current = Date.now();
+      }}
     >
       {/* Phần tử Video HTML5 */}
       <video
@@ -968,20 +1001,28 @@ export default function VideoPlayer({
         </div>
       )}
 
-      {/* Nút Play lớn ở chính giữa khi đang tạm dừng */}
-      {!isPlaying && !isBuffering && !streamError && !showResumePrompt && autoNextCountdown === null && (
-        <button
-          type="button"
-          className="kfilm-big-play-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            togglePlay();
-          }}
-          aria-label="Phát video"
-        >
-          <Play size={34} fill="currentColor" style={{ marginLeft: '4px' }} />
-        </button>
-      )}
+      {/* Nút Play / Pause lớn ở chính giữa màn hình */}
+      {!isBuffering &&
+        !streamError &&
+        !showResumePrompt &&
+        autoNextCountdown === null &&
+        (!isPlaying || showControls) && (
+          <button
+            type="button"
+            className={`kfilm-big-play-btn ${isPlaying ? 'is-pause-mode' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePlay();
+            }}
+            aria-label={isPlaying ? 'Tạm dừng video' : 'Phát video'}
+          >
+            {isPlaying ? (
+              <Pause size={32} fill="currentColor" />
+            ) : (
+              <Play size={34} fill="currentColor" style={{ marginLeft: '4px' }} />
+            )}
+          </button>
+        )}
 
       {/* Modal Xác nhận "Xem tiếp / Xem lại từ đầu" (Chờ người dùng xác nhận mới phát) */}
       {showResumePrompt && !streamError && (
