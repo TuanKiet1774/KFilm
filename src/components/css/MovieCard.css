@@ -1,4 +1,5 @@
 .movie-card {
+  width: 100%;
   background: #181922;
   border-radius: 10px;
   overflow: hidden;
