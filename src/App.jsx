@@ -9,6 +9,7 @@ import {
   UserToast,
   EditProfileModal,
   ChangePasswordModal,
+  MascotWidget,
 } from './components';
 import Home from './pages/Home';
 import ErrorPage from './pages/ErrorPage';
@@ -325,6 +326,9 @@ function App() {
 
       {/* Footer (ẩn ở trang auth và trang admin) */}
       {!isAuthPage && !isAdminPage && <Footer />}
+
+      {/* Mascot TuanKiet cố định tại góc dưới bên phải */}
+      {!isAuthPage && !isAdminPage && <MascotWidget />}
 
       {/* Modal xác nhận đăng xuất tài khoản */}
       <LogoutConfirmModal
