@@ -189,7 +189,7 @@ function App() {
       {/* Tự động cuộn trang lên đầu khi chuyển đổi route / URL */}
       <ScrollToTop />
 
-      {/* Toast thông báo tương tác người dùng (Bottom Right, tự ẩn sau 2s kèm thanh tiến trình) */}
+      {/* Toast thông báo tương tác người dùng (Bottom Left, tự ẩn sau 2s kèm thanh tiến trình) */}
       <UserToast
         message={userNotification}
         duration={2000}

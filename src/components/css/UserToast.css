@@ -1,47 +1,47 @@
 /* ========================================================
    UserToast.css - Toast thông báo hiện đại K-FILM
-   - Vị trí: Bottom-Right trên các màn hình lớn
+   - Vị trí: Bottom-Left trên các màn hình lớn
    - Hiệu ứng xuất hiện / ẩn đi 2s kèm thanh tiến trình mượt mà
    ======================================================== */
 
 .user-toast-wrapper {
   position: fixed;
   bottom: 28px;
-  right: 28px;
+  left: 28px;
   bottom: max(28px, env(safe-area-inset-bottom));
-  right: max(28px, env(safe-area-inset-right));
+  left: max(28px, env(safe-area-inset-left));
   z-index: 10001;
   pointer-events: auto;
   max-width: min(420px, calc(100vw - 32px));
 }
 
 .user-toast-wrapper.enter {
-  animation: toastSlideUpIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toastSlideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .user-toast-wrapper.exit {
-  animation: toastSlideDownOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: toastSlideOutLeft 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-@keyframes toastSlideUpIn {
+@keyframes toastSlideInLeft {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.96);
+    transform: translateX(-40px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
 }
 
-@keyframes toastSlideDownOut {
+@keyframes toastSlideOutLeft {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateY(14px) scale(0.96);
+    transform: translateX(-40px) scale(0.96);
   }
 }
 
@@ -49,6 +49,7 @@
 .user-toast-container {
   position: relative;
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 12px;
   padding: 12px 14px 15px 14px;
@@ -151,10 +152,11 @@
   word-break: break-word;
 }
 
-/* Nút đóng thông báo */
+/* Nút đóng thông báo sát mép trái */
 .user-toast-close {
   width: 26px;
   height: 26px;
+  margin-left: -4px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
