@@ -1,5 +1,6 @@
 /* ========================================================
    MascotWidget.css - Linh vật Tuấn Kiệt góc dưới bên phải
+   (Chỉ hiển thị trên giao diện màn hình lớn)
    ======================================================== */
 
 .kfilm-mascot-dock {
@@ -14,11 +15,8 @@
   transition: transform 0.2s ease;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 992px) {
   .kfilm-mascot-dock {
-    bottom: max(10px, env(safe-area-inset-bottom));
-    right: max(10px, env(safe-area-inset-right));
-    transform: scale(0.8);
-    transform-origin: bottom right;
+    display: none;
   }
 }
