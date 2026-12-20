@@ -23,14 +23,18 @@
 ### 1.Trải Nghiệm Khám Phá & Xem Phim
 - **Trang chủ điện ảnh**: Banner Hero Slider tự động trình chiếu các phim bom tấn mới nhất, kèm trailer xem trước và lối tắt xem ngay.
 - **Bảng xếp hạng xu hướng**: Danh sách phim thịnh hành với huy hiệu xếp hạng Top 10 bắt mắt.
-- **Phân loại đa dạng**: Phim lẻ, Phim bộ, Phim hoạt hình / Anime, Phim mới cập nhật, Phim thuyết minh / Vietsub.
-- **Bộ lọc & Tìm kiếm thông minh**: Tìm kiếm phim theo tên tức thì, kết hợp bộ lọc danh mục và thể loại.
-- **Trang chi tiết phim toàn diện**:
-  - Thông tin đầy đủ: Tên gốc, quốc gia, thời lượng, số tập, đạo diễn, diễn viên, nội dung tóm tắt.
-  - Danh sách tập phim nhiều server phát và danh sách phim liên quan cùng thể loại.
-- **Trình phát video thích ứng (Video Streaming)**:
-  - Tích hợp phát luồng video HLS (`.m3u8`) chất lượng cao với thư viện `hls.js` và iframe server dự phòng.
-  - Tự động ghi nhớ tiến trình xem phim và vị trí đang xem dở.
+- **Phân loại & điều hướng đa dạng**: Phim mới cập nhật, Phim bộ, Phim lẻ, Hoạt hình / Anime, kèm dropdown **Thể loại** và **Quốc gia** trên thanh điều hướng & `SideMenu` di động.
+- **Bộ lọc & Tìm kiếm thông minh**:
+  - Tìm kiếm phim theo tên phim và **tên diễn viên**, kết hợp lọc theo thể loại và quốc gia.
+  - Tự động điều chỉnh hiển thị **25 card** trên màn hình lớn và **24 card** trên màn hình nhỏ.
+- **Trang chi tiết phim & diễn viên**:
+  - Trang chi tiết phim (`FilmDetail`) hiển thị đầy đủ thông tin, bảng thông số phim, **Danh Sách Server** (`ServerSelector`), **Danh Sách Tập Phim** và lưới **Diễn Viên** lấy từ TMDB (8 thẻ/hàng trên màn hình lớn, 4 thẻ/hàng trên màn hình nhỏ, nút **Xem thêm / Ẩn bớt**).
+  - Trang chi tiết diễn viên (`ActorDetail` - `/dien-vien/:id`) hiển thị ảnh chân dung (tự động hiện tên diễn viên bên dưới ảnh khi cuộn xuống), bảng **Thông Tin Chi Tiết Về Diễn Viên**, **Tiểu Sử** và **Timeline Phim Đã Tham Gia**.
+- **Trình phát video tự thiết lập (`VideoPlayer`) & trang xem phim (`FilmPlay`)**:
+  - Phát luồng video HLS (`.m3u8`) với `hls.js` và iframe dự phòng; hỗ trợ chọn chất lượng, tốc độ phát, Picture-in-Picture, tua nhanh ±10s bằng thao tác chạm đúp trái/phải, modal xác nhận xem tiếp / xem lại từ mốc tiến trình đã lưu và tự động chuyển tập.
+  - **Chuyển tập không thoát toàn màn hình**: Giữ nguyên chế độ toàn màn hình (và xoay ngang trên di động) khi chuyển tập, tích hợp **Modal chọn tập toàn màn hình (`FullscreenEpisodeModal`)** ngay bên trong trình phát.
+  - **Danh sách tập linh hoạt**: Hỗ trợ nút công tắc **Rút gọn** (tự động ghi nhớ vào `localStorage`) để chuyển đổi giữa danh sách nút tập gọn và lưới thẻ ảnh từng tập phim lấy từ TMDB; tích hợp danh sách **Server** và **Diễn Viên** ngay bên dưới.
+- **Mascot tương tác & Skeleton Loading**: Tích hợp `MascotWidget` ở góc dưới bên phải trên màn hình lớn cùng hiệu ứng **Skeleton Loading** đồng bộ ở các trang và component.
 
 ### 2. Quản Lý Tài Khoản & Cá Nhân Hóa
 - **Hệ thống xác thực linh hoạt**:
@@ -40,7 +44,7 @@
 - **Trang cá nhân (Profile Page)**:
   - Quản lý hồ sơ người dùng, phân quyền huy hiệu (`Admin` / `Member`), hiển thị phương thức đăng nhập.
   - Chỉnh sửa thông tin cá nhân và chọn ảnh đại diện nhanh từ bộ sưu tập Anime phong phú hoặc tải lên liên kết tùy thích.
-  - Tính năng Đổi mật khẩu.
+  - Tính năng Đổi mật khẩu (tự động ẩn đối với tài khoản đăng nhập/đăng ký qua Google hoặc Facebook).
 - **Phim yêu thích (Favorites)**: Lưu trữ và quản lý danh sách phim muốn xem, đồng bộ trực tiếp với cơ sở dữ liệu backend.
 - **Lịch sử xem phim (Watch History)**:
   - Theo dõi các tập phim đã xem kèm thanh tiến trình phần trăm (%) hoàn thành.
@@ -98,6 +102,11 @@ KFilm/
 │   │   ├── RankingRow.jsx  # Bảng xếp hạng phim Top thịnh hành
 │   │   ├── SideMenu.jsx    # Ngăn kéo menu bên dành cho thiết bị di động
 │   │   ├── WatchHistoryList.jsx # Danh sách lịch sử xem phim
+│   │   ├── VideoPlayer.jsx # Trình phát video HLS tự thiết lập của K'Film
+│   │   ├── FullscreenEpisodeModal.jsx # Modal chọn tập ở chế độ toàn màn hình
+│   │   ├── ServerSelector.jsx # Bộ chọn server phát phim
+│   │   ├── CastSection.jsx # Lưới hiển thị danh sách diễn viên từ TMDB
+│   │   ├── MascotWidget.jsx # Mascot tương tác góc dưới bên phải
 │   │   └── ...             # Các Modal xác thực, thông báo, chỉnh sửa hồ sơ
 │   ├── pages/              # Các trang giao diện chính
 │   │   ├── Admin/          # Phân hệ Quản trị viên
@@ -108,10 +117,11 @@ KFilm/
 │   │   ├── css/            # Tệp định kiểu CSS riêng cho từng trang
 │   │   ├── Home.jsx        # Trang chủ
 │   │   ├── FilmDetail.jsx  # Trang chi tiết thông tin phim
+│   │   ├── ActorDetail.jsx # Trang chi tiết thông tin & timeline diễn viên
 │   │   ├── FilmPlay.jsx    # Trang phát video xem phim
 │   │   ├── FilmCategoryPage.jsx # Trang lọc theo danh mục
 │   │   ├── GenrePage.jsx   # Trang lọc theo thể loại phim
-│   │   ├── SearchPage.jsx  # Trang tìm kiếm phim
+│   │   ├── SearchPage.jsx  # Trang tìm kiếm phim theo tên, diễn viên, thể loại, quốc gia
 │   │   ├── FavouritePage.jsx # Trang danh sách phim yêu thích
 │   │   ├── HistoryPage.jsx # Trang toàn bộ lịch sử xem
 │   │   ├── ProfilePage.jsx # Trang quản lý hồ sơ cá nhân
@@ -123,6 +133,7 @@ KFilm/
 │   │   ├── backendApi.js   # Cấu hình Axios kèm Interceptor JWT cho KFilm Backend
 │   │   ├── authService.js  # API đăng nhập, đăng ký, OAuth, làm mới token
 │   │   ├── filmService.js  # API lấy danh sách, chi tiết, tập phim
+│   │   ├── tmdbService.js  # API lấy diễn viên, chi tiết diễn viên và ảnh tập từ TMDB
 │   │   ├── favoriteService.js # API lưu/xóa phim yêu thích
 │   │   ├── userService.js  # API hồ sơ cá nhân và quản trị người dùng
 │   │   └── watchHistoryService.js # API đồng bộ lịch sử xem phim
@@ -174,6 +185,13 @@ KFilm/
 
    # Cấu hình xác thực Facebook Login (Meta for Developers)
    VITE_FACEBOOK_APP_ID=your-facebook-app-id
+
+   # Cấu hình TMDB (Thông tin diễn viên & ảnh tập phim)
+   VITE_TMDB_URL=
+   VITE_TMDB_API_URL=
+   VITE_TMDB_IMAGE_URL=
+   VITE_TMDB_API_KEY=your-tmdb-api-key
+   VITE_TMDB_ACCESS_TOKEN=your-tmdb-read-access-token
    ```
 
 4. **Khởi chạy ứng dụng ở chế độ Phát triển (Development)**:
