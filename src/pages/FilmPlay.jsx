@@ -5,12 +5,11 @@ import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
-import { MovieRow, LoginRequiredModal } from '../components';
+import { MovieRow, LoginRequiredModal, ServerSelector } from '../components';
 import VideoPlayer from '../components/VideoPlayer';
 import ErrorPage from './ErrorPage';
 import {
   Tv,
-  Server,
   Play,
   Bookmark,
   Share2,
@@ -506,7 +505,16 @@ function FilmPlay() {
           </div>
         </section>
 
-        {/* 2. DANH SÁCH TẬP PHIM & CHỌN SERVER (TƯƠNG TỰ FILMDETAIL) */}
+        {/* 2. VÙNG HIỂN THỊ TẤT CẢ SERVER CỦA PHIM */}
+        {episodes.length > 0 && (
+          <ServerSelector
+            servers={episodes}
+            activeServerIndex={activeServerIndex}
+            onSelectServer={handleSelectServer}
+          />
+        )}
+
+        {/* 3. DANH SÁCH TẬP PHIM */}
         {episodes.length > 0 && episodeList.length > 0 && (
           <section className="play-episodes-section">
             <div className="play-episodes-header">
@@ -514,21 +522,6 @@ function FilmPlay() {
                 <Tv size={20} className="play-section-icon" />
                 <span>Danh Sách Tập Phim</span>
               </h2>
-
-              {/* CÁC NÚT SERVER */}
-              <div className="play-server-list">
-                {episodes.map((srv, idx) => (
-                  <button
-                    key={srv.server_name || idx}
-                    type="button"
-                    className={`play-server-btn ${activeServerIndex === idx ? 'active' : ''}`}
-                    onClick={() => handleSelectServer(idx)}
-                  >
-                    <Server size={13} className="play-server-icon" />
-                    <span>{srv.server_name || `Server ${idx + 1}`}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* LƯỚI TẬP PHIM */}

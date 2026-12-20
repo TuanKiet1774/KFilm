@@ -20,3 +20,4 @@ export { default as GoogleSetupModal } from './GoogleSetupModal';
 export { default as FacebookSetupModal } from './FacebookSetupModal';
 export { default as ForgotPasswordModal } from './ForgotPasswordModal';
 export { default as MascotWidget } from './MascotWidget';
+export { default as ServerSelector } from './ServerSelector';

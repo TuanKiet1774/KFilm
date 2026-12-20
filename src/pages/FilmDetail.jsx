@@ -5,7 +5,7 @@ import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
-import { MovieRow, LoginRequiredModal } from '../components';
+import { MovieRow, LoginRequiredModal, ServerSelector } from '../components';
 import ErrorPage from './ErrorPage';
 import {
   Calendar,
@@ -18,7 +18,6 @@ import {
   Play,
   Check,
   Info,
-  Server,
   X,
 } from 'lucide-react';
 import './css/FilmDetail.css';
@@ -544,6 +543,17 @@ function FilmDetail() {
           </section>
         </div>
 
+        {episodes.length > 0 && (
+          <ServerSelector
+            servers={episodes}
+            activeServerIndex={activeServerIndex}
+            onSelectServer={(idx) => {
+              setActiveServerIndex(idx);
+              setVisibleEpisodeCount(EPISODES_PER_BATCH);
+            }}
+          />
+        )}
+
         {episodes.length > 0 && episodeList.length > 0 && (
           <section id="detail-episodes" className="detail-episodes-section">
             <div className="episodes-header">
@@ -551,23 +561,6 @@ function FilmDetail() {
                 <Tv size={20} className="section-title-icon" />
                 <span>Danh Sách Tập Phim</span>
               </h3>
-
-              <div className="server-buttons-list">
-                {episodes.map((srv, idx) => (
-                  <button
-                    key={srv.server_name || idx}
-                    type="button"
-                    className={`server-btn ${activeServerIndex === idx ? 'active' : ''}`}
-                    onClick={() => {
-                      setActiveServerIndex(idx);
-                      setVisibleEpisodeCount(EPISODES_PER_BATCH);
-                    }}
-                  >
-                    <Server size={13} className="server-btn-icon" />
-                    <span>{srv.server_name || `Server ${idx + 1}`}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="episodes-pill-grid">
