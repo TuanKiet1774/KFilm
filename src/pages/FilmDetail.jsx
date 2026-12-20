@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { filmService, favoriteService, watchHistoryService, FAVORITES_CHANGE_EVENT } from '../services';
+import { filmService, favoriteService, watchHistoryService, tmdbService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
-import { MovieRow, LoginRequiredModal, ServerSelector } from '../components';
+import { MovieRow, LoginRequiredModal, ServerSelector, CastSection } from '../components';
 import ErrorPage from './ErrorPage';
 import {
   Calendar,
@@ -46,6 +46,8 @@ function FilmDetail() {
   const [visibleEpisodeCount, setVisibleEpisodeCount] = useState(EPISODES_PER_BATCH);
   const [relatedCategoryRows, setRelatedCategoryRows] = useState([]);
   const [loadingRelated, setLoadingRelated] = useState(false);
+  const [tmdbCast, setTmdbCast] = useState([]);
+  const [loadingCast, setLoadingCast] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -115,6 +117,26 @@ function FilmDetail() {
         setActiveServerIndex(0);
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
         setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
+        setTmdbCast([]);
+
+        // Tải thông tin diễn viên từ TMDB (chạy song song không chặn giao diện chính)
+        if (tmdbService.isConfigured()) {
+          setLoadingCast(true);
+          tmdbService
+            .getMovieCast(movieData)
+            .then(({ cast }) => {
+              if (!isCancelled) {
+                setTmdbCast(Array.isArray(cast) ? cast : []);
+              }
+            })
+            .finally(() => {
+              if (!isCancelled) {
+                setLoadingCast(false);
+              }
+            });
+        } else {
+          setLoadingCast(false);
+        }
 
         const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
         const validCats = categoriesData.filter((c) => c && c.slug).slice(0, 3);
@@ -592,6 +614,13 @@ function FilmDetail() {
             )}
           </section>
         )}
+
+        <CastSection
+          key={slug}
+          tmdbCast={tmdbCast}
+          fallbackActors={actors}
+          loading={loadingCast}
+        />
 
         {relatedCategoryRows.length > 0 && (
           <div className="detail-related-sections">

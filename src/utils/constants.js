@@ -1,6 +1,9 @@
 export const API_BASE_URL = import.meta.env.VITE_API_FILM;
 export const DEFAULT_CDN_IMAGE = import.meta.env.VITE_CDN_IMAGE;
 export const BACKEND_API_URL = import.meta.env.VITE_API_BE;
+export const TMDB_WEB_URL = (import.meta.env.VITE_TMDB_URL || 'https://www.themoviedb.org').replace(/\/+$/, '');
+export const TMDB_API_URL = (import.meta.env.VITE_TMDB_API_URL || 'https://api.themoviedb.org/3').replace(/\/+$/, '');
+export const TMDB_IMAGE_URL = (import.meta.env.VITE_TMDB_IMAGE_URL || 'https://image.tmdb.org/t/p').replace(/\/+$/, '');
 
 export const DEFAULT_GENRES = [
   { name: 'Hành Động', slug: 'hanh-dong' },

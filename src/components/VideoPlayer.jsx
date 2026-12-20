@@ -20,8 +20,10 @@ import {
   Check,
   Clock,
   Film,
+  ListVideo,
 } from 'lucide-react';
 import { formatVideoTime } from '../utils/format';
+import FullscreenEpisodeModal from './FullscreenEpisodeModal';
 import './css/VideoPlayer.css';
 
 const VOLUME_STORAGE_KEY = 'kfilm_player_volume';
@@ -54,7 +56,7 @@ function getSavedAutoNext() {
 /**
  * Trình phát video tự thiết lập K'Film (Hỗ trợ HLS.js, đa chất lượng, tốc độ, phím tắt, PiP, Theater & Fallback Embed)
  */
-export default function VideoPlayer({
+function VideoPlayerInner({
   src = '',
   embedSrc = '',
   poster = '',
@@ -63,9 +65,15 @@ export default function VideoPlayer({
   initialTime = 0,
   hasNextEpisode = false,
   onNextEpisode,
+  episodes = [],
+  activeEpisodeIndex = 0,
+  onSelectEpisode,
   onProgress,
+  containerRef,
+  isFullscreen,
+  isRotatedLandscape,
+  toggleFullscreen: requestToggleFullscreen,
 }) {
-  const containerRef = useRef(null);
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -130,8 +138,7 @@ export default function VideoPlayer({
   const [showControls, setShowControls] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState('main'); // 'main' | 'speed' | 'quality'
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isRotatedLandscape, setIsRotatedLandscape] = useState(false);
+  const [episodeModalOpen, setEpisodeModalOpen] = useState(false);
   const [autoNext, setAutoNext] = useState(getSavedAutoNext);
   const [autoNextCountdown, setAutoNextCountdown] = useState(null);
 
@@ -188,47 +195,6 @@ export default function VideoPlayer({
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [settingsOpen]);
-
-  // Lắng nghe thay đổi Fullscreen từ trình duyệt & giải phóng khóa xoay màn hình khi thoát
-  useEffect(() => {
-    const handleFsChange = () => {
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      const inFs = Boolean(fsEl);
-      setIsFullscreen(inFs);
-      if (!inFs) {
-        setIsRotatedLandscape(false);
-        try {
-          if (window.screen?.orientation?.unlock) {
-            window.screen.orientation.unlock();
-          }
-        } catch {
-          // Bỏ qua nếu trình duyệt không hỗ trợ
-        }
-      }
-    };
-    document.addEventListener('fullscreenchange', handleFsChange);
-    document.addEventListener('webkitfullscreenchange', handleFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFsChange);
-      document.removeEventListener('webkitfullscreenchange', handleFsChange);
-    };
-  }, []);
-
-  // Tự động tắt CSS xoay ngang nếu thiết bị đã xoay vật lý sang ngang
-  useEffect(() => {
-    if (!isRotatedLandscape) return undefined;
-    const handleOrientationCheck = () => {
-      if (window.innerWidth >= window.innerHeight) {
-        setIsRotatedLandscape(false);
-      }
-    };
-    window.addEventListener('resize', handleOrientationCheck);
-    window.addEventListener('orientationchange', handleOrientationCheck);
-    return () => {
-      window.removeEventListener('resize', handleOrientationCheck);
-      window.removeEventListener('orientationchange', handleOrientationCheck);
-    };
-  }, [isRotatedLandscape]);
 
   // Đếm ngược chuyển tập tiếp theo
   useEffect(() => {
@@ -528,76 +494,10 @@ export default function VideoPlayer({
     resetControlsTimer();
   }, [isMuted, volume, resetControlsTimer]);
 
-  const toggleFullscreen = useCallback(async () => {
-    const container = containerRef.current;
-    const video = videoRef.current;
-    if (!container) return;
-
-    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-
-    if (!fsEl) {
-      const wasPortraitMobile =
-        typeof window !== 'undefined' &&
-        window.innerWidth <= 992 &&
-        window.innerHeight > window.innerWidth;
-
-      const reqFs =
-        container.requestFullscreen ||
-        container.webkitRequestFullscreen ||
-        container.mozRequestFullScreen ||
-        container.msRequestFullscreen;
-
-      if (reqFs) {
-        try {
-          await reqFs.call(container);
-          if (wasPortraitMobile) {
-            let locked = false;
-            try {
-              if (window.screen?.orientation?.lock) {
-                await window.screen.orientation.lock('landscape');
-                locked = true;
-              }
-            } catch {
-              locked = false;
-            }
-
-            if (!locked) {
-              setTimeout(() => {
-                const currentFs = document.fullscreenElement || document.webkitFullscreenElement;
-                if (currentFs && window.innerHeight > window.innerWidth) {
-                  setIsRotatedLandscape(true);
-                }
-              }, 150);
-            }
-          }
-        } catch {
-          if (video?.webkitEnterFullscreen) {
-            video.webkitEnterFullscreen();
-          }
-        }
-      } else if (video?.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
-    } else {
-      setIsRotatedLandscape(false);
-      try {
-        if (window.screen?.orientation?.unlock) {
-          window.screen.orientation.unlock();
-        }
-      } catch {
-        // Bỏ qua lỗi
-      }
-      const exitFs =
-        document.exitFullscreen ||
-        document.webkitExitFullscreen ||
-        document.mozCancelFullScreen ||
-        document.msExitFullscreen;
-      if (exitFs) {
-        exitFs.call(document).catch(() => {});
-      }
-    }
+  const toggleFullscreen = useCallback(() => {
+    requestToggleFullscreen?.(videoRef.current);
     resetControlsTimer();
-  }, [resetControlsTimer]);
+  }, [requestToggleFullscreen, resetControlsTimer]);
 
   const toggleControlsWhilePlaying = useCallback(() => {
     if (isPlaying && !settingsOpen) {
@@ -1118,6 +1018,17 @@ export default function VideoPlayer({
         </div>
       )}
 
+      {/* Modal chọn tập phim khi ở chế độ toàn màn hình */}
+      <FullscreenEpisodeModal
+        isOpen={episodeModalOpen && (isFullscreen || isRotatedLandscape)}
+        onClose={() => setEpisodeModalOpen(false)}
+        episodes={episodes}
+        activeEpisodeIndex={activeEpisodeIndex}
+        onSelectEpisode={onSelectEpisode}
+        title={title}
+        episodeName={episodeName}
+      />
+
       {/* BỘ ĐIỀU KHIỂN CHÍNH PHÍA DƯỚI */}
       <div className="kfilm-controls-container" onClick={(e) => e.stopPropagation()}>
         {/* 1. Thanh tiến trình Seek Bar */}
@@ -1238,6 +1149,22 @@ export default function VideoPlayer({
 
           {/* Nhóm nút bên phải */}
           <div className="kfilm-controls-right">
+            {/* Nút mở modal chọn tập khi ở chế độ toàn màn hình */}
+            {(isFullscreen || isRotatedLandscape) && episodes.length > 1 && onSelectEpisode && (
+              <button
+                type="button"
+                className={`kfilm-btn ${episodeModalOpen ? 'active' : ''}`}
+                onClick={() => {
+                  setSettingsOpen(false);
+                  setEpisodeModalOpen((prev) => !prev);
+                }}
+                title="Chọn tập phim"
+                aria-label="Chọn tập phim"
+              >
+                <ListVideo size={18} />
+              </button>
+            )}
+
             {/* Menu Cài đặt (Tốc độ, Chất lượng, Tự động phát tập mới) */}
             <div className="kfilm-settings-wrap" ref={settingsRef}>
               <button
@@ -1382,6 +1309,142 @@ export default function VideoPlayer({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Vỏ bọc giữ nguyên khung toàn màn hình khi chuyển tập
+ */
+export default function VideoPlayer(props) {
+  const containerRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isRotatedLandscape, setIsRotatedLandscape] = useState(false);
+
+  // Lắng nghe thay đổi Fullscreen từ trình duyệt & giải phóng khóa xoay màn hình khi thoát
+  useEffect(() => {
+    const handleFsChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const inFs = Boolean(fsEl);
+      setIsFullscreen(inFs);
+      if (!inFs) {
+        setIsRotatedLandscape(false);
+        try {
+          if (window.screen?.orientation?.unlock) {
+            window.screen.orientation.unlock();
+          }
+        } catch {
+          // Bỏ qua nếu trình duyệt không hỗ trợ
+        }
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
+  }, []);
+
+  // Tự động tắt CSS xoay ngang nếu thiết bị đã xoay vật lý sang ngang
+  useEffect(() => {
+    if (!isRotatedLandscape) return undefined;
+    const handleOrientationCheck = () => {
+      if (window.innerWidth >= window.innerHeight) {
+        setIsRotatedLandscape(false);
+      }
+    };
+    window.addEventListener('resize', handleOrientationCheck);
+    window.addEventListener('orientationchange', handleOrientationCheck);
+    return () => {
+      window.removeEventListener('resize', handleOrientationCheck);
+      window.removeEventListener('orientationchange', handleOrientationCheck);
+    };
+  }, [isRotatedLandscape]);
+
+  const toggleFullscreen = useCallback(async (videoEl = null) => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+
+    if (!fsEl) {
+      const wasPortraitMobile =
+        typeof window !== 'undefined' &&
+        window.innerWidth <= 992 &&
+        window.innerHeight > window.innerWidth;
+
+      const reqFs =
+        container.requestFullscreen ||
+        container.webkitRequestFullscreen ||
+        container.mozRequestFullScreen ||
+        container.msRequestFullscreen;
+
+      if (reqFs) {
+        try {
+          await reqFs.call(container);
+          if (wasPortraitMobile) {
+            let locked = false;
+            try {
+              if (window.screen?.orientation?.lock) {
+                await window.screen.orientation.lock('landscape');
+                locked = true;
+              }
+            } catch {
+              locked = false;
+            }
+
+            if (!locked) {
+              setTimeout(() => {
+                const currentFs = document.fullscreenElement || document.webkitFullscreenElement;
+                if (currentFs && window.innerHeight > window.innerWidth) {
+                  setIsRotatedLandscape(true);
+                }
+              }, 150);
+            }
+          }
+        } catch {
+          if (videoEl?.webkitEnterFullscreen) {
+            videoEl.webkitEnterFullscreen();
+          }
+        }
+      } else if (videoEl?.webkitEnterFullscreen) {
+        videoEl.webkitEnterFullscreen();
+      }
+    } else {
+      setIsRotatedLandscape(false);
+      try {
+        if (window.screen?.orientation?.unlock) {
+          window.screen.orientation.unlock();
+        }
+      } catch {
+        // Bỏ qua lỗi
+      }
+      const exitFs =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (exitFs) {
+        exitFs.call(document).catch(() => {});
+      }
+    }
+  }, []);
+
+  const innerKey =
+    props.episodeKey ||
+    `${props.src}|${props.embedSrc}|${props.initialTime > 0 ? 'resume' : 'fresh'}`;
+
+  return (
+    <div ref={containerRef} className="kfilm-player-fs-host">
+      <VideoPlayerInner
+        key={innerKey}
+        {...props}
+        containerRef={containerRef}
+        isFullscreen={isFullscreen}
+        isRotatedLandscape={isRotatedLandscape}
+        toggleFullscreen={toggleFullscreen}
+      />
     </div>
   );
 }

@@ -351,6 +351,227 @@
   flex-shrink: 0;
 }
 
+/* Nút bật/tắt chế độ rút gọn danh sách tập */
+.play-ep-compact-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-ep-compact-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.play-ep-toggle-track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.2s ease;
+}
+
+.play-ep-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.play-ep-compact-toggle.is-compact {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+  color: #ffffff;
+}
+
+.play-ep-compact-toggle.is-compact .play-ep-toggle-track {
+  background: #ef4444;
+}
+
+.play-ep-compact-toggle.is-compact .play-ep-toggle-thumb {
+  transform: translateX(14px);
+}
+
+/* Lưới tập phim dạng ảnh */
+.play-episodes-image-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.play-episode-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: rgba(15, 18, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.play-episode-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.play-episode-card.active {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5), 0 8px 20px rgba(239, 68, 68, 0.22);
+}
+
+.play-ep-card-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #181b26;
+  overflow: hidden;
+}
+
+.play-ep-card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.play-episode-card:hover .play-ep-card-thumb {
+  transform: scale(1.04);
+}
+
+.play-ep-card-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4b5563;
+}
+
+.play-ep-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.play-episode-card:hover .play-ep-card-overlay,
+.play-episode-card.active .play-ep-card-overlay {
+  opacity: 1;
+}
+
+.play-ep-card-play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.92);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2px;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);
+}
+
+.play-ep-card-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.play-ep-card-body {
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.play-ep-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f3f4f6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.play-episode-card.active .play-ep-card-title {
+  color: #fca5a5;
+}
+
+.play-ep-card-subtitle {
+  font-size: 11.5px;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1024px) {
+  .play-episodes-image-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .play-episodes-header {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .play-ep-compact-toggle {
+    padding: 5px;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .play-ep-toggle-label {
+    display: none;
+  }
+
+  .play-episodes-image-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 540px) {
+  .play-episodes-image-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 .play-episodes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
@@ -757,8 +978,10 @@
     font-size: 1rem;
   }
   .play-episodes-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 10px;
   }
   .play-server-list {

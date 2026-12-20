@@ -1,0 +1,645 @@
+/* ========================================================
+   ActorDetail.css - Trang Thông Tin Chi Tiết Diễn Viên KFilm
+   ======================================================== */
+
+.actor-detail-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  color: #f3f4f6;
+  padding-bottom: 64px;
+  box-sizing: border-box;
+}
+
+.actor-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 460px;
+  background-size: cover;
+  background-position: center 20%;
+  background-repeat: no-repeat;
+  filter: blur(32px);
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.actor-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 15, 23, 0.45) 0%,
+    rgba(13, 15, 23, 0.88) 65%,
+    var(--bg-main, #0d0f17) 100%
+  );
+}
+
+.actor-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+/* Top navigation & Breadcrumbs */
+.actor-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.actor-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #9ca3af;
+  flex-wrap: wrap;
+}
+
+.actor-breadcrumbs a {
+  color: #d1d5db;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.actor-breadcrumbs a:hover {
+  color: #ef4444;
+}
+
+.actor-breadcrumbs .breadcrumb-separator {
+  color: #6b7280;
+}
+
+.actor-breadcrumbs .breadcrumb-current {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* Main 2-column layout */
+.actor-main-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 36px;
+  margin-bottom: 48px;
+}
+
+.actor-portrait-col {
+  width: 100%;
+  align-self: start;
+  position: sticky;
+  top: 90px;
+}
+
+.actor-portrait-card {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #181b26;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.actor-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.actor-portrait-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(17, 24, 39, 0.92));
+  color: #fca5a5;
+  font-size: 64px;
+  font-weight: 800;
+}
+
+.actor-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.actor-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+/* Bảng hồ sơ thông tin chi tiết diễn viên (đồng bộ với FilmDetail) */
+.actor-specs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: rgba(22, 25, 38, 0.6);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.actor-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.actor-section-title-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.actor-specs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.actor-spec-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+}
+
+.actor-spec-row:first-child {
+  padding-top: 4px;
+}
+
+.actor-spec-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.actor-spec-row dt {
+  color: #9ca3af;
+  font-weight: 500;
+  width: 170px;
+  flex-shrink: 0;
+}
+
+.actor-spec-row dd {
+  color: #f3f4f6;
+  font-weight: 600;
+  margin: 0;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* Biography */
+.actor-bio-section {
+  padding: 20px 22px;
+  background: rgba(20, 23, 35, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.actor-section-heading {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.actor-bio-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #d1d5db;
+  white-space: pre-line;
+}
+
+.actor-bio-empty {
+  margin: 0;
+  font-size: 14px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.actor-bio-toggle {
+  margin-top: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actor-bio-toggle:hover {
+  text-decoration: underline;
+}
+
+/* Credits Timeline section (nằm bên phải, phía dưới Tiểu Sử) */
+.actor-credits-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px;
+  background: rgba(22, 25, 38, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+
+.actor-credits-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.actor-credits-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.actor-credits-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.actor-credits-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.actor-credits-empty {
+  color: #9ca3af;
+  font-size: 14px;
+  margin: 0;
+}
+
+.actor-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 24px;
+}
+
+.actor-timeline::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 7px;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(239, 68, 68, 0.7) 0%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+}
+
+.actor-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.actor-timeline-marker {
+  position: absolute;
+  left: -24px;
+  top: 18px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.actor-timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #0d0f17;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+}
+
+.actor-timeline-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  background: rgba(15, 18, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  cursor: default;
+  user-select: text;
+}
+
+.actor-timeline-poster-wrap {
+  width: 70px;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1c2030;
+  flex-shrink: 0;
+}
+
+.actor-timeline-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.actor-timeline-poster-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4b5563;
+}
+
+.actor-timeline-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actor-timeline-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actor-timeline-time {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actor-timeline-type {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.actor-timeline-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.12);
+  color: #fbbf24;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.actor-timeline-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f3f4f6;
+  line-height: 1.35;
+}
+
+.actor-timeline-origin {
+  margin: 0;
+  font-size: 12.5px;
+  color: #9ca3af;
+}
+
+.actor-timeline-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.actor-timeline-role strong {
+  color: #e5e7eb;
+  font-weight: 600;
+}
+
+.actor-timeline-episodes {
+  color: #9ca3af;
+}
+
+/* Xem thêm button */
+.actor-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.actor-btn-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 32px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.actor-btn-more:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+}
+
+/* Error state */
+.actor-error-box {
+  max-width: 520px;
+  margin: 72px auto;
+  padding: 36px 28px;
+  text-align: center;
+  background: rgba(20, 23, 35, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.actor-error-icon {
+  color: #ef4444;
+  margin-bottom: 12px;
+}
+
+.actor-error-box h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.actor-error-box p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.actor-error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actor-btn-back,
+.actor-btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.actor-btn-back {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f3f4f6;
+}
+
+.actor-btn-home {
+  background: #ef4444;
+  border: 1px solid #ef4444;
+  color: #ffffff;
+}
+
+/* Skeleton */
+.actor-detail-page .skeleton-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  animation: actorPulse 1.5s infinite ease-in-out;
+}
+
+.actor-skeleton-nav {
+  width: 260px;
+  height: 32px;
+  margin-bottom: 28px;
+}
+
+.actor-sk-title {
+  width: 60%;
+  height: 38px;
+}
+
+.actor-sk-meta {
+  width: 100%;
+  height: 110px;
+}
+
+.actor-sk-bio {
+  width: 100%;
+  height: 140px;
+}
+
+.actor-sk-bio.short {
+  width: 70%;
+  height: 28px;
+}
+
+@keyframes actorPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .actor-container {
+    padding: 14px 16px 32px;
+  }
+
+  .actor-main-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .actor-portrait-col {
+    position: static;
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  .actor-specs-card,
+  .actor-credits-section {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .actor-spec-row {
+    gap: 12px;
+  }
+
+  .actor-spec-row dt {
+    width: 140px;
+    font-size: 13px;
+  }
+
+  .actor-spec-row dd {
+    font-size: 13.5px;
+  }
+
+  .actor-timeline {
+    padding-left: 20px;
+  }
+
+  .actor-timeline-marker {
+    left: -20px;
+  }
+
+  .actor-timeline-poster-wrap {
+    width: 60px;
+  }
+}

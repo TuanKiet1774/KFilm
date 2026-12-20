@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { filmService, watchHistoryService, favoriteService, FAVORITES_CHANGE_EVENT } from '../services';
+import { tmdbService } from '../services/tmdbService';
 import { getImageUrl } from '../utils/image';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
-import { MovieRow, LoginRequiredModal, ServerSelector } from '../components';
+import { MovieRow, LoginRequiredModal, ServerSelector, CastSection } from '../components';
 import VideoPlayer from '../components/VideoPlayer';
 import ErrorPage from './ErrorPage';
 import {
@@ -18,6 +19,16 @@ import {
 import './css/FilmPlay.css';
 
 const EPISODES_PER_BATCH = 55;
+const COMPACT_EPISODES_STORAGE_KEY = 'kfilm_compact_episodes';
+
+function readStoredCompactEpisodes() {
+  try {
+    const saved = localStorage.getItem(COMPACT_EPISODES_STORAGE_KEY);
+    return saved === null ? true : saved === 'true';
+  } catch {
+    return true;
+  }
+}
 
 function FilmPlay() {
   const { slug } = useParams();
@@ -27,6 +38,10 @@ function FilmPlay() {
   const [movie, setMovie] = useState(null);
   const [episodes, setEpisodes] = useState([]);
   const [visibleEpisodeCount, setVisibleEpisodeCount] = useState(EPISODES_PER_BATCH);
+  const [isCompactEpisodes, setIsCompactEpisodes] = useState(readStoredCompactEpisodes);
+  const [tmdbCast, setTmdbCast] = useState([]);
+  const [loadingCast, setLoadingCast] = useState(false);
+  const [episodeStills, setEpisodeStills] = useState({});
 
   const [relatedCategoryRows, setRelatedCategoryRows] = useState([]);
   const [loadingRelated, setLoadingRelated] = useState(false);
@@ -60,6 +75,29 @@ function FilmPlay() {
         setEpisodes(epData);
         setVisibleEpisodeCount(EPISODES_PER_BATCH);
         setIsBookmarked(isUserLoggedIn() && favoriteService.isFavorite(slug));
+
+        // Tải song song danh sách diễn viên và ảnh thumbnail từng tập từ TMDB
+        setTmdbCast([]);
+        setEpisodeStills({});
+        if (tmdbService.isConfigured()) {
+          setLoadingCast(true);
+          Promise.all([
+            tmdbService.getMovieCast(movieData),
+            tmdbService.getEpisodeStills(movieData),
+          ])
+            .then(([castRes, stillsRes]) => {
+              if (!isCancelled) {
+                setTmdbCast(castRes?.cast || []);
+                setEpisodeStills(stillsRes || {});
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              if (!isCancelled) setLoadingCast(false);
+            });
+        } else {
+          setLoadingCast(false);
+        }
 
         // Tải tối đa 3 dãy phim đề xuất theo 3 thể loại đầu tiên của bộ phim
         const categoriesData = Array.isArray(movieData.category) ? movieData.category : [];
@@ -419,7 +457,8 @@ function FilmPlay() {
         <section className="play-stage-section">
           <div className="play-video-wrapper">
             <VideoPlayer
-              key={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}-${initialResumeTime > 0 ? 'resume' : 'fresh'}`}
+              key={slug}
+              episodeKey={`${activeServerIndex}-${currentEpisode?.slug || activeEpisodeIndex}-${initialResumeTime > 0 ? 'resume' : 'fresh'}`}
               src={m3u8Src}
               embedSrc={embedSrc}
               poster={backdropSrc}
@@ -428,6 +467,9 @@ function FilmPlay() {
               initialTime={initialResumeTime}
               hasNextEpisode={hasNextEpisode}
               onNextEpisode={() => handleSelectEpisode(activeEpisodeIndex + 1)}
+              episodes={episodeList}
+              activeEpisodeIndex={activeEpisodeIndex}
+              onSelectEpisode={handleSelectEpisode}
               onProgress={handlePlayerProgress}
             />
           </div>
@@ -522,26 +564,107 @@ function FilmPlay() {
                 <Tv size={20} className="play-section-icon" />
                 <span>Danh Sách Tập Phim</span>
               </h2>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isCompactEpisodes}
+                className={`play-ep-compact-toggle ${isCompactEpisodes ? 'is-compact' : ''}`}
+                onClick={() =>
+                  setIsCompactEpisodes((prev) => {
+                    const next = !prev;
+                    try {
+                      localStorage.setItem(COMPACT_EPISODES_STORAGE_KEY, String(next));
+                    } catch {
+                      // Bỏ qua nếu trình duyệt chặn localStorage
+                    }
+                    return next;
+                  })
+                }
+                title={
+                  isCompactEpisodes
+                    ? 'Tắt rút gọn để xem định dạng ảnh từng tập'
+                    : 'Bật chế độ rút gọn'
+                }
+              >
+                <span className="play-ep-toggle-track" aria-hidden="true">
+                  <span className="play-ep-toggle-thumb" />
+                </span>
+                <span className="play-ep-toggle-label">Rút gọn</span>
+              </button>
             </div>
 
-            {/* LƯỚI TẬP PHIM */}
-            <div className="play-episodes-grid">
-              {displayedEpisodes.map((ep, i) => {
-                const isActive = i === activeEpisodeIndex;
-                return (
-                  <button
-                    key={ep.slug || `ep-${i}`}
-                    type="button"
-                    className={`play-episode-pill ${isActive ? 'active' : ''}`}
-                    title={ep.filename || ep.name}
-                    onClick={() => handleSelectEpisode(i)}
-                  >
-                    {isActive && <Play size={11} fill="currentColor" className="ep-playing-icon" />}
-                    <span className="play-ep-name">{ep.name || `Tập ${i + 1}`}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {isCompactEpisodes ? (
+              <div className="play-episodes-grid">
+                {displayedEpisodes.map((ep, i) => {
+                  const isActive = i === activeEpisodeIndex;
+                  return (
+                    <button
+                      key={ep.slug || `ep-${i}`}
+                      type="button"
+                      className={`play-episode-pill ${isActive ? 'active' : ''}`}
+                      title={ep.filename || ep.name}
+                      onClick={() => handleSelectEpisode(i)}
+                    >
+                      {isActive && <Play size={11} fill="currentColor" className="ep-playing-icon" />}
+                      <span className="play-ep-name">{ep.name || `Tập ${i + 1}`}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="play-episodes-image-grid">
+                {displayedEpisodes.map((ep, i) => {
+                  const isActive = i === activeEpisodeIndex;
+                  const epNumMatch = String(ep.name || ep.slug || '').match(/\d+/);
+                  const epNum = epNumMatch ? parseInt(epNumMatch[0], 10) : i + 1;
+                  const stillInfo = episodeStills[epNum] || episodeStills[i + 1] || null;
+                  const epThumb =
+                    stillInfo?.stillUrl || getImageUrl(movie.thumb_url || movie.poster_url);
+                  const epLabel = ep.name || `Tập ${i + 1}`;
+                  const epSubTitle =
+                    stillInfo?.title && stillInfo.title !== epLabel ? stillInfo.title : '';
+
+                  return (
+                    <button
+                      key={ep.slug || `ep-img-${i}`}
+                      type="button"
+                      className={`play-episode-card ${isActive ? 'active' : ''}`}
+                      title={epSubTitle ? `${epLabel} - ${epSubTitle}` : epLabel}
+                      onClick={() => handleSelectEpisode(i)}
+                    >
+                      <div className="play-ep-card-thumb-wrap">
+                        {epThumb ? (
+                          <img
+                            src={epThumb}
+                            alt={epLabel}
+                            className="play-ep-card-thumb"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="play-ep-card-thumb-fallback">
+                            <Tv size={22} />
+                          </div>
+                        )}
+                        <div className="play-ep-card-overlay">
+                          <span className="play-ep-card-play">
+                            <Play size={16} fill="currentColor" />
+                          </span>
+                        </div>
+                        {isActive && <span className="play-ep-card-badge">Đang phát</span>}
+                      </div>
+
+                      <div className="play-ep-card-body">
+                        <span className="play-ep-card-title">{epLabel}</span>
+                        {epSubTitle && (
+                          <span className="play-ep-card-subtitle">{epSubTitle}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* NÚT XEM THÊM TẬP */}
             {hasMoreEpisodes && (
@@ -557,6 +680,14 @@ function FilmPlay() {
             )}
           </section>
         )}
+
+        {/* 4. DANH SÁCH DIỄN VIÊN (GIỐNG TRANG CHI TIẾT PHIM) */}
+        <CastSection
+          key={slug}
+          tmdbCast={tmdbCast}
+          fallbackActors={Array.isArray(movie?.actor) ? movie.actor.filter(Boolean) : []}
+          loading={loadingCast}
+        />
 
         {/* 3. CÁC DÃY PHIM ĐỀ XUẤT TƯƠNG ỨNG VỚI TỪNG THỂ LOẠI (TƯƠNG TỰ FILMDETAIL) */}
         {relatedCategoryRows.length > 0 && (

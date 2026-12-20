@@ -21,3 +21,5 @@ export { default as FacebookSetupModal } from './FacebookSetupModal';
 export { default as ForgotPasswordModal } from './ForgotPasswordModal';
 export { default as MascotWidget } from './MascotWidget';
 export { default as ServerSelector } from './ServerSelector';
+export { default as CastSection } from './CastSection';
+export { default as FullscreenEpisodeModal } from './FullscreenEpisodeModal';

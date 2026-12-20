@@ -19,6 +19,7 @@ const FilmCategoryPage = lazy(() => import('./pages/FilmCategoryPage'));
 const GenrePage = lazy(() => import('./pages/GenrePage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const FilmDetail = lazy(() => import('./pages/FilmDetail'));
+const ActorDetail = lazy(() => import('./pages/ActorDetail'));
 const FilmPlay = lazy(() => import('./pages/FilmPlay'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -282,6 +283,9 @@ function App() {
 
           {/* Chi tiết phim: /phim/:slug */}
           <Route path="/phim/:slug" element={<FilmDetail />} />
+
+          {/* Chi tiết diễn viên: /dien-vien/:id */}
+          <Route path="/dien-vien/:id" element={<ActorDetail />} />
 
           {/* Xem phim: /xem-phim/:slug */}
           <Route path="/xem-phim/:slug" element={<FilmPlay />} />
