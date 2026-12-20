@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import logoName from '../assets/LogoName.png';
 import { filmService } from '../services';
-import { DEFAULT_GENRES } from '../utils/constants';
+import { DEFAULT_GENRES, DEFAULT_COUNTRIES } from '../utils/constants';
 import {
   Search,
   User,
@@ -37,13 +37,16 @@ function Header({
   const location = useLocation();
 
   const [genres, setGenres] = useState(DEFAULT_GENRES);
+  const [countries, setCountries] = useState(DEFAULT_COUNTRIES);
   const [isGenreOpen, setIsGenreOpen] = useState(false);
+  const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSettingsSubOpen, setIsSettingsSubOpen] = useState(false);
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
   const [userInput, setUserInput] = useState(null);
 
   const genreRef = useRef(null);
+  const countryRef = useRef(null);
   const userRef = useRef(null);
 
   // Lấy từ khóa từ URL nếu đang ở trang /tim-kiem
@@ -68,6 +71,20 @@ function Header({
     ? genres.find((g) => g.slug === currentGenreSlug) || { name: currentGenreSlug, slug: currentGenreSlug }
     : null;
   const selectedGenre = selectedGenreProp || currentGenreFromUrl;
+
+  const getCountrySlugFromUrl = () => {
+    if (location.pathname.startsWith('/quoc-gia/')) {
+      return location.pathname.replace('/quoc-gia/', '').split('/')[0];
+    }
+    if (location.pathname === '/tim-kiem') {
+      return new URLSearchParams(location.search).get('country') || null;
+    }
+    return null;
+  };
+  const currentCountrySlug = getCountrySlugFromUrl();
+  const selectedCountry = currentCountrySlug
+    ? countries.find((c) => c.slug === currentCountrySlug) || { name: currentCountrySlug, slug: currentCountrySlug }
+    : null;
 
   // Kiểm tra tài khoản có quyền Admin không
   const isAdmin = Boolean(
@@ -96,28 +113,34 @@ function Header({
     if (path.startsWith('/phim-bo')) return 'phim-bo';
     if (path.startsWith('/phim-le')) return 'phim-le';
     if (path.startsWith('/hoat-hinh')) return 'hoat-hinh';
-    if (path.startsWith('/phim-ngan')) return 'phim-ngan';
     if (path.startsWith('/the-loai') || currentGenreSlug) return 'the-loai';
+    if (path.startsWith('/quoc-gia') || currentCountrySlug) return 'quoc-gia';
     if (path.startsWith('/tim-kiem')) return 'tim-kiem';
     return '';
   };
   const activeTab = getComputedActiveTab();
 
-  // Tải danh mục thể loại từ API phimapi.com
+  // Tải danh mục thể loại và quốc gia từ API phimapi.com
   useEffect(() => {
     let isMounted = true;
-    const fetchGenres = async () => {
+    const fetchHeaderMenus = async () => {
       try {
-        const res = await filmService.getCategories();
-        if (isMounted && res?.data?.items?.length) {
-          setGenres(res.data.items);
+        const [genreRes, countryRes] = await Promise.all([
+          filmService.getCategories().catch(() => null),
+          filmService.getCountries().catch(() => null),
+        ]);
+        if (isMounted && genreRes?.data?.items?.length) {
+          setGenres(genreRes.data.items);
+        }
+        if (isMounted && countryRes?.data?.items?.length) {
+          setCountries(countryRes.data.items);
         }
       } catch (err) {
-        console.warn('Không thể tải danh sách thể loại từ API, dùng fallback:', err.message);
+        console.warn('Không thể tải danh mục từ API, dùng fallback:', err.message);
       }
     };
 
-    fetchGenres();
+    fetchHeaderMenus();
     return () => {
       isMounted = false;
     };
@@ -128,6 +151,9 @@ function Header({
     const handleClickOutside = (event) => {
       if (genreRef.current && !genreRef.current.contains(event.target)) {
         setIsGenreOpen(false);
+      }
+      if (countryRef.current && !countryRef.current.contains(event.target)) {
+        setIsCountryOpen(false);
       }
       if (userRef.current && !userRef.current.contains(event.target)) {
         setIsUserMenuOpen(false);
@@ -143,6 +169,7 @@ function Header({
   const handleGoHome = (e) => {
     if (e) e.preventDefault();
     setIsGenreOpen(false);
+    setIsCountryOpen(false);
     setIsUserMenuOpen(false);
     if (onTabChange) {
       onTabChange('trang-chu');
@@ -152,6 +179,7 @@ function Header({
 
   const handleNavigate = (path, tabId) => {
     setIsGenreOpen(false);
+    setIsCountryOpen(false);
     setIsUserMenuOpen(false);
     if (onTabChange && tabId) {
       onTabChange(tabId);
@@ -173,12 +201,22 @@ function Header({
 
   const handleGenreClick = (genre) => {
     setIsGenreOpen(false);
+    setIsCountryOpen(false);
     if (onCategorySelect) {
       onCategorySelect(genre);
     } else if (onTabChange) {
       onTabChange('the-loai', genre);
     }
     navigate(`/tim-kiem?genre=${genre.slug}`);
+  };
+
+  const handleCountryClick = (country) => {
+    setIsCountryOpen(false);
+    setIsGenreOpen(false);
+    if (onTabChange) {
+      onTabChange('quoc-gia', country);
+    }
+    navigate(`/tim-kiem?country=${country.slug}`);
   };
 
   const handleUserOptionClick = (action) => {
@@ -274,23 +312,15 @@ function Header({
               </button>
             </li>
 
-            {/* Phim ngắn */}
-            <li>
-              <button
-                type="button"
-                className={`nav-link-btn ${activeTab === 'phim-ngan' ? 'active' : ''}`}
-                onClick={() => handleNavigate('/phim-ngan', 'phim-ngan')}
-              >
-                Phim ngắn
-              </button>
-            </li>
-
             {/* 5. Dropdown Thể loại */}
             <li className="dropdown-wrapper" ref={genreRef}>
               <button
                 type="button"
                 className={`dropdown-toggle ${activeTab === 'the-loai' ? 'active' : ''}`}
-                onClick={() => setIsGenreOpen((prev) => !prev)}
+                onClick={() => {
+                  setIsCountryOpen(false);
+                  setIsGenreOpen((prev) => !prev);
+                }}
                 aria-expanded={isGenreOpen}
               >
                 <span>{selectedGenre ? selectedGenre.name : 'Thể loại'}</span>
@@ -311,6 +341,42 @@ function Header({
                         onClick={() => handleGenreClick(genre)}
                       >
                         {genre.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </li>
+
+            {/* 6. Dropdown Quốc gia */}
+            <li className="dropdown-wrapper" ref={countryRef}>
+              <button
+                type="button"
+                className={`dropdown-toggle ${activeTab === 'quoc-gia' ? 'active' : ''}`}
+                onClick={() => {
+                  setIsGenreOpen(false);
+                  setIsCountryOpen((prev) => !prev);
+                }}
+                aria-expanded={isCountryOpen}
+              >
+                <span>{selectedCountry ? selectedCountry.name : 'Quốc gia'}</span>
+                <ChevronDown
+                  size={16}
+                  className={`dropdown-chevron ${isCountryOpen ? 'open' : ''}`}
+                />
+              </button>
+
+              {isCountryOpen && (
+                <div className="genre-dropdown-menu">
+                  <div className="genre-grid">
+                    {countries.map((country) => (
+                      <button
+                        key={country.slug}
+                        type="button"
+                        className={`genre-item-btn ${selectedCountry?.slug === country.slug ? 'active' : ''}`}
+                        onClick={() => handleCountryClick(country)}
+                      >
+                        {country.name}
                       </button>
                     ))}
                   </div>
@@ -499,7 +565,9 @@ function Header({
         onClose={() => setIsSideMenuOpen(false)}
         activeTab={activeTab}
         selectedGenre={selectedGenre}
+        selectedCountry={selectedCountry}
         genres={genres}
+        countries={countries}
         onTabChange={onTabChange}
         onCategorySelect={onCategorySelect}
         onUserAction={onUserAction}

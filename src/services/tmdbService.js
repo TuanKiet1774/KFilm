@@ -9,6 +9,7 @@ const tmdbClient = axios.create({
 const castCache = new Map();
 const personDetailCache = new Map();
 const episodeStillsCache = new Map();
+const actorSearchCache = new Map();
 
 function getTmdbCredentials() {
   const apiKey = (import.meta.env.VITE_TMDB_API_KEY || '').trim();
@@ -363,6 +364,78 @@ export const tmdbService = {
       return stillsMap;
     } catch {
       return {};
+    }
+  },
+
+  /**
+   * Tìm kiếm diễn viên theo tên trên TMDB và trả về danh sách phim nổi bật đã tham gia
+   * @param {string} query
+   * @returns {Promise<{ person: Object, credits: Array } | null>}
+   */
+  async searchActorFilmography(query) {
+    const cleanQuery = String(query || '').trim();
+    if (!cleanQuery || !isTmdbConfigured()) return null;
+
+    const cacheKey = cleanQuery.toLowerCase();
+    if (actorSearchCache.has(cacheKey)) {
+      return actorSearchCache.get(cacheKey);
+    }
+
+    try {
+      const res = await tmdbClient.get(
+        '/search/person',
+        buildRequestConfig({
+          query: cleanQuery,
+          include_adult: false,
+          page: 1,
+        })
+      );
+
+      const results = Array.isArray(res?.data?.results) ? res.data.results : [];
+      if (results.length === 0) {
+        actorSearchCache.set(cacheKey, null);
+        return null;
+      }
+
+      const qLower = cacheKey;
+      const exactOrClose = results.find((p) => {
+        const n = (p.name || '').toLowerCase();
+        const orig = (p.original_name || '').toLowerCase();
+        return n === qLower || orig === qLower || n.includes(qLower) || qLower.includes(n);
+      });
+
+      const best = exactOrClose || results[0];
+      if (!best?.id) {
+        actorSearchCache.set(cacheKey, null);
+        return null;
+      }
+
+      const detailRes = await tmdbService.getPersonDetail(best.id);
+      const person = detailRes?.person;
+      if (!person) {
+        actorSearchCache.set(cacheKey, null);
+        return null;
+      }
+
+      // Ưu tiên các phim phổ biến nhất để đối chiếu với kho phim KFilm
+      const topCredits = [...(person.credits || [])]
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+        .slice(0, 12);
+
+      const payload = {
+        person: {
+          id: person.id,
+          name: person.name,
+          knownForDepartment: person.knownForDepartment,
+          profileUrl: person.profileUrl,
+        },
+        credits: topCredits,
+      };
+
+      actorSearchCache.set(cacheKey, payload);
+      return payload;
+    } catch {
+      return null;
     }
   },
 };

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -45,6 +45,8 @@ export default function ActorDetail() {
   const [error, setError] = useState('');
   const [visibleCredits, setVisibleCredits] = useState(CREDITS_BATCH);
   const [expandBio, setExpandBio] = useState(false);
+  const [showStickyTitle, setShowStickyTitle] = useState(false);
+  const titleRef = useRef(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -84,18 +86,76 @@ export default function ActorDetail() {
     document.title = `${displayName} - Diễn Viên | KFilm`;
   }, [displayName]);
 
+  // Hiện tên diễn viên bên dưới ảnh khi người dùng lướt xuống qua tiêu đề chính
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el || loading || !person) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyTitle(!entry.isIntersecting && entry.boundingClientRect.top < 85);
+      },
+      { rootMargin: '-76px 0px 0px 0px', threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading, person]);
+
   if (loading) {
     return (
       <div className="actor-detail-page">
         <div className="actor-container">
           <div className="actor-skeleton-nav skeleton-box" />
           <div className="actor-main-grid">
-            <div className="actor-portrait-card skeleton-box" />
+            <div className="actor-portrait-col">
+              <div className="actor-portrait-card skeleton-box" />
+            </div>
+
             <div className="actor-info-col">
               <div className="actor-sk-title skeleton-box" />
-              <div className="actor-sk-meta skeleton-box" />
-              <div className="actor-sk-bio skeleton-box" />
-              <div className="actor-sk-bio short skeleton-box" />
+
+              <div className="actor-specs-card">
+                <div className="actor-sk-heading skeleton-box" />
+                <div className="actor-sk-specs-list">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={`sk-spec-${idx}`} className="actor-sk-spec-row">
+                      <div className="actor-sk-spec-label skeleton-box" />
+                      <div className="actor-sk-spec-value skeleton-box" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="actor-bio-section">
+                <div className="actor-sk-heading short skeleton-box" />
+                <div className="actor-sk-bio-lines">
+                  <div className="actor-sk-line skeleton-box" />
+                  <div className="actor-sk-line skeleton-box" />
+                  <div className="actor-sk-line short skeleton-box" />
+                </div>
+              </div>
+
+              <div className="actor-credits-section">
+                <div className="actor-sk-heading skeleton-box" />
+                <div className="actor-timeline">
+                  {Array.from({ length: 4 }).map((_, idx) => (
+                    <div key={`sk-tl-${idx}`} className="actor-timeline-item">
+                      <div className="actor-timeline-marker" aria-hidden="true">
+                        <span className="actor-timeline-dot sk-dot" />
+                      </div>
+                      <div className="actor-timeline-card">
+                        <div className="actor-timeline-poster-wrap skeleton-box" />
+                        <div className="actor-timeline-info">
+                          <div className="actor-sk-tl-badge skeleton-box" />
+                          <div className="actor-sk-tl-name skeleton-box" />
+                          <div className="actor-sk-tl-role skeleton-box" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -172,10 +232,19 @@ export default function ActorDetail() {
                 </div>
               )}
             </div>
+
+            <div
+              className={`actor-portrait-title ${showStickyTitle ? 'is-visible' : ''}`}
+              aria-hidden={!showStickyTitle}
+            >
+              {person.name}
+            </div>
           </div>
 
           <div className="actor-info-col">
-            <h1 className="actor-title">{person.name}</h1>
+            <h1 ref={titleRef} className="actor-title">
+              {person.name}
+            </h1>
 
             <div className="actor-specs-card">
               <h2 className="actor-section-title">

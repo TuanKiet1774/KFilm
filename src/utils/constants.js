@@ -19,3 +19,18 @@ export const DEFAULT_GENRES = [
   { name: 'Hình Sự', slug: 'hinh-su' },
   { name: 'Chiến Tranh', slug: 'chien-tranh' },
 ];
+
+export const DEFAULT_COUNTRIES = [
+  { name: 'Trung Quốc', slug: 'trung-quoc' },
+  { name: 'Hàn Quốc', slug: 'han-quoc' },
+  { name: 'Nhật Bản', slug: 'nhat-ban' },
+  { name: 'Âu Mỹ', slug: 'au-my' },
+  { name: 'Thái Lan', slug: 'thai-lan' },
+  { name: 'Đài Loan', slug: 'dai-loan' },
+  { name: 'Hồng Kông', slug: 'hong-kong' },
+  { name: 'Ấn Độ', slug: 'an-do' },
+  { name: 'Việt Nam', slug: 'viet-nam' },
+  { name: 'Anh', slug: 'anh' },
+  { name: 'Pháp', slug: 'phap' },
+  { name: 'Đức', slug: 'duc' },
+];

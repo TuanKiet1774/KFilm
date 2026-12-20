@@ -388,11 +388,45 @@ function FilmPlay() {
           <div className="play-skeleton-breadcrumbs" />
           <div className="play-skeleton-stage" />
           <div className="play-skeleton-bar" />
-          <div className="play-skeleton-episodes">
-            {Array.from({ length: 12 }).map((_, idx) => (
-              <div key={idx} className="play-skeleton-ep-pill" />
-            ))}
+
+          {/* Skeleton ServerSelector */}
+          <div className="play-skeleton-card">
+            <div className="play-skeleton-heading" />
+            <div className="play-skeleton-servers">
+              <div className="play-skeleton-server-pill" />
+              <div className="play-skeleton-server-pill" />
+            </div>
           </div>
+
+          {/* Skeleton Danh Sách Tập Phim (tùy theo chế độ Rút gọn / Ảnh tập) */}
+          <div className="play-skeleton-card">
+            <div className="play-skeleton-ep-header">
+              <div className="play-skeleton-heading" />
+              <div className="play-skeleton-toggle" />
+            </div>
+            {isCompactEpisodes ? (
+              <div className="play-skeleton-episodes">
+                {Array.from({ length: 12 }).map((_, idx) => (
+                  <div key={idx} className="play-skeleton-ep-pill" />
+                ))}
+              </div>
+            ) : (
+              <div className="play-episodes-image-grid">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <div key={idx} className="play-episode-card play-ep-card-skeleton">
+                    <div className="play-ep-card-thumb-wrap skeleton-box" />
+                    <div className="play-ep-card-body">
+                      <div className="play-ep-sk-line" />
+                      <div className="play-ep-sk-line short" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Skeleton Danh Sách Diễn Viên */}
+          <CastSection loading={true} />
         </div>
       </div>
     );
@@ -634,7 +668,9 @@ function FilmPlay() {
                       onClick={() => handleSelectEpisode(i)}
                     >
                       <div className="play-ep-card-thumb-wrap">
-                        {epThumb ? (
+                        {loadingCast ? (
+                          <div className="play-ep-card-thumb-skeleton" />
+                        ) : epThumb ? (
                           <img
                             src={epThumb}
                             alt={epLabel}

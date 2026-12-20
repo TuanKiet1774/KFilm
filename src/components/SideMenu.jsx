@@ -9,7 +9,7 @@ import {
   Tv,
   Film,
   Sparkles,
-  Clapperboard,
+  Globe,
   Grid,
   ChevronDown,
   User,
@@ -31,7 +31,9 @@ function SideMenu({
   onClose,
   activeTab = 'trang-chu',
   selectedGenre = null,
+  selectedCountry = null,
   genres = [],
+  countries = [],
   onTabChange,
   onCategorySelect,
   onUserAction,
@@ -39,6 +41,7 @@ function SideMenu({
 }) {
   const navigate = useNavigate();
   const [isGenresExpanded, setIsGenresExpanded] = useState(false);
+  const [isCountriesExpanded, setIsCountriesExpanded] = useState(false);
   const [isSettingsExpanded, setIsSettingsExpanded] = useState(false);
 
   // Kiểm tra tài khoản có quyền Admin không
@@ -95,6 +98,14 @@ function SideMenu({
       onCategorySelect(genre);
     }
     navigate(`/tim-kiem?genre=${genre.slug}`);
+    if (onClose) onClose();
+  };
+
+  const handleCountryItemClick = (country) => {
+    if (onTabChange) {
+      onTabChange('quoc-gia', country);
+    }
+    navigate(`/tim-kiem?country=${country.slug}`);
     if (onClose) onClose();
   };
 
@@ -198,16 +209,6 @@ function SideMenu({
                 <span>Hoạt Hình</span>
               </button>
 
-              {/* Tab Phim Ngắn */}
-              <button
-                type="button"
-                className={`sidemenu-nav-item ${activeTab === 'phim-ngan' ? 'active' : ''}`}
-                onClick={() => handleNavClick('phim-ngan')}
-              >
-                <Clapperboard size={18} className="sidemenu-nav-icon" />
-                <span>Phim Ngắn</span>
-              </button>
-
               {/* Tab Thể Loại (Accordion) */}
               <div className="sidemenu-accordion-wrap">
                 <button
@@ -243,6 +244,47 @@ function SideMenu({
                         onClick={() => handleGenreItemClick(genre)}
                       >
                         {genre.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Tab Quốc Gia (Accordion) */}
+              <div className="sidemenu-accordion-wrap">
+                <button
+                  type="button"
+                  className={`sidemenu-nav-item accordion-btn ${
+                    isCountriesExpanded ? 'expanded' : ''
+                  } ${activeTab === 'quoc-gia' ? 'active' : ''}`}
+                  onClick={() => setIsCountriesExpanded((prev) => !prev)}
+                  aria-expanded={isCountriesExpanded}
+                >
+                  <Globe size={18} className="sidemenu-nav-icon" />
+                  <span style={{ flex: 1, textAlign: 'left' }}>Quốc Gia</span>
+                  {selectedCountry && activeTab === 'quoc-gia' && (
+                    <span className="active-genre-tag">{selectedCountry.name}</span>
+                  )}
+                  <ChevronDown
+                    size={16}
+                    className={`accordion-chevron ${isCountriesExpanded ? 'open' : ''}`}
+                  />
+                </button>
+
+                {isCountriesExpanded && (
+                  <div className="sidemenu-genres-grid">
+                    {countries.map((country) => (
+                      <button
+                        key={country.slug}
+                        type="button"
+                        className={`sidemenu-genre-btn ${
+                          activeTab === 'quoc-gia' && selectedCountry?.slug === country.slug
+                            ? 'active'
+                            : ''
+                        }`}
+                        onClick={() => handleCountryItemClick(country)}
+                      >
+                        {country.name}
                       </button>
                     ))}
                   </div>
