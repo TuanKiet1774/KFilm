@@ -87,3 +87,18 @@ export const isUserLoggedIn = () => {
   const session = getAuthSession();
   return Boolean(session?.accessToken && session?.user);
 };
+
+export const isAdminUser = (user) =>
+  Boolean(
+    user?.role === 'ADMIN' ||
+      user?.role === 'ROLE_ADMIN' ||
+      (Array.isArray(user?.roles) &&
+        user.roles.some((r) =>
+          typeof r === 'string'
+            ? r === 'ROLE_ADMIN' || r === 'ADMIN'
+            : r?.name === 'ROLE_ADMIN' || r?.name === 'ADMIN' || r?.authority === 'ROLE_ADMIN'
+        ))
+  );
+
+export const isOAuthAccount = (user) =>
+  Boolean(user?.provider && ['GOOGLE', 'FACEBOOK'].includes(user.provider.toUpperCase()));

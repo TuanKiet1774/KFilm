@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { filmService, favoriteService, watchHistoryService, tmdbService, FAVORITES_CHANGE_EVENT } from '../services';
 import { getImageUrl } from '../utils/image';
+import { getYouTubeEmbedUrl } from '../utils/format';
 import { DEFAULT_CDN_IMAGE } from '../utils/constants';
 import { isUserLoggedIn } from '../utils/auth';
 import { useSEO } from '../utils/seo';
@@ -21,13 +22,6 @@ import {
   X,
 } from 'lucide-react';
 import './css/FilmDetail.css';
-
-const getYouTubeEmbedUrl = (url) => {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return match && match[2].length === 11 ? `https://www.youtube.com/embed/${match[2]}` : null;
-};
 
 const stripHtml = (html) => {
   if (!html) return '';

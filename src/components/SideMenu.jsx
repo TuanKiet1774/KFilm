@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { isAdminUser, isOAuthAccount } from '../utils/auth';
 import logoName from '../assets/LogoName.png';
 import {
   X,
@@ -44,23 +45,9 @@ function SideMenu({
   const [isCountriesExpanded, setIsCountriesExpanded] = useState(false);
   const [isSettingsExpanded, setIsSettingsExpanded] = useState(false);
 
-  // Kiểm tra tài khoản có quyền Admin không
-  const isAdmin = Boolean(
-    currentUser?.role === 'ADMIN' ||
-    currentUser?.role === 'ROLE_ADMIN' ||
-    (Array.isArray(currentUser?.roles) &&
-      currentUser.roles.some((r) =>
-        typeof r === 'string'
-          ? r === 'ROLE_ADMIN' || r === 'ADMIN'
-          : r?.name === 'ROLE_ADMIN' || r?.name === 'ADMIN' || r?.authority === 'ROLE_ADMIN'
-      ))
-  );
-
-  // Kiểm tra tài khoản đăng nhập qua mạng xã hội (Google / Facebook)
-  const isOAuthUser = Boolean(
-    currentUser?.provider &&
-    ['GOOGLE', 'FACEBOOK'].includes(currentUser.provider.toUpperCase())
-  );
+  // Kiểm tra tài khoản có quyền Admin & OAuth
+  const isAdmin = isAdminUser(currentUser);
+  const isOAuthUser = isOAuthAccount(currentUser);
 
   // Khóa cuộn trang khi mở menu & lắng nghe phím ESC để đóng
   useEffect(() => {

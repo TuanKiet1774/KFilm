@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import logoName from '../assets/LogoName.png';
 import { filmService } from '../services';
 import { DEFAULT_GENRES, DEFAULT_COUNTRIES } from '../utils/constants';
+import { isAdminUser, isOAuthAccount } from '../utils/auth';
+import { useHoverCardPreference } from '../utils/useHoverPreview';
 import {
   Search,
   User,
@@ -18,6 +20,7 @@ import {
   History,
   UserCog,
   KeyRound,
+  Sparkles,
 } from 'lucide-react';
 import SideMenu from './SideMenu';
 import './css/Header.css';
@@ -43,18 +46,22 @@ function Header({
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSettingsSubOpen, setIsSettingsSubOpen] = useState(false);
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
-  const [userInput, setUserInput] = useState(null);
+  const [searchDraft, setSearchDraft] = useState({ path: '', text: '' });
+  const [hoverCardEnabled, toggleHoverCard] = useHoverCardPreference();
 
   const genreRef = useRef(null);
   const countryRef = useRef(null);
   const userRef = useRef(null);
+
+  const currentRouteKey = `${location.pathname}${location.search}`;
 
   // Lấy từ khóa từ URL nếu đang ở trang /tim-kiem
   const urlSearchQuery =
     location.pathname === '/tim-kiem'
       ? new URLSearchParams(location.search).get('q') || ''
       : '';
-  const currentSearchText = userInput !== null ? userInput : urlSearchQuery;
+  const currentSearchText =
+    searchDraft.path === currentRouteKey ? searchDraft.text : urlSearchQuery;
 
   // Xác định thể loại đang xem từ URL nếu là /the-loai/:slug HOẶC /tim-kiem?genre=...
   const getGenreSlugFromUrl = () => {
@@ -86,23 +93,9 @@ function Header({
     ? countries.find((c) => c.slug === currentCountrySlug) || { name: currentCountrySlug, slug: currentCountrySlug }
     : null;
 
-  // Kiểm tra tài khoản có quyền Admin không
-  const isAdmin = Boolean(
-    currentUser?.role === 'ADMIN' ||
-    currentUser?.role === 'ROLE_ADMIN' ||
-    (Array.isArray(currentUser?.roles) &&
-      currentUser.roles.some((r) =>
-        typeof r === 'string'
-          ? r === 'ROLE_ADMIN' || r === 'ADMIN'
-          : r?.name === 'ROLE_ADMIN' || r?.name === 'ADMIN' || r?.authority === 'ROLE_ADMIN'
-      ))
-  );
-
-  // Kiểm tra tài khoản đăng nhập qua mạng xã hội (Google / Facebook)
-  const isOAuthUser = Boolean(
-    currentUser?.provider &&
-    ['GOOGLE', 'FACEBOOK'].includes(currentUser.provider.toUpperCase())
-  );
+  // Kiểm tra tài khoản có quyền Admin & OAuth
+  const isAdmin = isAdminUser(currentUser);
+  const isOAuthUser = isOAuthAccount(currentUser);
 
   // Xác định activeTab tự động từ route hiện tại
   const getComputedActiveTab = () => {
@@ -194,7 +187,7 @@ function Header({
       onSearch(query);
     }
     if (query) {
-      setUserInput(null);
+      setSearchDraft({ path: '', text: '' });
       navigate(`/tim-kiem?q=${encodeURIComponent(query)}`);
     }
   };
@@ -396,7 +389,7 @@ function Header({
               placeholder="Tìm kiếm phim..."
               value={searchQueryProp !== undefined ? searchQueryProp : currentSearchText}
               onChange={(e) => {
-                setUserInput(e.target.value);
+                setSearchDraft({ path: currentRouteKey, text: e.target.value });
                 if (onSearchChange) onSearchChange(e.target.value);
               }}
             />
@@ -459,6 +452,25 @@ function Header({
                     >
                       <UserPlus size={16} />
                       <span>Đăng ký</span>
+                    </button>
+
+                    <div className="user-divider user-switch-divider"></div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={hoverCardEnabled}
+                      className="user-item-btn user-switch-btn"
+                      onClick={toggleHoverCard}
+                    >
+                      <Sparkles size={16} />
+                      <span>Thẻ thông tin</span>
+                      <span
+                        className={`user-switch-track ${hoverCardEnabled ? 'on' : ''}`}
+                        aria-hidden="true"
+                      >
+                        <span className="user-switch-thumb" />
+                      </span>
                     </button>
                   </>
                 ) : (
@@ -540,6 +552,25 @@ function Header({
                         </div>
                       )}
                     </div>
+
+                    <div className="user-divider user-switch-divider"></div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={hoverCardEnabled}
+                      className="user-item-btn user-switch-btn"
+                      onClick={toggleHoverCard}
+                    >
+                      <Sparkles size={16} />
+                      <span>Thẻ thông tin</span>
+                      <span
+                        className={`user-switch-track ${hoverCardEnabled ? 'on' : ''}`}
+                        aria-hidden="true"
+                      >
+                        <span className="user-switch-thumb" />
+                      </span>
+                    </button>
 
                     <div className="user-divider"></div>
 

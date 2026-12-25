@@ -42,12 +42,6 @@ export const filmService = {
     });
   },
 
-  getTvShows(page = 1, limit = 24) {
-    return apiClient.get('/v1/api/danh-sach/tv-shows', {
-      params: { page, limit },
-    });
-  },
-
   getCategories() {
     return apiClient.get('/v1/api/the-loai');
   },

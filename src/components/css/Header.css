@@ -359,6 +359,47 @@
   margin: 6px 0;
 }
 
+.user-switch-btn {
+  justify-content: flex-start;
+}
+
+.user-switch-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.user-switch-track.on {
+  background: #ef4444;
+}
+
+.user-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.user-switch-track.on .user-switch-thumb {
+  transform: translateX(14px);
+}
+
+@media (max-width: 768px) {
+  .user-switch-btn,
+  .user-switch-divider {
+    display: none;
+  }
+}
+
 /* Sub-menu Cài đặt trong dropdown */
 .user-item-settings-wrap {
   position: relative;

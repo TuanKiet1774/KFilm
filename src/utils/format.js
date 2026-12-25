@@ -99,3 +99,17 @@ export function formatVideoTime(totalSeconds) {
   }
   return `${pad(m)}:${pad(s)}`;
 }
+
+/**
+ * Chuyển đổi URL YouTube (watch, youtu.be, embed) sang URL nhúng iframe
+ * @param {string} url
+ * @param {boolean} autoplay
+ * @returns {string|null}
+ */
+export function getYouTubeEmbedUrl(url, autoplay = false) {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  if (!match || match[2].length !== 11) return null;
+  return `https://www.youtube.com/embed/${match[2]}${autoplay ? '?autoplay=1' : ''}`;
+}
