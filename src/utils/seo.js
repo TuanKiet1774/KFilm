@@ -32,8 +32,28 @@ function updateTag(selector, attrName, attrValue, content) {
   }
 }
 
+const JSON_LD_SCRIPT_ID = 'kfilm-json-ld';
+
+function updateJsonLd(jsonLd) {
+  if (typeof document === 'undefined') return;
+  let script = document.getElementById(JSON_LD_SCRIPT_ID);
+
+  if (!jsonLd) {
+    if (script) script.remove();
+    return;
+  }
+
+  if (!script) {
+    script = document.createElement('script');
+    script.id = JSON_LD_SCRIPT_ID;
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(jsonLd);
+}
+
 /**
- * Custom Hook useSEO: Quản lý động document.title và các thẻ Meta Description, Open Graph, Twitter Cards
+ * Custom Hook useSEO: Quản lý động document.title, Meta Tags, Open Graph, Twitter Cards & Schema.org JSON-LD (GEO/SEO)
  * @param {Object} seoConfig
  * @param {string} [seoConfig.title] - Tiêu đề trang (tự động gắn kèm "| K'Film" nếu chưa có)
  * @param {string} [seoConfig.description] - Đoạn văn bản mô tả ngắn chuẩn SEO
@@ -41,6 +61,7 @@ function updateTag(selector, attrName, attrValue, content) {
  * @param {string} [seoConfig.image] - URL ảnh thumbnail / poster phim
  * @param {string} [seoConfig.url] - URL canonical của trang
  * @param {string} [seoConfig.type] - Kiểu dữ liệu Open Graph ('website', 'video.movie', ...)
+ * @param {Object|Array|null} [seoConfig.jsonLd] - Dữ liệu có cấu trúc Schema.org JSON-LD
  */
 export function useSEO({
   title,
@@ -49,7 +70,10 @@ export function useSEO({
   image = DEFAULT_IMAGE,
   url,
   type = 'website',
+  jsonLd = null,
 } = {}) {
+  const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : '';
+
   useEffect(() => {
     // 1. Cập nhật Document Title
     const formattedTitle = title
@@ -95,5 +119,12 @@ export function useSEO({
     if (finalImage) {
       updateTag('meta[name="twitter:image"]', 'name', 'twitter:image', finalImage);
     }
-  }, [title, description, keywords, image, url, type]);
+
+    // 5. Schema.org JSON-LD cho SEO & GEO (AI Search)
+    updateJsonLd(serializedJsonLd ? JSON.parse(serializedJsonLd) : null);
+
+    return () => {
+      updateJsonLd(null);
+    };
+  }, [title, description, keywords, image, url, type, serializedJsonLd]);
 }

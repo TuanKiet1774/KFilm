@@ -14,6 +14,18 @@ function Home({ onSelectFilm }) {
     title: "K'Film - Xem Phim Online Hay Miễn Phí, Phim Mới Cập Nhật",
     description:
       "Xem phim online miễn phí chất lượng cao tại K'Film. Khám phá kho phim lẻ, phim bộ, hoạt hình anime bom tấn hấp dẫn được cập nhật liên tục mỗi ngày.",
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: "K'Film",
+      url: 'https://k-film.vercel.app/',
+      inLanguage: 'vi',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://k-film.vercel.app/tim-kiem?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
+      },
+    },
   });
   const [sliderFilms, setSliderFilms] = useState([]);
   const [rankingFilms, setRankingFilms] = useState([]);

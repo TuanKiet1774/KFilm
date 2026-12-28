@@ -64,11 +64,36 @@ function FilmDetail() {
     ? getImageUrl(movie.poster_url || movie.thumb_url, DEFAULT_CDN_IMAGE)
     : undefined;
 
+  const filmJsonLd = movie
+    ? {
+        '@context': 'https://schema.org',
+        '@type': movie.type === 'series' || Number(movie.episode_total) > 1 ? 'TVSeries' : 'Movie',
+        name: movie.name,
+        alternateName: movie.origin_name || undefined,
+        description: filmDescription,
+        image: filmImage,
+        datePublished: movie.year ? String(movie.year) : undefined,
+        genre: Array.isArray(movie.category)
+          ? movie.category.map((c) => c.name).filter(Boolean)
+          : undefined,
+        actor: Array.isArray(movie.actor)
+          ? movie.actor
+              .filter(Boolean)
+              .slice(0, 12)
+              .map((name) => ({ '@type': 'Person', name }))
+          : undefined,
+        director: Array.isArray(movie.director)
+          ? movie.director.filter(Boolean).map((name) => ({ '@type': 'Person', name }))
+          : undefined,
+      }
+    : null;
+
   useSEO({
     title: filmTitle,
     description: filmDescription,
     image: filmImage,
     type: 'video.movie',
+    jsonLd: filmJsonLd,
   });
 
   useEffect(() => {

@@ -8,6 +8,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { tmdbService } from '../services/tmdbService';
+import { useSEO } from '../utils/seo';
 import './css/ActorDetail.css';
 
 const CREDITS_BATCH = 10;
@@ -82,9 +83,27 @@ export default function ActorDetail() {
   const displayAvatar = person?.profileUrl || initialState.profileUrl || '';
   const initialChar = displayName.trim().charAt(0).toUpperCase();
 
-  useEffect(() => {
-    document.title = `${displayName} - Diễn Viên | KFilm`;
-  }, [displayName]);
+  useSEO({
+    title: `${displayName} - Diễn Viên`,
+    description: person?.biography
+      ? person.biography.slice(0, 160)
+      : `Thông tin tiểu sử, ngày sinh, nơi sinh và danh sách phim đã tham gia của diễn viên ${displayName} tại K'Film.`,
+    image: displayAvatar || undefined,
+    type: 'profile',
+    jsonLd: person
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: person.name,
+          alternateName: person.alsoKnownAs?.length > 0 ? person.alsoKnownAs : undefined,
+          description: person.biography || undefined,
+          image: displayAvatar || undefined,
+          jobTitle: person.knownForDepartment || undefined,
+          birthDate: person.birthday || undefined,
+          birthPlace: person.placeOfBirth || undefined,
+        }
+      : null,
+  });
 
   // Hiện tên diễn viên bên dưới ảnh khi người dùng lướt xuống qua tiêu đề chính
   useEffect(() => {

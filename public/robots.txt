@@ -1,0 +1,32 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dang-nhap
+Disallow: /login
+Disallow: /dang-ky
+Disallow: /register
+Disallow: /trang-ca-nhan
+Disallow: /profile
+Disallow: /lich-su
+Disallow: /history
+Disallow: /phim-yeu-thich
+Disallow: /yeu-thich
+Disallow: /favorites
+
+# AI Search & Generative Engine Crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://k-film.vercel.app/sitemap.xml

@@ -1,0 +1,16 @@
+# K'Film - Nền Tảng Xem Phim Trực Tuyến
+
+> K'Film là website xem phim trực tuyến miễn phí bằng tiếng Việt (Vietsub, Thuyết minh, Lồng tiếng) với kho phim lẻ, phim bộ, hoạt hình / anime và hồ sơ diễn viên chi tiết.
+
+## Trang Chính & Danh Mục
+- [Trang chủ](https://k-film.vercel.app/): Banner phim nổi bật, bảng xếp hạng phim mới cập nhật và các dãy phim theo danh mục.
+- [Phim mới cập nhật](https://k-film.vercel.app/phim-moi): Danh sách các phim lẻ và phim bộ mới phát hành gần đây.
+- [Phim bộ](https://k-film.vercel.app/phim-bo): Phim truyền hình nhiều tập (Hàn Quốc, Trung Quốc, Âu Mỹ, Nhật Bản, Thái Lan).
+- [Phim lẻ](https://k-film.vercel.app/phim-le): Phim điện ảnh chiếu rạp và phim lẻ chất lượng Full HD.
+- [Hoạt hình & Anime](https://k-film.vercel.app/hoat-hinh): Kho phim hoạt hình 3D và Anime Nhật Bản.
+- [Tìm kiếm & Khám phá](https://k-film.vercel.app/tim-kiem): Tìm kiếm phim theo tên phim, tên diễn viên, thể loại (`/tim-kiem?genre=<slug>`) hoặc quốc gia (`/tim-kiem?country=<slug>`).
+
+## Cấu Trúc Trang Chi Tiết
+- **Chi tiết phim**: `/phim/<slug>` — Hiển thị nội dung phim, thông số kỹ thuật, danh sách server, danh sách tập phim và dàn diễn viên.
+- **Xem phim**: `/xem-phim/<slug>` — Trình phát video HLS chất lượng cao, hỗ trợ nhiều server và danh sách tập.
+- **Hồ sơ diễn viên**: `/dien-vien/<tmdb_person_id>` — Tiểu sử, thông tin cá nhân và timeline các phim đã tham gia của diễn viên.
